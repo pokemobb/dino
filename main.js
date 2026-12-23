@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createRex } from './rex.js?v=1798002623';
-import { createGarden } from './garden.js?v=1798002623';
-import { CAVE, FEED, toCave, fromCave } from './home.js?v=1798002623';
-import { createLens } from './post.js?v=1798002623';
-import { createSoft } from './soft.js?v=1798002623';
-import { LK, AX, shoreQ, along, lakePt, footY, nearLake } from './lake.js?v=1798002623';
-import { caustic, wet, TOP } from './under.js?v=1798002623';
-import { createJoints } from './fishjoint.js?v=1798002623';
-import { createButterfly } from './butterfly.js?v=1798002623';
-import { createSound } from './sound.js?v=1798002623';
+import { createRex } from './rex.js?v=1798006859';
+import { createGarden } from './garden.js?v=1798006859';
+import { CAVE, FEED, toCave, fromCave } from './home.js?v=1798006859';
+import { createLens } from './post.js?v=1798006859';
+import { createSoft } from './soft.js?v=1798006859';
+import { LK, AX, shoreQ, along, lakePt, footY, nearLake } from './lake.js?v=1798006859';
+import { caustic, wet, TOP } from './under.js?v=1798006859';
+import { createJoints } from './fishjoint.js?v=1798006859';
+import { createButterfly } from './butterfly.js?v=1798006859';
+import { createSound } from './sound.js?v=1798006859';
 
 const $ = s => document.querySelector(s), { sin, cos, min, max, PI, abs, exp } = Math;
 const clamp = (v, a, b) => min(max(v, a), b), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -130,7 +130,7 @@ function ui() {
 const wet2 = () => dv.on || ['soak', 'float', 'leaf', 'dive', 'emerge'].includes(st) || inWater() || !!dv.go;
 $('#swim').onclick = () => {
   tour = false; queue = []; snd.play('tap'); if (chase.on) endChase();
-  if (!wet2()) { dv.exit = false; if (S.sleep) S.sleep = false; dv.go = true; dv.plan = []; say('ไปเล่นน้ำกัน!'); perform('dive'); return ui(); }
+  if (!wet2()) { dv.exit = false; if (S.sleep) S.sleep = false; dv.go = true; dv.plan = []; say('ไปเล่นน้ำกัน!'); snd.play('t_woohoo'); perform('dive'); return ui(); }
   dv.exit = true; dv.plan = []; dv.go = false; say('ขึ้นบกแล้วน้า');
   if (st === 'swim') dv.rise = true; else if (st === 'dive') dv.quick = true; else if (st === 'soak' || st === 'float') T = max(T, DUR[st] - .12); else if (st === 'leaf') T = max(T, DUR.leaf - 1.9); else if (st !== 'emerge') { route = []; goal = null; const w = inWater(); walkTo([w ? LAND.clone() : new THREE.Vector3(.9, 0, -1)], w ? () => start('shake') : null, 1.1); }
   ui();
@@ -225,14 +225,22 @@ const CUES = {
   lonely: [[.8, 'whine', { rate: .92 }], [2.95, 'sigh', { gain: 1.3 }], [3.9, 'whine', { gain: .6, rate: .85 }]], sick: [[1, 'sniff'], [2, 'whine', { gain: .5, rate: .8 }], [3.2, 'sniff'], [4.15, 'inhale'], [4.66, 'sneeze', { far: .35 }], [5.6, 'sniff']],
   cower: [[.9, 'whine', { gain: .3 }], [4.6, 'whine', { gain: .22, rate: .92 }], [8.2, 'sniff'], [10.4, 'mrrp', soft]], yawn: [[.3, 'yawn']], doze: [[.3, 'snore', soft], [2.6, 'snore', { gain: .7 }]], wake: [[.4, 'yawn'], [3, 'chirp']],
 };
+// เสียงร้องแบบการ์ตูน: เก็บเสียงกระทบของจริงไว้ (ตุบ สวบ น้ำ บอล) แล้วแทนเสียงร้องเดิมทั้งหมด
+const PHYS = new Set(['thud', 'whoosh', 'rustle', 'shower', 'ball', 'step', 'sniff', 'inhale', 'stomp']);
+const TC = { spot: [[.4, 'curious']], walk: [[1.1, 'walk', { gain: .5 }]], look: [[.7, 'look']], sit: [[.6, 'hm', soft]], curious: [[.45, 'curious'], [2.1, 'hm', { gain: .6 }]], laugh: [[.35, 'laugh'], [1.55, 'laugh', { rate: 1.05 }], [2.75, 'lol', { gain: .7 }]], belly: [[.5, 'belly', { gain: .8 }]], happy: [[.25, 'happy'], [1.45, 'yeah'], [2.5, 'happy', { rate: 1.05 }]], love: [[.3, 'love'], [2, 'nice', { gain: .7 }]], wink: [[.2, 'wink']],
+  play: [[.35, 'play'], [2.3, 'yeah'], [4.1, 'woohoo']], jump: [[.32, 'jump']], land: [[.35, 'down', { gain: .7 }], [1.75, 'uhh', { gain: .7 }]], hide: [[1.4, 'hide'], [3.6, 'hide', { gain: .7 }], [5.45, 'surprise']], surprise: [[.08, 'surprise']], friend: [[.7, 'friend'], [3, 'yeah'], [4.7, 'laugh'], [6.7, 'woohoo']], beg: [[.5, 'beg'], [2.7, 'beg', { rate: 1.05 }]],
+  eat: [...BITES.flatMap(q => [[q + .04, 'munch'], [q + .24, 'munch', { gain: .7, rate: 1.12 }], [q + .44, 'munch', { gain: .5 }]]), [5.05, 'gulp'], [5.6, 'nice']], drink: [...every(.9, 3.6, .55, 'gulp', { gain: .7 }), [3.95, 'ah']], bath: [[.9, 'bath'], [2.9, 'lol', { gain: .8 }]], roar: [[.1, 'roar', { far: .35 }]], bite: [[.55, 'bite'], [1.15, 'bite']], angry: [[.2, 'angry'], [2.1, 'angry', { rate: 1.05 }]], stern: [[.7, 'stern'], [3.7, 'stern', { gain: .6 }]],
+  hurt: [[.03, 'hurt']], fall: [[.2, 'fall']], dizzy: [[.4, 'dizzy'], [2.3, 'dizzy', { gain: .7 }]], cry: [[.35, 'cry'], [1.6, 'cry', { rate: .95 }], [2.9, 'cry', { gain: .8, rate: .9 }]], sad: [[.35, 'sad'], [2.2, 'uhh', { gain: .5, rate: .9 }]], lonely: [[.8, 'lonely'], [3.2, 'lonely', { gain: .8 }]], sick: [[2, 'uhh', { gain: .6, rate: .9 }], [4.6, 'sick']], cower: [[.9, 'shiver', { gain: .6 }], [4.6, 'shiver', { gain: .4 }], [9.6, 'hm', { gain: .5 }]],
+  yawn: [[.3, 'yawn']], doze: [[.3, 'snore', soft], [1.4, 'whist', soft], [2.6, 'snore', { gain: .7 }], [3.6, 'whist', soft]], wake: [[.4, 'yawn', { gain: .7 }], [2.8, 'wake']], dive: [[.3, 'swim', { gain: .8 }]] };
+for (const k of new Set([...Object.keys(CUES), ...Object.keys(TC)])) CUES[k] = [...(CUES[k] || []).filter(c => PHYS.has(c[1])), ...(TC[k] || []).map(c => [c[0], 't_' + c[1], c[2]])];
 snd.heard = () => { scare.wait = .6; }; snd.stir = () => { if (!S.sleep && !dv.on) scare.t = 3.2; };   // ได้ยินคำรามก็หนี ได้ยินเสียงบุกป่าก็ทำหน้าหวั่น ๆ
 let sSt = '', sT = 0, sPh = 0, sBr = 0, sIdle = 7;
 function sounds(dt, t) {
   if (st !== sSt || T < sT) { sSt = st; sT = -1; } for (const [q, k, o] of CUES[st] || []) if (q > sT && q <= T) snd.play(k, o); sT = T;
   // เสียงฝีเท้าตอนเดินและวิ่งดังตอนเท้าแตะพื้นจริง ดู tread() ใน imprint
   const p = Math.floor(phase / PI); if (p !== sPh) { sPh = p; if (gw < .4) ; else if (lvl < -.06 && !dv.on && dv.fl < .02 && vel > .2) { const L = p & 1 ? 'R' : 'L'; B['foot' + L].getWorldPosition(IP); tread(L); } else if (st === 'turn' && vel < .2) snd.play('step', { gain: .4 }); }
-  if (st === 'sleep' && T > .5) { const b = sin(t * 1.4 + PI / 2) > 0 ? 1 : 0; if (b !== sBr) { sBr = b; snd.play(b ? 'snore' : 'exhale', { gain: b ? .75 : 1 }); } }
-  if (st === 'idle') { sIdle -= dt; if (sIdle < 0) { sIdle = 7 + Math.random() * 9; snd.play(mood() < 30 ? pick(['whine', 'sigh']) : pick(['sniff', 'grunt', 'mrrp', 'purr']), { gain: .4 }); } }
+  if (st === 'sleep' && T > .5) { const b = sin(t * 1.4 + PI / 2) > 0 ? 1 : 0; if (b !== sBr) { sBr = b; snd.play(b ? 't_snore' : 't_whist', { gain: b ? .6 : .4 }); } }
+  if (st === 'idle') { sIdle -= dt; if (sIdle < 0) { sIdle = 7 + Math.random() * 9; snd.play(mood() < 30 ? 't_lonely' : pick(['sniff', 't_hm', 't_aha', 't_look']), { gain: .45 }); } }
   snd.ambient(dt, night); snd.under(dv.on);
 }
 { const b = $('#eye'), ph = $('#phone'); b.onclick = () => { const v = ph.classList.toggle('bare'); if (v && sheet) openSheet(false); b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'แสดงเมนู' : 'ซ่อนเมนู'); snd.play('tap'); }; }
@@ -244,9 +252,19 @@ const setFull = v => { try { const p = v ? (root.requestFullscreen ? root.reques
 $('#full').hidden = !canFull; $('#full').onclick = () => setFull(!isFull()); for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { $('#full').setAttribute('aria-pressed', isFull()); $('#full').setAttribute('aria-label', isFull() ? 'ออกจากเต็มจอ' : 'เต็มจอ'); });
 { const ua = navigator.userAgent, t = $('#fulltip'); if (!solo) { if (/ Line\//i.test(ua)) { t.hidden = false; const a = document.createElement('a'); a.href = location.pathname + '?openExternalBrowser=1'; a.textContent = 'เปิดในเบราว์เซอร์เพื่อเล่นเต็มจอ'; t.append(a); } else if (/iPhone|iPod/.test(ua)) { t.hidden = false; t.innerHTML = 'อยากได้เต็มจอไม่มีแถบ: กดปุ่ม <b>แชร์</b> แล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b> จากนั้นเปิดจากไอคอนน้อง'; } } }
 const intro = first => { $('#start').hidden = false; $('nav').classList.add('away'); $('#tips').hidden = !first; $('#go').textContent = first ? 'เริ่มเล่น' : 'เล่นต่อ'; };
-$('#go').onclick = () => { $('#start').hidden = true; $('nav').classList.remove('away'); if (canFull && !isFull() && matchMedia('(pointer: coarse)').matches) setFull(true); if (!S.seen) { S.seen = 1; save(); } snd.play('tap'); say(`หวัดดี! เราชื่อ${S.name}`, 3); };
+$('#go').onclick = () => { $('#start').hidden = true; $('nav').classList.remove('away'); if (canFull && !isFull() && matchMedia('(pointer: coarse)').matches) setFull(true); if (!S.seen) { S.seen = 1; save(); } snd.play('tap'); setTimeout(() => snd.play('t_greet'), 250); say(`หวัดดี! เราชื่อ${S.name}`, 3); };
 $('#how').onclick = () => { $('#rename').hidden = true; intro(true); };
 
+// ไม่มีใครแตะจอนาน: หาว เดินเข้าถ้ำ แล้วหลับยาวจนกว่าจะมีคนแตะ
+const REST = 120, nap = { t: 0, on: false };
+function dozeOff(dt) {
+  if (!$('#start').hidden) return void (nap.t = 0); nap.t += dt; if (nap.on || S.sleep || nap.t < REST || st !== 'idle' || queue.length || route.length || tour || chase.on || dv.on || busy()) return;
+  nap.on = true; perform('yawn'); queue.push('doze', 'sleep'); ui();
+}
+addEventListener('pointerdown', e => {
+  nap.t = 0; if (!nap.on) return; nap.on = false; if (btn.energy.contains(e.target)) return;
+  if (S.sleep) { start('wake'); say('มาแล้วเหรอ!'); if (e.target === canvas) e.stopImmediatePropagation(); } else { queue = []; if (toBed) start('look'); } ui();
+}, true); addEventListener('keydown', () => { nap.t = 0; });
 function act(k) {
   decay(); if (k === 'food') return feed();
   if (S.sleep && k !== 'energy') return say('คร่อก… ฟี้…');
@@ -260,7 +278,7 @@ const scare = { k: 0, to: 0, t: 0, wait: 0, pend: 0 };
 const hideIn = () => { toBed = true; walkTo([DEEP.clone(), NEST.clone()], () => { go('cower'); face = true; say('กลัวจัง…'); ui(); }, 1.6); };
 function flee() { say('ไปหลบก่อน!', 2); if (inCave()) return hideIn(); walkTo([MOUTH.clone()], hideIn); go('run'); ui(); }
 function scared(dt) {
-  if (scare.wait > 0 && (scare.wait -= dt) <= 0) { scare.t = 2.4; if (!S.sleep && !dv.on) { snd.play('yelp', { gain: .4 }); if (tour || wet2()) say('เสียงอะไรน่ะ…'); else scare.pend = 10; } }
+  if (scare.wait > 0 && (scare.wait -= dt) <= 0) { scare.t = 2.4; if (!S.sleep && !dv.on) { snd.play('t_fright', { gain: .9 }); if (tour || wet2()) say('เสียงอะไรน่ะ…'); else scare.pend = 10; } }
   if (scare.pend > 0) { scare.pend -= dt; if (S.sleep || tour || wet2()) scare.pend = 0; else if (!MUST.includes(st)) { scare.pend = 0; if (chase.on) endChase(); route = []; goal = after = null; queue = []; toBed = false; face = false; go('fright'); say('เสียงอะไรน่ะ!', 1.6); ui(); } }
   if (st === 'fright' && T > DUR.fright - .05) flee();
   scare.t -= dt; const on = scare.t > 0 || st === 'fright' || st === 'cower' || after === hideIn || toBed && pace === 1.6; scare.k += ((on && !S.sleep ? 1 : 0) - scare.k) * (1 - exp(-dt * (on ? 9 : 1.6)));
@@ -492,7 +510,7 @@ const tk = { k: 0, x: 0, xt: 0, u: 9, rub: 9, press: 0, on: false, amt: 0, h: 0 
 function tickle(dt) {
   tk.rub += dt; tk.amt *= exp(-dt * 1.1); const lying = st === 'belly' && W3.supine[0] > .6, own = tk.rub < 1.6; if (st === 'belly' && own && T > DUR.belly - 2.4) T = DUR.belly - 2.4;
   const want = lying ? max(own ? .55 + .45 * min(1, tk.amt) : 0, .72 * hump(.3, .8, 5.8, 7, T)) : 0; tk.k += (want - tk.k) * (1 - exp(-dt * (want > tk.k ? 5 : 2))); tk.x += ((own ? tk.xt : .5 * sin(clock * .9)) - tk.x) * (1 - exp(-dt * 6)); tk.press += ((tk.on && lying ? 1 : 0) - tk.press) * (1 - exp(-dt * 10));
-  tk.u += dt; if (tk.u > 1.5 && tk.k > .3) { tk.u = 0; tk.h++; snd.play('laugh', { gain: .55 + .4 * tk.k, rate: 1 + (tk.h % 3 - 1) * .05 }); if (own) { S.joy = min(100, S.joy + 2); fx('h', '♥', headPt()); } }
+  tk.u += dt; if (tk.u > 1.5 && tk.k > .3) { tk.u = 0; tk.h++; snd.play('t_lol', { gain: .55 + .4 * tk.k, rate: 1 + (tk.h % 3 - 1) * .05 }); if (own) { S.joy = min(100, S.joy + 2); fx('h', '♥', headPt()); } }
 }
 // นิ้วอยู่บนพุงไหม
 function onBelly(e) {
@@ -569,19 +587,19 @@ function chasing(dt) {
   if (!chase.on) { chase.cool -= dt; if (bf.on && (chase.gone -= dt) < 0) bf.hide(); return; }
   if (!['spot', 'run', 'jump', 'perch'].includes(st)) return endChase();
   chase.t += dt; const p = G.position, dx = bf.p.x - p.x, dz = bf.p.z - p.z, d = Math.hypot(dx, dz), rel = angTo(G.rotation.y, Math.atan2(dx, dz));
-  if (chase.ph === 'spot') { if (T > .5 && abs(rel) > .35) G.rotation.y += clamp(rel * 2.4, -1.8, 1.8) * dt; if (T > 2.5) { chase.ph = 'run'; chase.t = 0; chase.leap = 2.6; nextSpot(); go('run'); snd.play('joy', { gain: .7 }); } }
+  if (chase.ph === 'spot') { if (T > .5 && abs(rel) > .35) G.rotation.y += clamp(rel * 2.4, -1.8, 1.8) * dt; if (T > 2.5) { chase.ph = 'run'; chase.t = 0; chase.leap = 2.6; nextSpot(); go('run'); snd.play('t_chase', { gain: .8 }); } }
   else if (chase.ph === 'run') {
     if (st !== 'run') return endChase(); T = min(T, 3); if (Math.hypot(bf.to.x - bf.p.x, bf.to.z - bf.p.z) < .45) nextSpot(); bf.speed = clamp(3 - (d - 1.25) * 1.5, .7, 3.4);
     goal = new THREE.Vector3(bf.p.x, 0, bf.p.z); if (goal.length() > 2.8) goal.setLength(2.8); if (d < .62) { const f = fwd(); goal.copy(p).addScaledVector(f, .8); }
     if (chase.t > chase.leap && d < 1.55 && abs(rel) < .5) { chase.n++; chase.ph = 'leap'; goal = null; go('jump'); }
     else if (chase.t > 13) settle();
   } else if (chase.ph === 'leap') {
-    if (T > .3) { bf.speed = 3.2; bf.to.set(p.x + dx / (d || 1) * 1.9, 2.75, p.z + dz / (d || 1) * 1.9); } if (T > .72 && !chase.bit) { chase.bit = true; snd.play('snap', { gain: .8 }); }
+    if (T > .3) { bf.speed = 3.2; bf.to.set(p.x + dx / (d || 1) * 1.9, 2.75, p.z + dz / (d || 1) * 1.9); } if (T > .72 && !chase.bit) { chase.bit = true; snd.play('t_bite', { gain: .8 }); }
     if (T > 1.6) { chase.bit = false; if (queue.length && !tour) { const k = queue.shift(); start(k); return ui(); } if (chase.n >= 2) settle(); else { chase.ph = 'run'; chase.t = 0; chase.leap = 3 + Math.random() * 1.5; nextSpot(); go('run'); } }
   } else if (chase.ph === 'perch') {
     face = T < 2.2; if (T > 1.5 && !chase.land) { bf.speed = 1.5; bf.perch(() => ({ p: B.head.localToWorld(PERCH.set(...SNOUT)), yaw: G.rotation.y + PI + .75 })); }
-    if (!chase.land && bf.sat) { chase.land = T; snd.play('mrrp', { gain: .6 }); } if (!chase.land && T > 9) return endChase(), go('idle');
-    const u = chase.land ? T - chase.land : 0; if (u > 3 && chase.n < 9) { chase.n = 9; snd.play('inhale'); } if (u > 3.62 && chase.n < 10) { chase.n = 10; snd.play('sneeze', { far: .3 }); bf.free(); bf.speed = 3.4; const f = fwd(); bf.to.set(p.x + f.x * 3, 3.6, p.z + f.z * 3); }
+    if (!chase.land && bf.sat) { chase.land = T; snd.play('t_aha', { gain: .7 }); } if (!chase.land && T > 9) return endChase(), go('idle');
+    const u = chase.land ? T - chase.land : 0; if (u > 3 && chase.n < 9) { chase.n = 9; snd.play('inhale'); } if (u > 3.62 && chase.n < 10) { chase.n = 10; snd.play('t_sick', { far: .3 }); bf.free(); bf.speed = 3.4; const f = fwd(); bf.to.set(p.x + f.x * 3, 3.6, p.z + f.z * 3); }
     if (u > 4.9) { endChase(); S.joy = min(100, S.joy + 14); S.energy = max(5, S.energy - 5); glad = 9; save(); start(queue.length ? queue.shift() : 'happy'); ui(); }
   }
 }
@@ -609,8 +627,8 @@ function watering(dt) {
     dv.t += dt; dv.mt += dt; const D3 = { happy: 4, down: 4.2, glide: 4.2, hello: 3.4, roll: 5.2, dash: 2.6, straight: 4.4, turn: 2.3, play: 6.5 }; if (dv.mt > D3[dv.m] || (dv.up && !['happy', 'dash'].includes(dv.m)) || (dv.m === 'straight' && dv.mt > 1.5 && Math.hypot(dv.to.x - dv.p.x, dv.to.z - dv.p.z) < .8)) { const O2 = ['straight', 'turn', 'straight', 'play', 'down', 'hello', 'roll', 'dash', 'turn', 'glide', 'happy']; dv.m = dv.up ? 'happy' : O2[dv.mi++ % O2.length]; dv.mt = 0; hand = true; const rx = cos(view.yaw), rz = -sin(view.yaw);
       if (dv.m === 'straight') { const o = (dv.p.x - LK.x) * rx + (dv.p.z - LK.z) * rz, q = (dv.mi > 1 && O2[(dv.mi - 2) % O2.length] === 'turn' ? sin(G.rotation.y) * rx + cos(G.rotation.y) * rz : -o) > 0 ? 1 : -1; dv.to.set(LK.x + rx * 4.3 * q, clamp(dv.p.y, 1.6, 3.2), LK.z + rz * 4.3 * q); dv.t = 0; }   // ข้ามจอไปตรง ๆ เห็นด้านข้าง
       if (dv.m === 'turn') { dv.y0 = G.rotation.y; dv.dir = angTo(G.rotation.y, view.yaw) >= 0 ? 1 : -1; snd.play('whoosh', { gain: .3 }); }   // หมุนผ่านด้านที่หันหากล้อง
-      if (dv.m === 'play') { dv.to.set(LK.x + sin(view.yaw) * 1.6, 2.6, LK.z + cos(view.yaw) * 1.6); dv.t = 0; snd.play('chirp1', { gain: .6 }); }
-      if (dv.m === 'dash') { const a = Math.atan2(dv.p.x - LK.x, dv.p.z - LK.z) + PI + (Math.random() - .5); dv.to.set(LK.x + sin(a) * 4.4, clamp(dv.p.y, 1.4, 3.4), LK.z + cos(a) * 4.4); dv.t = 0; snd.play('whoosh', { gain: .5 }); } if (dv.m === 'roll') snd.play('laugh', { gain: .6 }); if (dv.m === 'hello') snd.play('chirp1', { gain: .6 }); }
+      if (dv.m === 'play') { dv.to.set(LK.x + sin(view.yaw) * 1.6, 2.6, LK.z + cos(view.yaw) * 1.6); dv.t = 0; snd.play('t_woohoo', { gain: .7 }); }
+      if (dv.m === 'dash') { const a = Math.atan2(dv.p.x - LK.x, dv.p.z - LK.z) + PI + (Math.random() - .5); dv.to.set(LK.x + sin(a) * 4.4, clamp(dv.p.y, 1.4, 3.4), LK.z + cos(a) * 4.4); dv.t = 0; snd.play('whoosh', { gain: .5 }); } if (dv.m === 'roll') snd.play('t_lol', { gain: .6 }); if (dv.m === 'hello') snd.play('t_woohoo', { gain: .7 }); }
     const vm = { happy: 1.35, down: 1.45, glide: .8, hello: .12, roll: .4, dash: 3.3, straight: 1.6, turn: .12, play: 1 }[dv.m]; { const g = dv.m === 'roll' ? 1 : 0; dv.rv += (22 * (g - dv.roll) - 9 * dv.rv) * dt; dv.roll += dv.rv * dt; }
     dv.z += ((dv.m === 'play' ? 1 : 0) - dv.z) * (1 - exp(-dt * 1.6));
     if (!dv.up && (dv.rise || T > dv.len || (queue.length && !tour && T > 2) || (tour && T > 41))) { dv.up = true; dv.rise = false; dv.t = 0; dv.to.set(LK.x - AX.x, TOP, LK.z - AX.z); }
@@ -619,12 +637,12 @@ function watering(dt) {
     if ((dv.bub -= dt) < 0) { dv.bub = dv.m === 'dash' ? .07 : .5 + Math.random() * 1.3; if (dv.m === 'dash') { const q = B.tail3.getWorldPosition(new THREE.Vector3()); garden.under.bubble(q, 1, .8); } garden.under.bubble(headW(), 1 + Math.random() * 4 | 0); if (dv.m !== 'dash' && Math.random() < .5) snd.play('blub', { gain: .3 }); }
     want = dv.up && dv.p.y > 4.7 ? 1 : 0; if (dv.up && dv.f > .985) { flip(false); go('emerge'); G.rotation.y = Math.atan2(-AX.x, -AX.z); snd.play('splash'); garden.lake.splash(p.x, p.z, 1.2); ui(); }
   } else if (st === 'emerge' && T > DUR.emerge - .05) { S.joy = min(100, S.joy + 20); S.food = max(5, S.food - 4); S.energy = max(5, S.energy - 8); S.clean = min(100, S.clean + 15); glad = 9; save(); go('idle'); walkTo([LAND.clone()], () => start('shake'), 1); ui(); }
-  else if (st === 'soak') { if (T > .1 && (dv.rip -= dt) < 0) { dv.rip = 1.3 + Math.random(); garden.lake.ripple(p.x + (Math.random() - .5) * .5, p.z + (Math.random() - .5) * .5, .45); } if (T > 5.2) once('b', () => snd.play('blub', { gain: .6 })); if (T > 8.4) once('s', () => { snd.play('slosh'); snd.play('chirp1', { gain: .5 }); }); if (T > 8.4 && T < 10.2 && Math.random() < dt * 14) { const h = headW(); garden.lake.drop(h.x, LK.wl, h.z, (Math.random() - .5) * 1.4, 1.2 + Math.random(), (Math.random() - .5) * 1.4, .02); }
+  else if (st === 'soak') { if (T > .1 && (dv.rip -= dt) < 0) { dv.rip = 1.3 + Math.random(); garden.lake.ripple(p.x + (Math.random() - .5) * .5, p.z + (Math.random() - .5) * .5, .45); } if (T > 5.2) once('b', () => snd.play('blub', { gain: .6 })); if (T > 8.4) once('s', () => { snd.play('slosh'); snd.play('t_yeah', { gain: .7 }); }); if (T > 8.4 && T < 10.2 && Math.random() < dt * 14) { const h = headW(); garden.lake.drop(h.x, LK.wl, h.z, (Math.random() - .5) * 1.4, 1.2 + Math.random(), (Math.random() - .5) * 1.4, .02); }
     if (T > DUR.soak - .1) { S.clean = min(100, S.clean + 12); S.joy = min(100, S.joy + 10); S.energy = min(100, S.energy + 6); glad = 9; save(); go('idle'); walkTo([LAND.clone()], () => start('shake'), .9); ui(); } }
-  else if (st === 'float') { const q = lakePt(.4, -.2 + .1 * sin(T * .3)); if (T > .2) { p.x += (q.x - p.x) * dt * .35; p.z += (q.z - p.z) * dt * .35; G.rotation.y += clamp(angTo(G.rotation.y, view.yaw + 1.05 + .2 * sin(T * .35)) * .8, -.7, .7) * dt; } if ((dv.rip -= dt) < 0) { dv.rip = 1.1 + Math.random(); garden.lake.ripple(p.x + (Math.random() - .5), p.z + (Math.random() - .5), .4); } if (T > .3) once('s', () => { snd.play('slosh'); garden.lake.splash(p.x, p.z, .4); }); if (T > 4) once('g', () => snd.play('purr', { gain: .5 }));
+  else if (st === 'float') { const q = lakePt(.4, -.2 + .1 * sin(T * .3)); if (T > .2) { p.x += (q.x - p.x) * dt * .35; p.z += (q.z - p.z) * dt * .35; G.rotation.y += clamp(angTo(G.rotation.y, view.yaw + 1.05 + .2 * sin(T * .35)) * .8, -.7, .7) * dt; } if ((dv.rip -= dt) < 0) { dv.rip = 1.1 + Math.random(); garden.lake.ripple(p.x + (Math.random() - .5), p.z + (Math.random() - .5), .4); } if (T > .3) once('s', () => { snd.play('slosh'); garden.lake.splash(p.x, p.z, .4); }); if (T > 4) once('g', () => snd.play('t_hm', { gain: .5 }));
     if (T > DUR.float - .1) { S.joy = min(100, S.joy + 12); S.energy = min(100, S.energy + 10); S.clean = min(100, S.clean + 8); glad = 9; save(); go('idle'); walkTo([LAND.clone()], () => start('shake'), .9); ui(); } }
   else if (st === 'leaf') { const E = DUR.leaf; if (queue.length && !tour && T > 3 && T < E - 1.9) T = E - 1.9; const h1 = ease(0, 1, T), h2 = ease(E - 1, E, T), k = h1 * (1 - h2), rp2 = garden.lake.raft.position; p.x = dv.from.x + (rp2.x - dv.from.x) * k; p.z = dv.from.z + (rp2.z - dv.from.z) * k; const hd = T > E - 1.7 ? Math.atan2(dv.from.x - rp2.x, dv.from.z - rp2.z) : T < .4 ? Math.atan2(rp2.x - dv.from.x, rp2.z - dv.from.z) : dv.ra; G.rotation.y += clamp(angTo(G.rotation.y, hd) * 5, -5, 5) * dt;
-    if (T > .05) once('u', () => { snd.play('slosh'); garden.lake.splash(p.x, p.z, .5); }); if (T > .97) once('l', () => { dv.bv = -1.1; snd.play('thud', { gain: .4 }); snd.play('slosh', { gain: .7 }); for (let i = 0; i < 3; i++) setTimeout(() => garden.lake.ripple(rp2.x, rp2.z, 1.2 - i * .3), i * 280); }); if (T > 5) once('c', () => snd.play('chirp1', { gain: .6 })); if (T > E - 1) once('o', () => { dv.bv = -.6; }); if (T > E - .06) { snd.play('splash', { gain: .6 }); garden.lake.splash(dv.from.x, dv.from.z, .8); S.joy = min(100, S.joy + 16); S.energy = min(100, S.energy + 5); glad = 9; save(); p.x = dv.from.x; p.z = dv.from.z; go('idle'); walkTo([LAND.clone()], queue.length ? null : () => start('shake'), .9); ui(); }
+    if (T > .05) once('u', () => { snd.play('slosh'); garden.lake.splash(p.x, p.z, .5); }); if (T > .97) once('l', () => { dv.bv = -1.1; snd.play('thud', { gain: .4 }); snd.play('slosh', { gain: .7 }); for (let i = 0; i < 3; i++) setTimeout(() => garden.lake.ripple(rp2.x, rp2.z, 1.2 - i * .3), i * 280); }); if (T > 5) once('c', () => snd.play('t_woohoo', { gain: .7 })); if (T > E - 1) once('o', () => { dv.bv = -.6; }); if (T > E - .06) { snd.play('splash', { gain: .6 }); garden.lake.splash(dv.from.x, dv.from.z, .8); S.joy = min(100, S.joy + 16); S.energy = min(100, S.energy + 5); glad = 9; save(); p.x = dv.from.x; p.z = dv.from.z; go('idle'); walkTo([LAND.clone()], queue.length ? null : () => start('shake'), .9); ui(); }
     else if (T > 1 && (dv.rip -= dt) < 0) { dv.rip = 1.5; garden.lake.ripple(rp2.x, rp2.z, .7); } }
   else if (st === 'shake') { if (T > .1) once('r', () => snd.play('rustle', { gain: .8 })); if (T > .15 && T < 1.4) for (let i = 0; i < 2; i++) { const b = B[['hips', 'chest', 'head', 'tail2'][Math.random() * 4 | 0]].getWorldPosition(V), a = Math.random() * 6.28, v = 1.6 + Math.random() * 1.8; garden.lake.drop(b.x + cos(a) * .4, b.y + .15, b.z + sin(a) * .4, cos(a) * v, .8 + Math.random() * 1.6, sin(a) * v, .012 + Math.random() * .018, .05); } }
   dv.f = clamp(dv.f + (want ? dt * 2.6 : -dt * 1.7), 0, 1); lens.U.uF.value = dv.f * dv.f * (3 - 2 * dv.f); lens.U.uW.value = dv.on ? 1 : 0; lens.U.uT.value = clock;
@@ -635,12 +653,11 @@ function watering(dt) {
 
 /* ---------- กดดิน: ทุกส่วนที่แตะพื้นฝากรอยยุบไว้ตามน้ำหนัก ---------- */
 const BODY = [['hips', [0, .02, .0], [.45, .5, .46], .95], ['chest', [0, .05, .05], [.4, .42, .4], .8], ['head', [0, .3, .35], [.58, .5, .66], 1.05]], IP = new THREE.Vector3(), IF = new THREE.Vector3();
-let grrN = 4, trT = -9;
+let trT = -9;
 // เท้าลงพื้น: บนดินหนักและแกรก ๆ ริมน้ำย่ำจ๋อม ๆ ยิ่งลึกเสียงยิ่งทุ้ม (คืนค่า true เมื่อเหยียบน้ำ)
 function tread(L) {
   if (clock - trT < .17) return false; trT = clock;
   const dep = LK.wl - footY(IP.x, IP.z), run = clamp((vel - .9) / 1.2, 0, 1), pan = L === 'L' ? -.14 : .14, g = .55 + .35 * run;
-  if (--grrN < 0) { grrN = 5 + Math.floor(Math.random() * 6); if (!run && mood() > 20) snd.play('grr', { gain: .2, far: .1 }); }
   if (dep < .015) { snd.play('stomp', { gain: g * (dep > -.12 ? .6 : 1), rate: .97 + .1 * run, pan, far: .12 }); return false; }
   const d = clamp(dep / .5, 0, 1); if (d < .75) snd.play('wade', { gain: (.45 + .3 * d) * (1 + .3 * run), rate: 1.12 - .22 * d, pan }); if (d > .4) snd.play('wadeDeep', { gain: .7 * d, rate: 1.1 - .15 * d, pan });
   garden.lake.ripple(IP.x, IP.z, .7 + .5 * d); for (let i = 0; i < 7 + 6 * d; i++) garden.lake.drop(IP.x, LK.wl + .02, IP.z, (Math.random() - .5) * (1.6 + d), 1 + Math.random() * (1.3 + .6 * d), (Math.random() - .5) * (1.6 + d), .012 + Math.random() * .016); return true;
@@ -755,10 +772,10 @@ function step(dt) {
   if (sayT > 0) { sayT -= dt; const b = $('#bubble'), p = headPt(), w = b.offsetWidth; b.style.transform = `translate(${clamp(p.x - w / 2, 8, W - w - 8)}px,${max(96, p.y - 44)}px)`; if (sayT <= 0) b.hidden = true; }
   if (st === 'sleep' && T > .5 && (zz -= dt) < 0) { zz = 1.1; fx('z', 'z', headPt()); }
   if ((nag -= dt) < 0) { nag = 11; if ((st === 'idle' || st === 'walk') && mood() < 40) say(NEED[Object.keys(NEED).reduce((a, b) => S[b] < S[a] ? b : a)], 3); }
-  if ((sec += dt) > 1) { sec = 0; decay(); if (S.sleep && S.energy >= 100) { if (!queue.length) { start('wake'); say('นอนเต็มอิ่ม!'); }; } save(); ui(); }
+  dozeOff(dt); if ((sec += dt) > 1) { sec = 0; decay(); if (S.sleep && S.energy >= 100 && !nap.on) { if (!queue.length) { start('wake'); say('นอนเต็มอิ่ม!'); }; } save(); ui(); }
 }
 const draw = () => lens.render(scene, cam, cam.position.distanceTo(V.set(G.position.x, G.position.y + 1.2, G.position.z)), night);
 let slow = 0;   // เครื่องช้า: ลดความละเอียดภาพลงให้ยังลื่น
 R.setAnimationLoop(now => { const raw = now - last, dt = min(.05, raw / 1000); last = now; slow = raw > 21 && raw < 70 ? slow + 1 : max(0, slow - 2); if (slow > 90 && R.getPixelRatio() > 1.05) { slow = 0; R.setPixelRatio(max(1, R.getPixelRatio() * .82)); } step(dt); draw(); });
 addEventListener('pagehide', save); ui(); $('#load').classList.add('off'); intro(!S.seen);
-if (location.hostname === 'localhost') window.dino = { B, scare, startChase, gj, dv, garden, bf, chase, SNOUT, tk, soft3, fc, get route() { return route; }, inCave, feed, tap, get dish() { return dish; }, dbg: () => [gw, plant, vel, phase % 6.283, wtS()],  snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: draw, lens, get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };
+if (location.hostname === 'localhost') window.dino = { B, nap, scare, startChase, gj, dv, garden, bf, chase, SNOUT, tk, soft3, fc, get route() { return route; }, inCave, feed, tap, get dish() { return dish; }, dbg: () => [gw, plant, vel, phase % 6.283, wtS()],  snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: draw, lens, get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };

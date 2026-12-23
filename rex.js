@@ -263,11 +263,10 @@ export function makeSkinMaterial(colors = {}) {
       }
       st=max(st,(1.-ss(.045,.06,ax+.02*sin(p.z*40.)))*ss(.3,.5,n.y)*(1.-ss(.0,.1,p.z)));
       st*=1.-ss(.45,.6,limb);
-      // ลายบนหัวระหว่างตา + คิ้ว
+      // ลายบนหัวระหว่างตา (ไม่มีคิ้ว สีหน้าแสดงด้วยเปลือกตากับปาก)
       float cy=fract((p.z+.03)*2.7); float hw=.045+.16*ss(0.,.75,cy)*(1.-ss(.86,1.,cy));
       hw=mix(hw,max(0.,.62*(1.16-p.z)),ss(.98,1.,p.z)); float up=ss(2.3,2.34,p.y)*ss(.05,.1,p.z)*ss(.15,.35,n.y);
       st=max(st,(1.-ss(hw,hw+.012,ax))*up);
-      st=max(st,ss(2.54,2.56,p.y)*ss(.24,.27,ax)*ss(.55,.75,sin(p.z*42.))*.6);
       // จุดที่ต้นขา
       if(limb>.4){ vec2 q=vec2(p.z,p.y);
         float o=max(dots(q,vec2(.17,.62),vec2(.032,.022)),dots(q,vec2(.19,.55),vec2(.032,.022)));
@@ -417,15 +416,13 @@ export function createRex({ detail = .022, colors } = {}) {
     const e = attach('head', new THREE.Mesh(new THREE.SphereGeometry(EYE.r, 56, 40), eyeMaterial(uni)), s * EYE.c[0], EYE.c[1], EYE.c[2]);
     e.castShadow = false; return { mesh: e, uni, s };
   });
-  const bt = skinTexture().clone(); bt.repeat.set(1.4, .5); bt.needsUpdate = true; const browMat = new THREE.MeshStandardMaterial({ color: colors?.base || '#a85a28', roughness: .72, bumpMap: bt, bumpScale: 3 });
-  const brows = [1, -1].map(s => { const c = new THREE.CatmullRomCurve3([[-.2, -.035, -.05], [-.07, .02, .02], [.07, .02, .02], [.2, -.035, -.05]].map(q => new THREE.Vector3(...q))); const m = new THREE.Mesh(new THREE.TubeGeometry(c, 20, .062, 12), browMat); for (const e of [-1, 1]) { const q = new THREE.Mesh(new THREE.SphereGeometry(.062, 12, 10), browMat); q.position.set(e * .2, -.035, -.05); m.add(q); } attach('head', m, s * .37, 2.46, .87); m.rotation.order = 'YXZ'; m.visible = false; return { m, s, y: m.position.y }; });
   const restPos = Object.fromEntries(Object.entries(bones).map(([k, b]) => [k, b.position.clone()]));
   return {
     group, bones, mesh, eyes, tongue, rest, restPos, tail: TAIL,
     resetPose() { for (const k in bones) { bones[k].rotation.set(0, 0, 0); bones[k].position.copy(restPos[k]); bones[k].scale.setScalar(1); } },
     dirt(v) { mesh.material.userData.dirt.value = v; },
     // tilt: + โกรธ, - เศร้า; smile: ตายิ้มโค้ง ^
-    mood(tilt, smile) { for (const e of eyes) { e.uni.uMood.value.x = tilt; e.uni.uMood.value.y = smile; } const k = clamp(Math.abs(tilt) * 1.6, 0, 1); for (const b of brows) { b.m.visible = k > .03; b.m.scale.set(max(.01, k), max(.01, k * .72), max(.01, k * .5)); b.m.rotation.set(-.25, b.s * .55, b.s * .55 * tilt); b.m.position.y = b.y - .06 * max(tilt, 0) * k + .05 * max(-tilt, 0); } },
+    mood(tilt, smile) { for (const e of eyes) { e.uni.uMood.value.x = tilt; e.uni.uMood.value.y = smile; } },
     grin(v) { mesh.material.userData.grin.value = v; },
     blush(v) { mesh.material.userData.blush.value = v; },
     jaw(open, shut = 0) { bones.jaw.rotation.x = -.34 * (1 - open) - .16 * shut; const q = (.25 + .75 * clamp(open * 2, 0, 1)) * (1 - shut) + .01; for (const m of upTeeth) m.scale.y = 1.01 - shut; for (const m of lowTeeth) m.scale.y = q; },

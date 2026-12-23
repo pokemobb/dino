@@ -1,3 +1,4 @@
+import { toon, pat, TOONS } from './toon.js?v=1798006859';
 // เสียงร้อง: จากชุดเสียงฟรี CC0 ของ OpenGameArt (baby-animals-sounds-pack, 80-cc0-creature-sfx, kitten-mew) รวมไว้ใน snd/voices.pcm (24 kHz โมโน 16 บิต)
 // เสียงดิน น้ำ ลม และบรรยากาศ: สังเคราะห์ด้วยโค้ด และใช้แทนเสียงร้องได้ถ้าโหลดไฟล์ไม่สำเร็จ
 const SR = 24000, { sin, cos, PI, exp, abs, min, max, pow, random, tanh, floor } = Math;
@@ -133,16 +134,20 @@ MAKE.farTree = () => { const p = [[0, footfall(.6)], [.15, brush(1, .25)], [.9, 
 const FAR = new Set(['farRoar', 'farCall', 'farGrowl', 'farWalk', 'farTree']);
 // เสียงทุ้มต่ำคลออยู่ใต้ป่า ความถี่ลงรอบพอดี 16 วินาที จึงวนได้ไม่มีรอยต่อ
 const drone = () => { const D = 16, n = SR * D, o = new Float32Array(n); for (const [f, g, m, p] of [[55, 1, 1, 0], [58.25, .8, 2, 1], [82.5, .5, 1, 2.4], [110.0625, .42, 3, .6], [116.5, .3, 2, 3.6], [164.875, .16, 3, 5]]) for (let i = 0; i < n; i++) { const t = i / SR; o[i] += g * sin(2 * PI * f * t) * (.55 + .45 * sin(2 * PI * m * t / D + p)); } let k = 0; for (const v of o) k = max(k, abs(v)); return o.map(v => v * .5 / k); };
-const STEPS = new Set(['stomp', 'wade', 'wadeDeep']);
+const STEPS = new Set(['stomp', 'step', 'wade', 'wadeDeep']);
 MAKE.burp = () => MAKE.grunt();
 const loopify = (b, x) => { const n = floor(x * SR), L = b.length - n, r = b.slice(0, L); for (let i = 0; i < n; i++) { const k = i / n; r[i] = b[i] * Math.sqrt(k) + b[L + i] * Math.sqrt(1 - k); } return r; };
 const wind = () => { const n = SR * 13, o = new Float32Array(n); let lo = 0, bp = 0; for (let i = 0; i < n; i++) { const t = i / SR, f = 300 + 170 * sin(t * .97) + 90 * sin(t * 2.3 + 1), w = 2 * sin(PI * f / SR), x = random() * 2 - 1; lo += w * bp; bp += w * (x - lo - bp / 1.1); o[i] = bp * (.6 + .28 * sin(t * .7 + 2) + .12 * sin(t * 1.9)); } return norm(loopify(o, 2), .5); };
 const bugs = () => { const n = SR * 8, o = new Float32Array(n); for (const [f, r, d, g] of [[4300, 21, 1.9, 1], [5100, 31, 2.7, .6], [3300, 14, 4, .5]]) for (let i = 0; i < n; i++) { const t = i / SR, c = (t % d) / d; o[i] += g * sin(2 * PI * f * t) * pow(max(0, sin(PI * r * t)), 4) * max(0, sin(PI * min(1, c * 1.9))); } return norm(o, .4); };
 
+// เสียงการ์ตูน: ถ้าไฟล์ยังไม่มา ใช้เสียงเดิมแทนไปก่อน
+const STAND = { laugh: 'laugh', belly: 'laugh', lol: 'laugh', hide: 'laugh', roar: 'roar', bite: 'chomp', munch: 'chomp', gulp: 'gulp', yawn: 'yawn', snore: 'snore', whist: 'exhale', angry: 'growl', stern: 'growl', cry: 'sob', sick: 'sneeze', fall: 'yelp', hurt: 'yelp', fright: 'yelp', sad: 'whine', lonely: 'whine', beg: 'whine', shiver: 'whine', swim: 'blub' };
+for (const k of TOONS) MAKE['t_' + k] = () => { const o = STAND[k] || 'chirp1'; return (PCM && VO[o] || MAKE[o])(); };
 export function createSound() {
   const MUS = .75, AIR = 6500; let tune = null, still = 1, prowl = rr(22, 36), hush = 0, bust = rr(9, 16), mus, mf, deep = false;
   let ctx = null, out, wet, amb, bugG, muted = false, idle = rr(4, 9), last = {}; const bank = {}, log = [];
   const ready = fetch(new URL('snd/voices.pcm', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { PCM = new Int16Array(b); for (const k in VO) delete bank[k]; return true; }).catch(e => { console.warn('voices', e); return false; });
+  fetch(new URL('snd/toon.pcm', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { const p = new Int16Array(b); for (const k of TOONS) { VO['t_' + k] = () => toon(k, p); delete bank['t_' + k]; } for (const k of ['stomp', 'step']) { VO[k] = () => pat(p); delete bank[k]; } api.toon = true; }).catch(e => console.warn('toon', e));
   fetch(new URL('snd/lion.pcm', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { LION = new Int16Array(b); for (const k in LV) { VO[k] = LV[k]; delete bank[k]; } }).catch(e => console.warn('lion', e));
   const toBuf = d => { const b = ctx.createBuffer(1, d.length, SR); b.copyToChannel(d, 0); return b; };
   // แต่ละเสียงมี 2 แบบ สลับสุ่มกันไม่ให้ซ้ำหู
@@ -162,14 +167,14 @@ export function createSound() {
     const ks = Object.keys(MAKE); const warm = () => { const k = ks.shift(); if (!k) return; if (!bank[k]) get(k); setTimeout(warm, 45); }; setTimeout(warm, 500);
   }
   const play = (k, { gain = 1, rate = 1, pan = 0, far = .16, dest } = {}) => {
-    log.push(k); if (log.length > 400) log.shift(); if (!ctx || muted || ctx.state !== 'running' || document.hidden) return; const now = ctx.currentTime; if (now - (last[k] ?? -9) < .05) return; last[k] = now; if (VO[k] && gain > .35 && !FAR.has(k)) { mus.gain.cancelScheduledValues(now); mus.gain.setTargetAtTime(MUS * still * .55, now, .08); mus.gain.setTargetAtTime(MUS * still, now + 1.1, .6); }
+    log.push(k); if (log.length > 400) log.shift(); if (!ctx || muted || ctx.state !== 'running' || document.hidden) return; const now = ctx.currentTime; if (now - (last[k] ?? -9) < .05) return; last[k] = now; if (VO[k] && gain > .35 && !FAR.has(k) && !STEPS.has(k)) { mus.gain.cancelScheduledValues(now); mus.gain.setTargetAtTime(MUS * still * .55, now, .08); mus.gain.setTargetAtTime(MUS * still, now + 1.1, .6); }
     const s = ctx.createBufferSource(), g = ctx.createGain(), w = ctx.createGain(); s.buffer = get(k); s.playbackRate.value = rate * rr(.95, 1.06); g.gain.value = gain; w.gain.value = far; let tail = g; if (pan && ctx.createStereoPanner) { tail = ctx.createStereoPanner(); tail.pan.value = pan; g.connect(tail); }
     s.connect(g); tail.connect(dest || out); tail.connect(w).connect(wet); s.start();
   };
   const wake = () => { if (muted) return; if (!ctx) boot(); if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); if (tune && tune.paused) tune.play().catch(() => {}); };
   for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => { if (ctx) { if (document.hidden) { tune?.pause(); ctx.suspend(); } else if (!muted) { ctx.resume().catch(() => {}); tune?.play().catch(() => {}); } } });
-  return {
+  const api = {
     play, log, MAKE, VO, ready, SR, get state() { return ctx ? ctx.state : 'none'; }, tapOut() { const a = ctx.createAnalyser(); a.fftSize = 2048; out.connect(a); return a; },
     mute(v) { muted = v; if (ctx) { out.gain.setTargetAtTime(v ? 0 : .9, ctx.currentTime, .04); if (v) tune?.pause(); else { ctx.resume().catch(() => {}); tune?.play().catch(() => {}); } } },
     get tune() { return tune; }, prowlIn(s) { prowl = s; }, bustIn(s) { bust = s; }, get quiet() { return still; }, under(v) { if (!ctx || v === deep) return; deep = v; mf.frequency.setTargetAtTime(v ? 650 : AIR, ctx.currentTime, .35); },
@@ -184,4 +189,5 @@ export function createSound() {
       if (hush === 1 && prowl < 0) { hush = 2; const k = ['farRoar', 'farRoar', 'farCall', 'farGrowl'][floor(random() * 4)]; play(k, { gain: { farRoar: .95, farCall: .75, farGrowl: 1 }[k], rate: rr(.88, 1.06), pan: rr(-.55, .55), far: .7 }); this.heard?.(k); setTimeout(() => { delete bank[k]; get(k); }, 9000); }
       if (hush === 2 && prowl < -5) { hush = 0; prowl = rr(60, 130); calm(1, 3); } },
   };
+  return api;
 }

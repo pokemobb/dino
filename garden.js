@@ -1,11 +1,11 @@
 // ป่าปลายยุคครีเทเชียส (อ้างอิงพืชจากหมวดหินเฮลล์ครีก ถิ่นของทีเร็กซ์)
 // สนวงศ์ไซเปรส, แปะก๊วย, เพลนทรี (Platanites), ปาล์มใบพัด (Sabalites), หญ้าถอดปล้อง, เฟิร์น, Nilssoniocladus — ยังไม่มีทุ่งหญ้า
 import * as THREE from 'three';
-import { createHome, keep as keepCave } from './home.js?v=1798002623';
-import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1798002623';
-import { createUnder, wet } from './under.js?v=1798002623';
+import { createHome, keep as keepCave } from './home.js?v=1798006859';
+import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1798006859';
+import { createUnder, wet } from './under.js?v=1798006859';
 const keep = (x, z) => keepCave(x, z) || keepLake(x, z);
-import { skinTexture } from './rex.js?v=1798002623';
+import { skinTexture } from './rex.js?v=1798006859';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .95, envMapIntensity: .45, ...o });
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const rr = (a, b) => a + rnd() * (b - a), { sin, cos, PI, max, min, hypot } = Math, TAU = PI * 2;
@@ -223,9 +223,7 @@ const stoneM = [M('#a39d8e', { map: TX.stone0, bumpMap: TX.stone0, bumpScale: 5,
   const eyeT = new THREE.CanvasTexture(paint(64, 32, x => { for (const X of [18, 46]) { const q = x.createRadialGradient(X, 16, 0, X, 16, 11); q.addColorStop(0, 'rgba(255,236,170,1)'); q.addColorStop(.25, 'rgba(240,180,70,.9)'); q.addColorStop(1, 'rgba(220,120,20,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 32); } }));
   for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .3, r = rr(8.6, 11), y = rr(.8, 1.9), p = new THREE.Sprite(new THREE.SpriteMaterial({ map: eyeT, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); p.position.set(cos(a) * r, y, sin(a) * r); g.add(p); anim.push(t => { const c = (t + i * 5.3) % 19, k = max(0, min(1, c * 1.5) * min(1, (6 - c) * 1.5)), bl = Math.abs(c - 2.6) < .09 || Math.abs(c - 4.1) < .08 ? .08 : 1; p.scale.set(.34, .17 * bl, 1); p.material.opacity = k * (.4 + .6 * sky.night.value); p.visible = k > 0; }); }
 
-  /* ---------- คอกไม้เก่า ---------- */
-  const post = new Bag(); post.tube([v3(0, -.1, 0), v3(.015, .4, 0), v3(-.01, .84, .01)], .1, .078, 9, .15, .85); for (const y of [.3, .57]) post.tube([v3(0, y, -.06), v3(.02, y - .035, .7), v3(0, y + .02, 1.5)], .047, .04, 7, 0, .8); const pg = kind(post, null);
-  for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; const y = -a - .14, o = put(pg(), cos(a) * 5, sin(a) * 5, rr(.95, 1.08), y); o.userData.at = v3(o.position.x + sin(y) * .75, 0, o.position.z + cos(y) * .75); o.userData.rail = 1; }
+  seed = 1290046116;   // เอาคอกไม้ออกแล้ว ตั้งค่าสุ่มต่อจากเดิม ให้ต้นไม้และหินที่เหลืออยู่ตำแหน่งเดิม
 
   // บ่อน้ำนิ่ง
   const pond = new THREE.Group(), w = mesh(new THREE.CircleGeometry(1.5, 40), M('#141d19', { roughness: .08, metalness: .25, envMapIntensity: .55 }), 0, .03, 0, pond, false); w.rotation.x = -PI / 2; w.scale.set(1.25, .85, 1);
@@ -253,7 +251,7 @@ const stoneM = [M('#a39d8e', { map: TX.stone0, bumpMap: TX.stone0, bumpScale: 5,
       const dx = cam.position.x - tgt.x, dz = cam.position.z - tgt.z, L = hypot(dx, dz) || 1;
       for (const o of hideable) {
         A.copy(o.userData.at || o.position).sub(tgt); const al = (A.x * dx + A.z * dz) / L, off = Math.abs(A.x * dz - A.z * dx) / L;
-        const want = al > (o.userData.big ? 1.6 : 2.2) && off < (o.userData.big ? 5 : o.userData.rail ? 3.4 : 2.4) + max(0, al - 6) * .3 ? .001 : o.userData.s, s = o.scale.x + (want - o.scale.x) * min(1, dt * 7);
+        const want = al > (o.userData.big ? 1.6 : 2.2) && off < (o.userData.big ? 5 : 2.4) + max(0, al - 6) * .3 ? .001 : o.userData.s, s = o.scale.x + (want - o.scale.x) * min(1, dt * 7);
         o.scale.setScalar(s); o.visible = s > .02;
       }
     },
