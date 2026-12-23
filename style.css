@@ -44,3 +44,4 @@ nav em{white-space:nowrap;font-style:normal;background:var(--cream);border-radiu
 @media(prefers-reduced-motion:reduce){.low .ring,#load i{animation:none}}
 
 #fx::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 62% at 50% 47%,#0000 52%,#060b09b8 100%)}
+#snd{pointer-events:auto;position:absolute;right:14px;top:4px;width:44px;height:44px;padding:0;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;box-shadow:0 4px 0 #0000001f}#snd svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#snd .no,#snd.off .on{display:none}#snd.off .no{display:inline}

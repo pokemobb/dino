@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createRex } from './rex.js';
 import { createGarden } from './garden.js';
+import { createSound } from './sound.js';
 
 const $ = s => document.querySelector(s), { sin, cos, min, max, PI, abs, exp } = Math;
 const clamp = (v, a, b) => min(max(v, a), b), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -143,6 +144,32 @@ let spin0 = 0, hand = false; const go = s => { st = s; T = 0; spin0 = G.rotation
 const flags = new Set(), once = (k, f) => { if (!flags.has(k)) { flags.add(k); f(); } };
 if (S.sleep) st = 'sleep';
 const flat = new THREE.Vector3(), fwd = () => new THREE.Vector3(sin(G.rotation.y), 0, cos(G.rotation.y));
+/* ---------- เสียง: จังหวะของแต่ละท่า [วินาที, เสียง, ตัวเลือก] ---------- */
+const snd = createSound(), every = (a, b, d, k, o) => { const L = []; for (let t = a; t <= b; t += d) L.push([t, k, o]); return L; }, soft = { gain: .5 };
+const CUES = {
+  roar: [[.12, 'roar', { gain: 1.1, far: .5 }]], bite: [[.08, 'growl', soft], [.58, 'snap'], [1.18, 'snap']], tail: [[.1, 'grunt'], [.38, 'whoosh', { gain: 1.2 }]],
+  jump: [[.3, 'chirp1'], [.36, 'whoosh', soft], [1.12, 'thud', { gain: .7 }]], land: [[.4, 'whoosh', { gain: .7 }], [1.52, 'thud', { gain: 1.2, far: .4 }], [1.95, 'grunt']],
+  fall: [[.08, 'yelp'], [1, 'thud', { gain: 1.1, far: .35 }], [1.35, 'grunt'], [2.9, 'grunt', soft]], hurt: [[.03, 'yelp'], [.75, 'whine', soft]], dizzy: [[.4, 'mrrp', { rate: .75 }], [1.7, 'whine', { gain: .5, rate: .8 }], [3, 'mrrp', { rate: .7, gain: .7 }]],
+  eat: [[.2, 'sniff'], ...BITES.flatMap(q => [[q + .04, 'chomp'], [q + .22, 'chew']]), [5.05, 'gulp'], [5.6, 'joy']], drink: [...every(.85, 3.7, .34, 'lap'), [2.05, 'gulp', soft], [3.95, 'gulp'], [4.2, 'sigh', soft]],
+  bath: [[.15, 'shower'], [1.1, 'chirp1', soft], [2.7, 'chirp', { gain: .7 }]], play: [...every(.02, 5, .65, 'ball'), [.35, 'chirp'], [2.3, 'joy'], [4.1, 'chirp']], look: [[.7, 'sniff'], [2.2, 'mrrp', soft]], sit: [[.35, 'thud', { gain: .25 }], [1.6, 'purr', soft]],
+  laugh: [[.35, 'laugh'], [1.6, 'laugh', { rate: 1.06 }], [2.8, 'laugh', { gain: .7, rate: .95 }]], love: [[.3, 'purr'], [2.1, 'purr'], [1.5, 'chirp1', soft]], cry: [[.35, 'sob'], [1.55, 'sob', { rate: .94 }], [2.8, 'sob', { gain: .8, rate: .9 }]], sad: [[.35, 'snort', soft], [1.5, 'whine', { gain: .7, rate: .9 }]],
+  wink: [[.25, 'chirp1']], belly: [[.4, 'purr'], [1.6, 'laugh', { gain: .8 }], [3.1, 'purr']], curious: [[.25, 'sniff'], [.7, 'mrrp'], [2.05, 'mrrp', { rate: 1.12 }]], surprise: [[.02, 'rustle'], [.08, 'yelp']],
+  hide: [[.35, 'rustle'], [1.4, 'rustle', soft], [3.6, 'rustle', soft], [5.35, 'rustle', { gain: 1.2 }], [5.5, 'bark'], [6.3, 'laugh', { gain: .7 }]], friend: [[.7, 'chirp'], [1.5, 'pal'], [2.5, 'joy'], [3.5, 'pal'], [4.7, 'laugh'], [5.8, 'pal', { rate: 1.1 }], [6.7, 'joy'], ...every(2.4, 6.9, .9666, 'step', soft)],
+  angry: [[.1, 'growl'], [.95, 'bark'], [1.75, 'snort'], [2.3, 'growl', { rate: 1.1 }], [3.2, 'snort'], ...every(.37, 3.4, .3696, 'thud', { gain: .33 })], happy: [[.25, 'joy'], [1.45, 'laugh', { gain: .8 }], [2.7, 'joy', { rate: 1.08 }], ...every(.604, 3.5, .604, 'step', soft)],
+  lonely: [[.8, 'whine', { rate: .92 }], [2.95, 'sigh', { gain: 1.3 }], [3.9, 'whine', { gain: .6, rate: .85 }]], sick: [[1, 'sniff'], [2, 'whine', { gain: .5, rate: .8 }], [3.2, 'sniff'], [4.15, 'inhale'], [4.66, 'sneeze', { far: .35 }], [5.6, 'sniff']],
+  yawn: [[.3, 'yawn']], doze: [[.3, 'snore', soft], [2.6, 'snore', { gain: .7 }]], wake: [[.4, 'yawn'], [3, 'chirp']],
+};
+let sSt = '', sT = 0, sPh = 0, sBr = 0, sIdle = 7;
+function sounds(dt, t) {
+  if (st !== sSt || T < sT) { sSt = st; sT = -1; } for (const [q, k, o] of CUES[st] || []) if (q > sT && q <= T) snd.play(k, o); sT = T;
+  const p = Math.floor(phase / PI); if (p !== sPh) { sPh = p; if (st === 'walk') snd.play('step', { gain: .55 }); else if (st === 'run') snd.play('step', { gain: 1, rate: .9 }); else if (st === 'turn') snd.play('step', { gain: .4 }); }
+  if (st === 'sleep' && T > .5) { const b = sin(t * 1.4 + PI / 2) > 0 ? 1 : 0; if (b !== sBr) { sBr = b; snd.play(b ? 'snore' : 'exhale', { gain: b ? .75 : 1 }); } }
+  if (st === 'idle') { sIdle -= dt; if (sIdle < 0) { sIdle = 7 + Math.random() * 9; snd.play(mood() < 30 ? pick(['whine', 'sigh']) : pick(['sniff', 'grunt', 'mrrp', 'purr']), { gain: .4 }); } }
+  snd.ambient(dt, night);
+}
+{ const b = $('#snd'), show = () => { b.classList.toggle('off', !!S.mute); b.setAttribute('aria-pressed', !S.mute); b.setAttribute('aria-label', S.mute ? 'เปิดเสียง' : 'ปิดเสียง'); snd.mute(!!S.mute); }; b.onclick = () => { S.mute = !S.mute; show(); save(); snd.play('tap'); }; show(); }
+$('nav').addEventListener('click', () => snd.play('tap')); $('#dockup').addEventListener('click', () => snd.play('tap'));
+
 function act(k) {
   decay();
   if (S.sleep && k !== 'energy') return say('คร่อก… ฟี้…');
@@ -373,7 +400,7 @@ function step(dt) {
   sun.color.lerpColors(day[0], day[1], night); sun.intensity = 2.7 - night * .6; hemi.intensity = .6 + night * .15;
   const ne = .62 - night * .3; if (abs(ne - env) > .01) { env = ne; envMats(); }
   sun.position.set(view.tx + 4, 9, view.tz + 5); sun.target.position.set(view.tx, 0, view.tz);
-  garden.update(t, dt, cam, { x: view.tx, y: 0, z: view.tz });
+  sounds(dt, t); garden.update(t, dt, cam, { x: view.tx, y: 0, z: view.tz });
   scene.updateMatrixWorld(); cam.updateMatrixWorld();
   if (sayT > 0) { sayT -= dt; const b = $('#bubble'), p = headPt(), w = b.offsetWidth; b.style.transform = `translate(${clamp(p.x - w / 2, 8, W - w - 8)}px,${max(96, p.y - 44)}px)`; if (sayT <= 0) b.hidden = true; }
   if (st === 'sleep' && T > .5 && (zz -= dt) < 0) { zz = 1.1; fx('z', 'z', headPt()); }
@@ -383,4 +410,4 @@ function step(dt) {
 let slow = 0;   // เครื่องช้า: ลดความละเอียดภาพลงให้ยังลื่น
 R.setAnimationLoop(now => { const raw = now - last, dt = min(.05, raw / 1000); last = now; slow = raw > 21 && raw < 70 ? slow + 1 : max(0, slow - 2); if (slow > 90 && R.getPixelRatio() > 1.3) { slow = 0; R.setPixelRatio(R.getPixelRatio() * .82); } step(dt); R.render(scene, cam); });
 addEventListener('pagehide', save); ui(); $('#load').classList.add('off'); setTimeout(() => say(`หวัดดี! เราชื่อ${S.name}`, 3), 500);
-if (location.hostname === 'localhost') window.dino = { POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: () => R.render(scene, cam), get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };
+if (location.hostname === 'localhost') window.dino = { snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: () => R.render(scene, cam), get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };
