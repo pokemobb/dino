@@ -1,4 +1,4 @@
-import { toon, pat, TOONS } from './toon.js?v=1798008703';
+import { toon, pat, TOONS } from './toon.js?v=1798017907';
 // เสียงร้อง: จากชุดเสียงฟรี CC0 ของ OpenGameArt (baby-animals-sounds-pack, 80-cc0-creature-sfx, kitten-mew) รวมไว้ใน snd/voices.pcm (24 kHz โมโน 16 บิต)
 // เสียงดิน น้ำ ลม และบรรยากาศ: สังเคราะห์ด้วยโค้ด และใช้แทนเสียงร้องได้ถ้าโหลดไฟล์ไม่สำเร็จ
 const SR = 24000, { sin, cos, PI, exp, abs, min, max, pow, random, tanh, floor } = Math;
@@ -176,7 +176,7 @@ export function createSound() {
   document.addEventListener('visibilitychange', () => { if (ctx) { if (document.hidden) { tune?.pause(); ctx.suspend(); } else if (!muted) { ctx.resume().catch(() => {}); tune?.play().catch(() => {}); } } });
   const api = {
     play, log, MAKE, VO, ready, SR, get state() { return ctx ? ctx.state : 'none'; }, tapOut() { const a = ctx.createAnalyser(); a.fftSize = 2048; out.connect(a); return a; },
-    mute(v) { muted = v; if (ctx) { out.gain.setTargetAtTime(v ? 0 : .9, ctx.currentTime, .04); if (v) tune?.pause(); else { ctx.resume().catch(() => {}); tune?.play().catch(() => {}); } } },
+    mute(v) { muted = v; if (!v && !ctx && navigator.userActivation?.hasBeenActive) boot(); if (ctx) { out.gain.setTargetAtTime(v ? 0 : .9, ctx.currentTime, .04); if (v) tune?.pause(); else { ctx.resume().catch(() => {}); tune?.play().catch(() => {}); } } },
     get tune() { return tune; }, prowlIn(s) { prowl = s; }, bustIn(s) { bust = s; }, get quiet() { return still; }, under(v) { if (!ctx || v === deep) return; deep = v; mf.frequency.setTargetAtTime(v ? 650 : AIR, ctx.currentTime, .35); },
     // เสียงป่า: กลางคืนแมลงดังขึ้น นาน ๆ ทีมีเสียงร้องไกล ๆ
     ambient(dt, night) { if (!ctx || muted) return; bugG.gain.value = tune && !tune.error ? 0 : .018 + .07 * night; // แมลงสังเคราะห์ใช้เฉพาะตอนโหลดเสียงป่าจริงไม่ได้
