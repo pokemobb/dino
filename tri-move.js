@@ -1,6 +1,6 @@
 // ท่าทางของน้องไทรเซราทอปส์: ทุกท่าคือชุดตัวเลขเดียวกัน ผสมกันด้วยน้ำหนัก จึงต่อกันลื่นทุกคู่
 import * as THREE from 'three';
-import { NT, TOE_ANGLE } from './tri.js?v=1798042098';
+import { NT, TOE_ANGLE } from './tri.js?v=1798046146';
 const { sin, cos, PI, max, min, abs, exp, sqrt } = Math, V = (...a) => new THREE.Vector3(...a);
 const sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const LEGS = [['fl', 'L', 'arm', 'fore', 'hand'], ['fr', 'R', 'arm', 'fore', 'hand'], ['hl', 'L', 'thigh', 'shin', 'foot'], ['hr', 'R', 'thigh', 'shin', 'foot']];
@@ -55,6 +55,10 @@ const P = {
   push: t => { const o = { by: -.13, bp: .17, bz: .1, np: .1, hp: .02 + .02 * sin(t * 6), jaw: .35, tw: .12 * sin(t * 2), lid: .8, speed: .3 }, f = t * .5; for (const l of ['fl', 'fr', 'hl', 'hr']) o[l + 'y'] = o[l + 'z'] = o[l + 'p'] = 0; for (const [l, a] of [['hl', 0], ['fl', .75], ['hr', .5], ['fr', .25]]) step(o, l, f + a, .75, .22, .13); for (const l of ['hl', 'hr']) o[l + 'z'] -= .14; return o; },
   carry: t => { const o = P.walk(t); o.np = -.02; o.hp = .02 + .02 * sin(t * PI * 3); o.jaw = .42; o.smile = .2; o.tng = -.6; return o; },
   dig: t => { const f = t * 9, a = sin(f), b = cos(f); return { by: -.12, bp: .2, np: .16, hp: .06 + .03 * a, jaw: .7, flz: .2 + .24 * a, fly: .1 + .1 * b, flp: .5, frz: .2 - .24 * a, fry: .1 - .1 * b, frp: .5, tw: .3 * sin(t * 5), br: .03 * a, st: .1 * a, sw: .07 * a, toes: -.5 + .5 * b, nose: .5, hlx: .06, hrx: -.06, gy: -.2 }; },
+  // ดีใจกระโดดดึ๋ง ๆ สี่เท้าลอย หางสะบัด
+  hop: t => { const f = t * 1.9, k = f % 1, b = k < .62 ? 4 * (k / .62) * (1 - k / .62) : 0, q = k >= .62 ? sin((k - .62) / .38 * PI) : 0, sd = Math.floor(f) % 2 ? 1 : -1; return { by: -.06 + .34 * b - .17 * q, bp: -.1 * b + .05 * q, br: .05 * sd * b, sw: .12 * sd * b, np: -.16 * b + .06 * q, hp: -.05 + .08 * q, hr: .12 * sd, jaw: 1.1, flare: .6 * b, brow: .8, toes: b, fly: .4 * b, flz: .14 * b, flp: .5 * b, fry: .36 * b, frz: .2 * b, frp: .5 * b, hly: .32 * b, hlz: -.14 * b, hlp: .6 * b, hry: .35 * b, hrz: -.08 * b, hrp: .6 * b, tx: .3 * b - .1, tw: .5 * sin(t * 13), smile: 1 }; },
+  // กลัว: หมอบต่ำ ตัวสั่น เหลียวซ้ายขวาไว ๆ
+  cringe: t => { const k = t % 2.6, g = sm(.1, .24, k) - sm(1.3, 1.44, k), s = sin(t * 41); return { sp: .12, by: -.3, bz: -.12, bp: .03, br: .02 * s, st: .012 * sin(t * 33), np: .1, hp: -.06 + .012 * s, nw: .1 * (g * 2 - 1), hw: .42 * (g * 2 - 1), gx: .5 * (g * 2 - 1), jaw: .7 + .12 * s, flare: -.7, brow: 1, toes: 1, lid: 1.25, pupil: .3, tx: -.3, tc: .6, tw: .06 * s, flz: .16, frz: .08, hlz: .16, hrz: .12, breath: 2.4, smile: -.6 }; },
   alert: t => { const k = t % 4, a = sm(0, .25, k) - sm(1.9, 2.2, k); return { flare: .55, brow: .9, nose: .5, sw: .1 * a - .05, by: -.05, bp: -.07, np: -.2, hp: .04, hw: .5 * a - .22, hr: .05, jaw: .5, lid: 1.12, pupil: .46, tx: -.25, tw: .05 * sin(t * 2), gx: .1 * a, smile: 0 }; },
 };
 // สีหน้า: แต่ละหน้าคือค่าของ ตา เปลือกตา คิ้ว จมูก แก้ม ปาก ลิ้น และการเอียงหัว (ah/aw/ar บวกเพิ่มจากท่า)
@@ -62,6 +66,9 @@ const F = {
   smile: t => ({ jaw: .5 + .06 * sin(t * 2), smile: 1, lid: .95, ms: .45, brow: .3, blush: .35, ar: .06 * sin(t * 1.3) }),
   laugh: t => { const k = abs(sin(t * 7)); return { jaw: .8 + .4 * k, smile: 1.3, lid: .42, ms: 1, brow: .7, blush: .8, tng: .4 * k, nose: .4, ah: -.1 + .06 * k, ar: .07 * sin(t * 3.5) }; },
   wow: t => ({ jaw: 1.2, smile: -.2, lid: 1.2, pupil: .36, brow: 1.3, nose: .6, flare: .8, ah: -.08, gy: .1 }),
+  shock: t => ({ jaw: 2 - .5 * sm(.15, .7, t), smile: -.7, lid: 1.4, pupil: .24, brow: 2, nose: 1, flare: 1.4, tng: .5, ah: -.16 * (1 - .5 * sm(.2, .8, t)), gy: .12 }),
+  panic: t => ({ jaw: .95 + .22 * sin(t * 15), smile: -1, lid: 1.32, pupil: .3, mt: .8, brow: 1.5, nose: .8 + .3 * sin(t * 12), flare: -.3, tng: .3 * sin(t * 15), ah: .015 * sin(t * 38), ar: .02 * sin(t * 31), gx: .4 * Math.sign(sin(t * 2.7)) * min(1, 6 * abs(sin(t * 2.7))) }),
+  excited: t => { const k = abs(sin(t * 6)); return { jaw: .95 + .45 * k, smile: 1.35, lid: 1.25, ms: .35, pupil: .74, brow: 1.3 + .3 * k, blush: .7, flare: .5, tng: .4 * k, nose: .5, ah: -.09 + .07 * k, ar: .1 * sin(t * 6) }; },
   love: t => ({ jaw: .35, smile: 1.1, lid: .85, ms: .7, pupil: .74, brow: .8, blush: 1, mt: .25, ar: .2 * sin(t * 1.6), ah: -.04 }),
   wink: t => ({ jaw: .75, smile: 1.2, lid: .95, ms: .4, wk: sm(.25, .5, t % 2.4) - sm(1.1, 1.35, t % 2.4), brow: .5, blush: .5, ar: .2 }),
   silly: t => ({ jaw: .85, smile: 1, lid: .8, ms: .3, tout: 1, tng: -.4 + .7 * sin(t * 6), brow: .6 * sin(t * 3), blush: .5, ar: -.24, gx: .25 * sin(t * 3) }),
@@ -73,9 +80,9 @@ const F = {
   grumpy: t => ({ jaw: .03, smile: -.8, lid: .7, mt: -.6, brow: -.8, nose: .8 * max(0, sin(t * 3)), aw: -.22, gx: .3, ah: -.03 }),
 };
 const AF = { ah: 0, aw: 0, ar: 0 }, FACEKEYS = ['jaw', 'smile', 'lid', 'ms', 'mt', 'brow', 'nose', 'pupil', 'blush', 'tng', 'tout', 'wk', 'flare', 'gx', 'gy'];
-export const FACES = [['auto', 'ตามท่า'], ['smile', 'ยิ้ม'], ['laugh', 'หัวเราะ'], ['wow', 'ตื่นเต้น'], ['love', 'หลงรัก'], ['wink', 'ขยิบตา'], ['silly', 'แลบลิ้น'], ['curious', 'สงสัย'], ['angry', 'โกรธ'], ['sad', 'เศร้า'], ['sleepy', 'ง่วง หาว'], ['shy', 'เขิน'], ['grumpy', 'งอน']];
+export const FACES = [['auto', 'ตามท่า'], ['smile', 'ยิ้ม'], ['laugh', 'หัวเราะ'], ['wow', 'ตื่นเต้น'], ['shock', 'สะดุ้ง'], ['panic', 'กลัวมาก'], ['excited', 'ดีใจมาก'], ['love', 'หลงรัก'], ['wink', 'ขยิบตา'], ['silly', 'แลบลิ้น'], ['curious', 'สงสัย'], ['angry', 'โกรธ'], ['sad', 'เศร้า'], ['sleepy', 'ง่วง หาว'], ['shy', 'เขิน'], ['grumpy', 'งอน']];
 // หน้าประจำท่า: มีหลายหน้า = สลับเองไปเรื่อย ๆ, null = ใช้ปากกับตาของท่านั้น
-const MOOD = { stand: ['smile', 'curious', 'laugh', 'wink', 'love', 'silly', 'sleepy'], walk: ['smile', 'curious', 'laugh'], chase: ['laugh', 'wow'], prance: ['laugh', 'smile'], rear: ['wow', 'laugh'], celebrate: ['laugh'], sit: ['smile', 'love', 'wink', 'shy', 'silly'], play: ['laugh', 'wow', 'smile'], dive: ['wow', 'laugh'], climb: ['wow', 'curious'], swim: ['smile', 'laugh'], paddle: ['smile', 'laugh', 'wow'], scratch: ['silly', 'love'], alert: ['curious', 'grumpy'], roar: [null], push: ['grumpy'], dig: ['curious', 'smile'] };
+const MOOD = { hop: ['excited', 'laugh'], stand: ['smile', 'curious', 'excited', 'laugh', 'wink', 'love', 'silly', 'wow'], walk: ['smile', 'curious', 'excited', 'laugh'], chase: ['excited', 'laugh', 'wow'], prance: ['laugh', 'smile'], rear: ['wow', 'laugh'], celebrate: ['laugh'], sit: ['smile', 'love', 'wink', 'shy', 'silly'], play: ['laugh', 'wow', 'smile'], dive: ['wow', 'laugh'], climb: ['wow', 'curious'], swim: ['smile', 'laugh'], paddle: ['smile', 'laugh', 'wow'], scratch: ['silly', 'love'], alert: ['curious', 'grumpy'], roar: [null], push: ['grumpy'], dig: ['curious', 'smile'] };
 export const POSES = [['stand', 'ยืนหายใจ'], ['walk', 'เดิน'], ['chase', 'วิ่งไล่'], ['prance', 'ย่ำเท้า'], ['rear', 'ยกสองขา'], ['celebrate', 'ดีใจ'], ['eat', 'กินหญ้า'], ['drink', 'กินน้ำ'], ['sniff', 'ดมกลิ่น'], ['scared', 'ตกใจ'], ['climb', 'เกาะต้นไม้'], ['dive', 'กระโจน'], ['swim', 'ว่ายน้ำ'], ['roar', 'คำราม'], ['bellow', 'ร้องเรียก'], ['sit', 'นั่ง'], ['sleep', 'นอนหลับ'], ['scratch', 'เกาตัว'], ['play', 'เล่นบอล'], ['push', 'ดันหิน'], ['carry', 'คาบไม้'], ['dig', 'ขุดดิน'], ['alert', 'ระวังตัว']];
 
 export function createMover(x) {
@@ -89,17 +96,25 @@ export function createMover(x) {
   // ตำแหน่ง/ทิศของกระดูกเทียบกับตัวกลุ่ม
   const chain = n => { const b = B[n], p = b.parent && b.parent.isBone ? chain(b.parent.name) : null; return W[n] = p ? { p: b.position.clone().applyQuaternion(p.q).add(p.p), q: p.q.clone().multiply(b.quaternion) } : { p: b.position.clone(), q: b.quaternion.clone() }; };
   const ext = { nw: 0, hw: 0, sw: 0, br: 0, tw: 0, jaw: 0 };
+  // ไวต่อเหตุการณ์: jo = สะดุ้ง, fear = กลัว (ตัวสั่น), gl = เหลียวมองไว ๆ
+  const jo = { t: 9, k: 0 }, gl = { t: 1, w: 0, p: 0, tw: 0, tp: 0 }; let fearK = 0; const CALM = new Set(['eat', 'drink', 'sleep', 'back', 'roar', 'bellow', 'scratch']);
   return {
+    fear: 0, jolt(k = 1) { if (now === 'sleep' || now === 'back') return; if (jo.t > .3 || k > jo.k) { jo.t = 0; jo.k = k; } }, get jo() { return jo; },
     ext, rate: 1, w, clock, out, poses: P, fw, faces: F, get now() { return now; }, get face() { return face === 'auto' ? cur : face; }, setFace(n) { face = n; if (F[n]) fc[n] = 0; else fT = 0; }, jumpFace(n) { face = n; for (const k in fw) fw[k] = fu[k] = +(k === n); }, to(n) { if (n !== now) { if (w[n] < .02) clock[n] = 0; fi = 0; fT = .15; } now = n; }, jump(n) { for (const k in w) w[k] = u[k] = +(k === n); now = n; },
     update(dt) {
-      T += dt; dt = min(dt, .05); let s = 0; const e = 1 - exp(-dt * 7.5);
+      T += dt; dt = min(dt, .05); let s = 0; const hot = max(this.fear, jo.t < 1.2 ? 1 : 0), e = 1 - exp(-dt * (10 + 7 * hot));
       for (const k in w) { u[k] += ((k === now) - u[k]) * e; w[k] += (u[k] - w[k]) * e; if (w[k] < 5e-4 && k !== now && u[k] < 5e-4) w[k] = u[k] = 0; s += w[k]; }
-      for (const k of KEYS) out[k] = 0; for (const k in w) if (w[k]) { clock[k] += dt * (k === 'walk' || k === 'chase' || k === 'swim' || k === 'paddle' ? this.rate : 1); const o = P[k](clock[k]), f = w[k] / s; for (const j of KEYS) out[j] += f * (o[j] ?? ZERO[j]); }
+      for (const k of KEYS) out[k] = 0; for (const k in w) if (w[k]) { clock[k] += dt * (k === 'walk' || k === 'chase' || k === 'swim' || k === 'paddle' ? this.rate : CALM.has(k) ? 1 : 1.25); const o = P[k](clock[k]), f = w[k] / s; for (const j of KEYS) out[j] += f * (o[j] ?? ZERO[j]); }
       // ผสมสีหน้าทับท่า
       { fT -= dt; if (fT <= 0) { const m = MOOD[now]; cur = m ? m[fi++ % m.length] : null; if (cur && fw[cur] < .02) fc[cur] = 0; fT = cur === 'sleepy' ? 5 : 2.4 + Math.random() * 1.6; }
         const pick = face === 'auto' ? cur : face, e3 = 1 - exp(-dt * 11); let tot = 0; for (const k in fw) { fu[k] += ((k === pick) - fu[k]) * e3; fw[k] += (fu[k] - fw[k]) * e3; tot += fw[k]; }
         AF.ah = AF.aw = AF.ar = 0; if (tot > .001) { const n = max(1, tot), mix = Object.fromEntries(FACEKEYS.map(k => [k, out[k] * (1 - min(tot, 1))])); for (const k in fw) if (fw[k] > .001) { fc[k] += dt; const q = F[k](fc[k]), f = fw[k] / n; for (const j of FACEKEYS) mix[j] += f * (q[j] ?? ZERO[j]); for (const j in AF) AF[j] += f * (q[j] || 0); } { let own = 0; for (const k of ['roar', 'bellow', 'eat', 'drink', 'carry']) own += w[k] / s; for (const j of ['jaw', 'tng', 'tout', 'smile']) mix[j] += (out[j] - mix[j]) * own; } for (const j of FACEKEYS) out[j] = mix[j]; } }
       out.hp += AF.ah; out.hw += AF.aw; out.hr += AF.ar; for (const k in ext) out[k] += ext[k];
+      { const calm = CALM.has(now); if ((gl.t -= dt) < 0) { gl.t = .7 + Math.random() * 1.9; gl.tw = calm ? 0 : (Math.random() - .5) * .62; gl.tp = calm ? 0 : (Math.random() - .5) * .2; } const q = 1 - exp(-dt * 15); if (calm) gl.tw = gl.tp = 0; gl.w += (gl.tw - gl.w) * q; gl.p += (gl.tp - gl.p) * q; out.hw += gl.w; out.hp += gl.p; out.gx += (gl.tw - gl.w) * 1.4 + gl.tw * .35; }
+      fearK += (this.fear - fearK) * (1 - exp(-dt * 8)); if (fearK > .01) { const q = fearK; out.br += .016 * q * sin(T * 43); out.hr += .02 * q * sin(T * 37); out.tw += .1 * q * sin(T * 30); }
+      // สะดุ้ง: ตัวลอยจากพื้น คอหดกลับ หางชี้ แล้วลงมาย่อรับ
+      if ((jo.t += dt) < 1.1) { const v = jo.t, k = jo.k, wetK = now === 'paddle' || now === 'swim' ? .35 : 1, b = v < .4 ? 4 * (v / .4) * (1 - v / .4) : 0, sq = v > .36 && v < .72 ? sin((v - .36) / .36 * PI) : 0, a = sm(0, .07, v) * (1 - sm(.35, 1.05, v)), H = .42 * k * b * wetK;
+        out.by += H - .16 * k * sq * wetK; for (const l of ['fl', 'fr', 'hl', 'hr']) { out[l + 'y'] += H * (l[0] === 'f' ? 1.25 : .95); out[l + 'x'] += (l[1] === 'l' ? .12 : -.12) * k * b; } out.toes += a; out.bp -= .13 * k * a; out.np -= .34 * k * a; out.hp -= .06 * k * a; out.flare += 1.1 * k * a; out.tx += .7 * k * a; out.tw += .3 * k * a * sin(v * 40); out.br += .03 * k * a * sin(v * 46); }
       const o = out, br = sin(T * (o.breath > 1.5 ? 1.5 : 2.3)) * .012 * o.breath; x.resetPose();
       // เท้าต้องไม่จมพื้น และตัวยกหลบตอนย่อ
       B.hips.position.set(o.bx, R.hips[1] + o.by + br * .25, R.hips[2] + o.bz); B.hips.rotation.set(o.bp, o.bw, o.br, 'YXZ'); SP.forEach((k, i) => B[k].rotation.set(o.sp * SW[i], o.sw * 2 * SW[i], o.st * SW[i], 'YXZ')); B.belly.scale.set(1 + br * 1.5, 1 + br * 1.8, 1 + br * .6); for (const S of 'LR') B['rib' + S].scale.set(1 + br * 2.4, 1 + br, 1 + br); B.throat.scale.setScalar(1 + br * 1.2 + o.gulp * .1); B.throat.position.z += .04 * o.gulp;
