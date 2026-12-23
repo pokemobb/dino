@@ -1,11 +1,11 @@
 // ป่าปลายยุคครีเทเชียส (อ้างอิงพืชจากหมวดหินเฮลล์ครีก ถิ่นของทีเร็กซ์)
 // สนวงศ์ไซเปรส, แปะก๊วย, เพลนทรี (Platanites), ปาล์มใบพัด (Sabalites), หญ้าถอดปล้อง, เฟิร์น, Nilssoniocladus — ยังไม่มีทุ่งหญ้า
 import * as THREE from 'three';
-import { createHome, keep as keepCave } from './home.js?v=1798001008';
-import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1798001008';
-import { createUnder, wet } from './under.js?v=1798001008';
+import { createHome, keep as keepCave } from './home.js?v=1798002623';
+import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1798002623';
+import { createUnder, wet } from './under.js?v=1798002623';
 const keep = (x, z) => keepCave(x, z) || keepLake(x, z);
-import { skinTexture } from './rex.js?v=1798001008';
+import { skinTexture } from './rex.js?v=1798002623';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .95, envMapIntensity: .45, ...o });
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const rr = (a, b) => a + rnd() * (b - a), { sin, cos, PI, max, min, hypot } = Math, TAU = PI * 2;

@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createRex } from './rex.js?v=1798001008';
-import { createGarden } from './garden.js?v=1798001008';
-import { CAVE, FEED, toCave, fromCave } from './home.js?v=1798001008';
-import { createLens } from './post.js?v=1798001008';
-import { createSoft } from './soft.js?v=1798001008';
-import { LK, AX, shoreQ, along, lakePt, footY, nearLake } from './lake.js?v=1798001008';
-import { caustic, wet, TOP } from './under.js?v=1798001008';
-import { createJoints } from './fishjoint.js?v=1798001008';
-import { createButterfly } from './butterfly.js?v=1798001008';
-import { createSound } from './sound.js?v=1798001008';
+import { createRex } from './rex.js?v=1798002623';
+import { createGarden } from './garden.js?v=1798002623';
+import { CAVE, FEED, toCave, fromCave } from './home.js?v=1798002623';
+import { createLens } from './post.js?v=1798002623';
+import { createSoft } from './soft.js?v=1798002623';
+import { LK, AX, shoreQ, along, lakePt, footY, nearLake } from './lake.js?v=1798002623';
+import { caustic, wet, TOP } from './under.js?v=1798002623';
+import { createJoints } from './fishjoint.js?v=1798002623';
+import { createButterfly } from './butterfly.js?v=1798002623';
+import { createSound } from './sound.js?v=1798002623';
 
 const $ = s => document.querySelector(s), { sin, cos, min, max, PI, abs, exp } = Math;
 const clamp = (v, a, b) => min(max(v, a), b), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -119,11 +119,11 @@ const I = {
   joy: '<circle cx="16" cy="16" r="12" fill="#ffc93c"/><path d="M16 4c-5 7-5 17 0 24M16 4c5 7 5 17 0 24M4 16h24" stroke="#c93a14" stroke-width="2.400" fill="none"/>',
   energy: '<path d="M22 21A11.500 11.500 0 0 1 13 4a12 12 0 1 0 14 15 10 10 0 0 1-5 2Z" fill="#6b63b8"/>',
 };
-const ACT = [['food', 'ให้อาหาร', 'ความอิ่ม'], ['clean', 'อาบน้ำ', 'ความสะอาด'], ['joy', 'เล่น', 'ความสุข'], ['energy', 'นอน', 'พลังงาน']], btn = {};
-for (const [k, l, w] of ACT) { const b = btn[k] = document.createElement('button'); b.innerHTML = `<div class="ring"><svg viewBox="0 0 32 32" stroke-linecap="round" aria-hidden="true">${I[k]}</svg></div><em>${l}</em>`; b.dataset.w = w; b.onclick = () => act(k); $('nav').append(b); }
+const ACT = [['food', 'อาหาร', 'ความอิ่ม'], ['clean', 'อาบน้ำ', 'ความสะอาด'], ['joy', 'เล่น', 'ความสุข'], ['energy', 'นอน', 'พลังงาน']], btn = {};
+for (const [k, l, w] of ACT) { const b = btn[k] = document.createElement('button'); b.innerHTML = `<div class="ring"><svg viewBox="0 0 32 32" stroke-linecap="round" aria-hidden="true">${I[k]}</svg></div><em>${l}</em>`; b.dataset.w = w; b.onclick = () => act(k); $('#swim').before(b); }
 function ui() {
-  { const w = wet2(), b = $('#swim'); if (b.dataset.w !== '' + w) { b.dataset.w = w; b.textContent = w ? 'ขึ้นบก' : 'ลงน้ำ'; b.classList.toggle('up', w); } }
-  for (const b of $('#poses').children) b.classList.toggle('on', b.id === 'tour' ? tour : b.dataset.k === (chase.on ? 'chase' : st));
+  { const w = wet2(), b = $('#swim'); if (b.dataset.w !== '' + w) { b.dataset.w = w; b.querySelector('em').textContent = w ? 'ขึ้นบก' : 'ลงน้ำ'; b.classList.toggle('up', w); } }
+  for (const b of $('#poses').children) b.classList.toggle('on', b.dataset.k === (chase.on ? 'chase' : st)); $('#stop').hidden = !tour;
   $('#name b').textContent = S.name; $('#name span').textContent = `ทีเร็กซ์ · อายุ ${Math.floor((Date.now() - S.born) / 864e5) + 1} วัน`;
   for (const [k, l] of ACT) { const b = btn[k], t = k === 'energy' && S.sleep ? 'ปลุก' : l; b.querySelector('.ring').style.setProperty('--v', S[k]); b.classList.toggle('low', S[k] < 30 && !busy()); b.setAttribute('aria-disabled', busy() && k !== 'energy' || (S.sleep && k !== 'energy')); b.querySelector('em').textContent = t; b.setAttribute('aria-label', `${t} ${b.dataset.w} ${Math.round(S[k])}%`); }
 }
@@ -135,7 +135,7 @@ $('#swim').onclick = () => {
   if (st === 'swim') dv.rise = true; else if (st === 'dive') dv.quick = true; else if (st === 'soak' || st === 'float') T = max(T, DUR[st] - .12); else if (st === 'leaf') T = max(T, DUR.leaf - 1.9); else if (st !== 'emerge') { route = []; goal = null; const w = inWater(); walkTo([w ? LAND.clone() : new THREE.Vector3(.9, 0, -1)], w ? () => start('shake') : null, 1.1); }
   ui();
 };
-$('#name').onclick = () => { $('#rename').hidden = false; $('#nm').value = S.name; $('#nm').focus(); };
+$('#name').onclick = () => { $('#rename').hidden = false; $('#nm').value = S.name; };
 $('#rename').onsubmit = e => { e.preventDefault(); S.name = $('#nm').value.trim() || S.name; $('#rename').hidden = true; save(); ui(); };
 let sayT = 0; const say = (t, s = 2.4) => { $('#bubble').textContent = t; $('#bubble').hidden = false; sayT = s; };
 const fx = (cls, txt, at) => { const e = document.createElement('span'); e.className = cls; e.textContent = txt; e.style.left = at.x + (Math.random() - .5) * 60 + 'px'; e.style.top = at.y + 'px'; e.style.setProperty('--dx', (Math.random() - .3) * 70 + 'px'); $('#fx').append(e); setTimeout(() => e.remove(), 1700); };
@@ -194,10 +194,15 @@ function start(k) {
   if (k === 'walk') { goal = G.position.clone().setY(0); goal.multiplyScalar(goal.length() > .8 ? -2.2 / goal.length() : 0); if (goal.length() < 1) goal.set(2.2, 0, .5); }
   go(k); const line = LINES[k] || { food: 'หม่ำ ๆ', clean: 'ซู่ ๆ เย็นจัง', joy: 'เย้! เล่นบอล' }[need]; if (line) say(line);
 }
-for (const [k, l] of POSES) { const b = document.createElement('button'); b.textContent = l; b.onclick = () => perform(k); b.dataset.k = k; $('#poses').append(b); }
-$('#more').onclick = () => { sheet = !sheet; $('#poses').hidden = !sheet; $('#more').setAttribute('aria-expanded', sheet); $('#more').textContent = sheet ? 'ปิด' : 'ท่าทาง'; };
-{ const b = document.createElement('button'); b.textContent = '▶ เล่นทุกท่า'; b.id = 'tour'; $('#poses').prepend(b);
-  b.onclick = () => { const L = ['look', 'walk', 'run', 'jump', 'land', 'roar', 'bite', 'tail', 'turn', 'drink', 'soak', 'float', 'leaf', 'dive', 'play', 'bath', 'hurt', 'fall', 'dizzy', 'cry', 'sad', 'curious', 'hide', 'surprise', 'friend', 'chase', 'sit', 'beg', 'eat', 'laugh', 'wink', 'love', 'happy', 'stern', 'angry', 'lonely', 'sick', 'belly', 'yawn', 'doze', 'sleep', 'wake']; tour = true; queue = L; if (!MUST.includes(st)) start(queue.shift()); ui(); }; }
+// แผ่นเลือกท่า: แยกหมวด แตะแล้วปิดเองให้เห็นน้องเต็มตา
+const GROUPS = [['เล่น', ['chase', 'play', 'belly', 'hide', 'surprise', 'friend', 'jump', 'run', 'walk', 'turn', 'tail', 'land']], ['อารมณ์', ['happy', 'laugh', 'love', 'wink', 'curious', 'look', 'stern', 'angry', 'sad', 'lonely', 'cry', 'beg']], ['ในน้ำ', ['dive', 'soak', 'float', 'leaf', 'drink']], ['ดุ ๆ', ['roar', 'bite', 'hurt', 'fall', 'dizzy', 'sick']], ['พักผ่อน', ['sit', 'eat', 'bath', 'yawn', 'doze', 'sleep', 'wake']]];
+const openSheet = v => { sheet = v; $('#sheet').hidden = !v; $('#more').setAttribute('aria-expanded', v); $('nav').classList.toggle('away', v); };
+const pickPose = k => { openSheet(false); const wait2 = MUST.includes(st); perform(k); if (wait2) say('แป๊บนะ…', 1.6); };
+const tab = i => { [...$('#tabs').children].forEach((b, n) => b.setAttribute('aria-selected', n === i)); const box = $('#poses'); box.replaceChildren(...GROUPS[i][1].map(k => { const b = document.createElement('button'); b.textContent = POSES.find(p => p[0] === k)[1]; b.dataset.k = k; b.onclick = () => pickPose(k); return b; })); if (!i) { const b = document.createElement('button'); b.textContent = 'โชว์ทุกท่า'; b.id = 'tour'; b.onclick = () => { openSheet(false); tour = true; queue = ['look', 'walk', 'run', 'jump', 'land', 'roar', 'bite', 'tail', 'turn', 'drink', 'soak', 'float', 'leaf', 'dive', 'play', 'bath', 'hurt', 'fall', 'dizzy', 'cry', 'sad', 'curious', 'hide', 'surprise', 'friend', 'chase', 'sit', 'beg', 'eat', 'laugh', 'wink', 'love', 'happy', 'stern', 'angry', 'lonely', 'sick', 'belly', 'yawn', 'doze', 'sleep', 'wake']; if (!MUST.includes(st)) start(queue.shift()); ui(); }; box.prepend(b); } box.scrollTop = 0; ui(); };
+GROUPS.forEach(([l], i) => { const b = document.createElement('button'); b.textContent = l; b.setAttribute('role', 'tab'); b.onclick = () => tab(i); $('#tabs').append(b); });
+$('#more').onclick = () => { tab(0); openSheet(true); }; $('#shut').onclick = () => openSheet(false); $('#stop').onclick = () => { tour = false; queue = []; ui(); };
+// แตะนอกกล่องเพื่อปิด โดยไม่ให้การแตะครั้งนั้นไปสั่งน้อง
+canvas.addEventListener('pointerdown', e => { if (sheet || !$('#rename').hidden) { openSheet(false); $('#rename').hidden = true; e.stopImmediatePropagation(); } }, true);
 function angTo(a, b) { return Math.atan2(sin(b - a), cos(b - a)); }
 let spin0 = 0, hand = false; const go = s => { st = s; T = 0; spin0 = G.rotation.y; flags.clear(); hand = true; };
 const flags = new Set(), once = (k, f) => { if (!flags.has(k)) { flags.add(k); f(); } };
@@ -230,9 +235,17 @@ function sounds(dt, t) {
   if (st === 'idle') { sIdle -= dt; if (sIdle < 0) { sIdle = 7 + Math.random() * 9; snd.play(mood() < 30 ? pick(['whine', 'sigh']) : pick(['sniff', 'grunt', 'mrrp', 'purr']), { gain: .4 }); } }
   snd.ambient(dt, night); snd.under(dv.on);
 }
-{ const b = $('#eye'), ph = $('#phone'); b.onclick = () => { const v = ph.classList.toggle('bare'); if (v && sheet) $('#more').onclick(); b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'แสดงเมนู' : 'ซ่อนเมนู ดูน้องเต็มจอ'); snd.play('tap'); }; }
+{ const b = $('#eye'), ph = $('#phone'); b.onclick = () => { const v = ph.classList.toggle('bare'); if (v && sheet) openSheet(false); b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'แสดงเมนู' : 'ซ่อนเมนู'); snd.play('tap'); }; }
 { const b = $('#snd'), show = () => { b.classList.toggle('off', !!S.mute); b.setAttribute('aria-pressed', !S.mute); b.setAttribute('aria-label', S.mute ? 'เปิดเสียง' : 'ปิดเสียง'); snd.mute(!!S.mute); }; b.onclick = () => { S.mute = !S.mute; show(); save(); snd.play('tap'); }; show(); }
-$('nav').addEventListener('click', () => snd.play('tap')); $('#dockup').addEventListener('click', () => snd.play('tap'));
+$('nav').addEventListener('click', () => snd.play('tap')); $('#sheet').addEventListener('click', () => snd.play('tap'));
+// เต็มจอ: Android ใช้คำสั่งเต็มจอได้เลย / iPhone ต้องเพิ่มไปหน้าจอโฮม / เปิดใน LINE ให้ออกไปเบราว์เซอร์จริง
+const root = document.documentElement, solo = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true, canFull = !!(root.requestFullscreen || root.webkitRequestFullscreen) && !solo && !/iPhone|iPod/.test(navigator.userAgent), isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const setFull = v => { try { const p = v ? (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen()) : (document.exitFullscreen || document.webkitExitFullscreen).call(document); p?.catch?.(() => {}); } catch { } };
+$('#full').hidden = !canFull; $('#full').onclick = () => setFull(!isFull()); for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { $('#full').setAttribute('aria-pressed', isFull()); $('#full').setAttribute('aria-label', isFull() ? 'ออกจากเต็มจอ' : 'เต็มจอ'); });
+{ const ua = navigator.userAgent, t = $('#fulltip'); if (!solo) { if (/ Line\//i.test(ua)) { t.hidden = false; const a = document.createElement('a'); a.href = location.pathname + '?openExternalBrowser=1'; a.textContent = 'เปิดในเบราว์เซอร์เพื่อเล่นเต็มจอ'; t.append(a); } else if (/iPhone|iPod/.test(ua)) { t.hidden = false; t.innerHTML = 'อยากได้เต็มจอไม่มีแถบ: กดปุ่ม <b>แชร์</b> แล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b> จากนั้นเปิดจากไอคอนน้อง'; } } }
+const intro = first => { $('#start').hidden = false; $('nav').classList.add('away'); $('#tips').hidden = !first; $('#go').textContent = first ? 'เริ่มเล่น' : 'เล่นต่อ'; };
+$('#go').onclick = () => { $('#start').hidden = true; $('nav').classList.remove('away'); if (canFull && !isFull() && matchMedia('(pointer: coarse)').matches) setFull(true); if (!S.seen) { S.seen = 1; save(); } snd.play('tap'); say(`หวัดดี! เราชื่อ${S.name}`, 3); };
+$('#how').onclick = () => { $('#rename').hidden = true; intro(true); };
 
 function act(k) {
   decay(); if (k === 'food') return feed();
@@ -747,5 +760,5 @@ function step(dt) {
 const draw = () => lens.render(scene, cam, cam.position.distanceTo(V.set(G.position.x, G.position.y + 1.2, G.position.z)), night);
 let slow = 0;   // เครื่องช้า: ลดความละเอียดภาพลงให้ยังลื่น
 R.setAnimationLoop(now => { const raw = now - last, dt = min(.05, raw / 1000); last = now; slow = raw > 21 && raw < 70 ? slow + 1 : max(0, slow - 2); if (slow > 90 && R.getPixelRatio() > 1.05) { slow = 0; R.setPixelRatio(max(1, R.getPixelRatio() * .82)); } step(dt); draw(); });
-addEventListener('pagehide', save); ui(); $('#load').classList.add('off'); setTimeout(() => say(`หวัดดี! เราชื่อ${S.name}`, 3), 500);
+addEventListener('pagehide', save); ui(); $('#load').classList.add('off'); intro(!S.seen);
 if (location.hostname === 'localhost') window.dino = { B, scare, startChase, gj, dv, garden, bf, chase, SNOUT, tk, soft3, fc, get route() { return route; }, inCave, feed, tap, get dish() { return dish; }, dbg: () => [gw, plant, vel, phase % 6.283, wtS()],  snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: draw, lens, get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };
