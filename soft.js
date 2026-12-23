@@ -1,6 +1,6 @@
 // ดินนุ่ม: แผนที่ความยุบรอบคอก (R = ยุบลึก, G = ขอบดินที่ถูกดันขึ้น) ประทับโดยเท้า ตัว และหาง แล้วค่อย ๆ คืนตัว
 import * as THREE from 'three';
-const S = 8.6, H = S / 2;
+const S = 13, H = S / 2;
 // ลอนดินอบไว้ล่วงหน้า (ปูซ้ำทุก 10 ม.): RG = ความลาด
 function lumps() {
   const N = 1024, h = new Float32Array(N * N);
@@ -10,7 +10,7 @@ function lumps() {
   const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
 export function createSoft(R) {
-  const rt = new THREE.WebGLRenderTarget(1024, 1024, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+  const rt = new THREE.WebGLRenderTarget(1536, 1536, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
   const uniforms = { tU: { value: lumps() }, tG: { value: rt.texture }, uT: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 1, 0)) } };
   const glsl = `uniform sampler2D tG; vec2 dent(vec2 w){ vec2 e=step(abs(w),vec2(${(H - .06).toFixed(2)})); return texture2D(tG,w/${S.toFixed(2)}+.5).rg*e.x*e.y; }
     float sinkY(vec2 w){ vec2 d=dent(w); return d.g*.050*(1.-d.r)-d.r*.098; }`;
@@ -24,7 +24,7 @@ export function createSoft(R) {
   const tf = new THREE.CanvasTexture(cv), cb = document.createElement('canvas'); cb.width = cb.height = 128; { const y = cb.getContext('2d'), im = y.createImageData(128, 128); for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) { const r = Math.hypot(i - 63.5, j - 63.5) / 63.5, s = (a, b, v) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); }, o = (j * 128 + i) * 4; im.data[o] = 255 * (1 - s(.12, .74, r)); im.data[o + 1] = 190 * s(.45, .74, r) * (1 - s(.76, 1, r)); im.data[o + 3] = 255; } y.putImageData(im, 0, 0); } const tb = new THREE.CanvasTexture(cb);
   const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-H, H, H, -H, -1, 1), pg = new THREE.PlaneGeometry(1, 1), pool = [];
   const stampM = () => new THREE.ShaderMaterial({ uniforms: { t: { value: tb }, k: { value: 0 } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform sampler2D t; uniform float k; void main(){ vec3 c=texture2D(t,v).rgb*k; gl_FragColor=vec4(c.r,c.g,0.,1.); }', transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
-  for (let i = 0; i < 18; i++) { const m = new THREE.Mesh(pg, stampM()); m.frustumCulled = false; m.renderOrder = 1; sc.add(m); pool.push(m); }
+  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(pg, stampM()); m.frustumCulled = false; m.renderOrder = 1; sc.add(m); pool.push(m); }
   const fade = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .02, depthTest: false, depthWrite: false })); fade.renderOrder = 0; sc.add(fade);
   let n = 0, ft = 0; { const o = R.getRenderTarget(); R.setRenderTarget(rt); R.setClearColor(0, 1); R.clear(); R.setRenderTarget(o); R.setClearColor(0, 0); }
   return { uniforms, glsl, ride, rt,

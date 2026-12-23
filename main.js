@@ -1,15 +1,18 @@
+import { createLurker } from './lurker.js?v=1798042098';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createRex } from './rex.js?v=1798017907';
-import { createGarden } from './garden.js?v=1798017907';
-import { CAVE, FEED, toCave, fromCave } from './home.js?v=1798017907';
-import { createLens } from './post.js?v=1798017907';
-import { createSoft } from './soft.js?v=1798017907';
-import { LK, AX, shoreQ, along, lakePt, footY, nearLake } from './lake.js?v=1798017907';
-import { caustic, wet, TOP } from './under.js?v=1798017907';
-import { createJoints } from './fishjoint.js?v=1798017907';
-import { createButterfly } from './butterfly.js?v=1798017907';
-import { createSound } from './sound.js?v=1798017907';
+import { createRex } from './rex.js?v=1798042098';
+import { createGarden } from './garden.js?v=1798042098';
+import { CAVE, FEED, toCave, fromCave, inside, around, loopAt, loopNear } from './home.js?v=1798042098';
+import { createLens } from './post.js?v=1798042098';
+import { createSoft } from './soft.js?v=1798042098';
+import { LK, AX, shoreQ, along, lakePt, footY, nearLake } from './lake.js?v=1798042098';
+import { caustic, wet, TOP } from './under.js?v=1798042098';
+import { createJoints } from './fishjoint.js?v=1798042098';
+import { createButterfly } from './butterfly.js?v=1798042098';
+import { createSound } from './sound.js?v=1798042098';
+import { createBuddy, createRoller } from './buddy.js?v=1798042098';
+import { CHATS, REPLY, SOLO } from './talk.js?v=1798042098';
 
 const $ = s => document.querySelector(s), { sin, cos, min, max, PI, abs, exp } = Math;
 const clamp = (v, a, b) => min(max(v, a), b), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -37,16 +40,17 @@ decay();
 ` + C[k].slice(b); }
 const canvas = $('#c'), R = new THREE.WebGLRenderer({ canvas, antialias: true });
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, .1, 120);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .1, 120);
 scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment()).texture;
 const envMats = () => scene.traverse(o => { if (o.material?.isMeshStandardMaterial) o.material.envMapIntensity = env; });
 let env = 1;
 const sun = new THREE.DirectionalLight('#fff0d6', 3.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .03; sun.shadow.radius = 4;
-Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 });
+Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 36 });
 const hemi = new THREE.HemisphereLight('#b9c8c2', '#3d3425', .6); const rim = new THREE.DirectionalLight('#cfe6ff', 1.6), fill = new THREE.DirectionalLight('#ffe8cc', .55), lens = createLens(R); scene.add(sun, sun.target, hemi, rim, rim.target, fill, fill.target);
 const soft3 = createSoft(R), garden = await createGarden(scene, soft3), rex = createRex({ detail: .026 }); scene.add(rex.group);
-const G = rex.group, B = rex.bones; rex.group.traverse(o => { if (o.isSkinnedMesh) for (const m of [].concat(o.material)) if (!m.userData.wet) { m.userData.wet = 1; wet(m); } });
+const G = rex.group, B = rex.bones, rollR = createRoller(G, -1, .55); rex.group.traverse(o => { if (o.isSkinnedMesh) for (const m of [].concat(o.material)) if (!m.userData.wet) { m.userData.wet = 1; wet(m); } });
 
+const buddy = createBuddy(scene, rex); buddy.g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial && !m.userData.wet) { m.userData.wet = 1; const k = m.customProgramCacheKey(); wet(m); m.customProgramCacheKey = () => 'wet' + k; } });   // เพื่อนไทรเซราทอปส์
 const std = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: .5, ...o });
 const add = (geo, m, par, x = 0, y = 0, z = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = true; par.add(q); return q; };
 // เนื้อติดกระดูก
@@ -59,7 +63,7 @@ const meat = new THREE.Group(), flesh = new THREE.Group(); {
   add(g, new THREE.MeshStandardMaterial({ map, roughness: .32 }), flesh); meat.add(flesh);
   const bm = std('#fbe9c8'); add(new THREE.CylinderGeometry(.062, .062, 1.3, 14), bm, meat).rotation.z = PI / 2; for (const s of [1, -1]) for (const k of [1, -1]) add(new THREE.SphereGeometry(.1, 16, 12), bm, meat, s * .66, k * .075, 0);
 }
-const BITES = [1.05, 2.05, 3.05, 4.05], crumbs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.035, 1), std('#8f3a22'), 10);
+const BITES = [1.45, 3.05, 4.65, 6.2], TUP = [.95, .55, .4], EB = [.62, .14, .12, -.06], crumbs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.035, 1), std('#8f3a22'), 10);
 // ลูกบอล
 const ball = new THREE.Group(); { const m = std('#fff'); const cv = document.createElement('canvas'); cv.width = 256; cv.height = 8; const x = cv.getContext('2d');['#ff5a4f', '#fff6e4', '#ffc93c', '#fff6e4', '#37a7c9', '#fff6e4'].forEach((c, i) => { x.fillStyle = c; x.fillRect(i * 42.67, 0, 43, 8); }); m.map = new THREE.CanvasTexture(cv); m.map.colorSpace = THREE.SRGBColorSpace; add(new THREE.SphereGeometry(.3, 28, 20), m, ball); }
 // เมฆฝน + ฟอง
@@ -119,38 +123,44 @@ const I = {
   joy: '<circle cx="16" cy="16" r="12" fill="#ffc93c"/><path d="M16 4c-5 7-5 17 0 24M16 4c5 7 5 17 0 24M4 16h24" stroke="#c93a14" stroke-width="2.400" fill="none"/>',
   energy: '<path d="M22 21A11.500 11.500 0 0 1 13 4a12 12 0 1 0 14 15 10 10 0 0 1-5 2Z" fill="#6b63b8"/>',
 };
-const ACT = [['food', 'อาหาร', 'ความอิ่ม'], ['clean', 'อาบน้ำ', 'ความสะอาด'], ['joy', 'เล่น', 'ความสุข'], ['energy', 'นอน', 'พลังงาน']], btn = {};
+const ACT = [['food', 'อาหาร', 'ความอิ่ม'], ['energy', 'นอน', 'พลังงาน']], btn = {};
 for (const [k, l, w] of ACT) { const b = btn[k] = document.createElement('button'); b.innerHTML = `<div class="ring"><svg viewBox="0 0 32 32" stroke-linecap="round" aria-hidden="true">${I[k]}</svg></div><em>${l}</em>`; b.dataset.w = w; b.onclick = () => act(k); $('#swim').before(b); }
 function ui() {
   { const w = wet2(), b = $('#swim'); if (b.dataset.w !== '' + w) { b.dataset.w = w; b.querySelector('em').textContent = w ? 'ขึ้นบก' : 'ลงน้ำ'; b.classList.toggle('up', w); } }
-  for (const b of $('#poses').children) b.classList.toggle('on', b.dataset.k === (chase.on ? 'chase' : st)); $('#stop').hidden = !tour;
   $('#name b').textContent = S.name; $('#name span').textContent = `ทีเร็กซ์ · อายุ ${Math.floor((Date.now() - S.born) / 864e5) + 1} วัน`;
   for (const [k, l] of ACT) { const b = btn[k], t = k === 'energy' && S.sleep ? 'ปลุก' : l; b.querySelector('.ring').style.setProperty('--v', S[k]); b.classList.toggle('low', S[k] < 30 && !busy()); b.setAttribute('aria-disabled', busy() && k !== 'energy' || (S.sleep && k !== 'energy')); b.querySelector('em').textContent = t; b.setAttribute('aria-label', `${t} ${b.dataset.w} ${Math.round(S[k])}%`); }
 }
 const wet2 = () => dv.on || ['soak', 'float', 'leaf', 'dive', 'emerge'].includes(st) || inWater() || !!dv.go;
+// ลงน้ำด้วยกัน: แช่ก่อน แล้วลอยเล่น ใกล้จบค่อยชวนกันดำ
+function wade(first = 'soak') { dv.deep = true; dv.plan = first === 'float' ? [] : ['float']; dv.face = 4; perform(first); if (first === 'float') dv.exit = true; }
 $('#swim').onclick = () => {
   tour = false; queue = []; snd.play('tap'); if (chase.on) endChase();
-  if (!wet2()) { dv.exit = false; if (S.sleep) S.sleep = false; dv.go = true; dv.plan = []; say('ไปเล่นน้ำกัน!'); snd.play('t_woohoo'); perform('dive'); return ui(); }
-  dv.exit = true; dv.plan = []; dv.go = false; say('ขึ้นบกแล้วน้า');
+  if (!wet2()) { dv.exit = false; if (S.sleep) S.sleep = false; dv.go = true; say('ไปแช่น้ำกัน!'); snd.play('t_woohoo'); wade(); return ui(); }
+  dv.exit = true; dv.plan = []; dv.go = dv.deep = false; if (talk.on && !talk.free) { talk.on = false; talk.q = []; } say('ขึ้นบกแล้วน้า');
   if (st === 'swim') dv.rise = true; else if (st === 'dive') dv.quick = true; else if (st === 'soak' || st === 'float') T = max(T, DUR[st] - .12); else if (st === 'leaf') T = max(T, DUR.leaf - 1.9); else if (st !== 'emerge') { route = []; goal = null; const w = inWater(); walkTo([w ? LAND.clone() : new THREE.Vector3(.9, 0, -1)], w ? () => start('shake') : null, 1.1); }
   ui();
 };
 // สีของน้อง: ชุดสำเร็จ 12 สี หรือผสมเองทีละส่วน จำไว้ในเครื่อง
 const DYES = [['ส้ม', '#b8642a', '#542113', '#cfae7c'], ['แดง', '#9c3526', '#31100f', '#cf9f74', '#d8a02c'], ['ชมพู', '#c07482', '#6a2b3c', '#e2c6b0', '#5f8f9a'], ['ม่วง', '#76568f', '#33203f', '#cdb6b4', '#8fae3a'], ['ฟ้า', '#3f7391', '#16303f', '#c9c3ae', '#d9a63a'], ['มิ้นต์', '#5f9f86', '#1f4a45', '#d6cfae', '#c98a2a'], ['เขียว', '#5f7f35', '#26381a', '#cbb983', '#c98a2a'], ['ทราย', '#c0963f', '#5a3a17', '#ddc893', '#6f8f3a'], ['น้ำตาล', '#6a412a', '#27140c', '#b9936a', '#c98a2a'], ['เทา', '#77756e', '#2e2d2c', '#c2b9a5', '#c98a2a'], ['ดำ', '#3a3b42', '#111217', '#8a8478', '#d03a22'], ['ขาว', '#c9bfae', '#8a7a68', '#e0d6c4', '#b8564c']];
-const EYE0 = '#c07a1c', dye = () => { const [b, d, c, e] = S.skin || DYES[0].slice(1); rex.dye({ base: b, dark: d, cream: c, eye: e }); for (const [k, v] of [['mb', b], ['md', d], ['mc', c], ['me', e || EYE0]]) $('#' + k).value = v; [...$('#sw').children].forEach((o, i) => o.setAttribute('aria-pressed', DYES[i].slice(1).join() === [b, d, c, e].filter(Boolean).join())); };
-for (const [n, b, d, c, e] of DYES) { const o = document.createElement('button'), i = document.createElement('i'); i.style.cssText = `--b:${b};--d:${d};--c:${c}`; o.append(i, n); o.onclick = () => { S.skin = e ? [b, d, c, e] : [b, d, c]; dye(); save(); snd.play('t_wink', { gain: .7 }); }; $('#sw').append(o); }
-['mb', 'md', 'mc', 'me'].forEach((k, i) => { const o = $('#' + k); o.oninput = () => { const q = [...(S.skin || DYES[0].slice(1))]; q[i] = o.value; S.skin = q; dye(); }; o.onchange = save; });
-const openDye = v => { $('#dye').hidden = !v; $('#dyeb').setAttribute('aria-expanded', v); $('nav').classList.toggle('away', v); }; $('#dyeshut').onclick = () => openDye(false); $('#dyeb').onclick = () => { openSheet(false); $('#rename').hidden = true; openDye($('#dye').hidden); snd.play('tap'); if (!$('#dye').hidden && S.sleep) { start('wake'); ui(); } }; dye();
+const TDYES = [['เขียว', '#706639', '#97793e', '#b9a06c', '#7d4a1a'], ['มะนาว', '#7d8a32', '#c2b04a', '#d0c48a', '#8a5a1a'], ['มิ้นต์', '#5f9f86', '#c6c07e', '#d6cfae', '#c98a2a'], ['ฟ้า', '#4a7d98', '#b9b98c', '#cfc8b2', '#c98a2a'], ['คราม', '#46527f', '#9a8fb8', '#c2bccb', '#d9a63a'], ['ม่วง', '#76568f', '#c29ab0', '#d2bcba', '#8fae3a'], ['ชมพู', '#bd7683', '#e3b39c', '#e6cdb8', '#5f8f9a'], ['แดง', '#94402f', '#d19150', '#cfa57a', '#d8a02c'], ['ทราย', '#b8924a', '#7a5527', '#dcc893', '#6f8f3a'], ['น้ำตาล', '#6a4a30', '#b28a55', '#bd9a70', '#c98a2a'], ['เทา', '#77756e', '#b5aa90', '#c6bda8', '#c98a2a'], ['ขาว', '#c9bfae', '#8f7c66', '#e0d6c4', '#b8564c']];
+// สีของทั้งสองตัว: เลือกตัวจากแท็บ ชุดสีและช่องผสมใช้ร่วมกัน
+const EYE0 = '#c07a1c'; let dyeT = false; const curDye = () => dyeT ? S.tri || TDYES[0].slice(1) : S.skin || DYES[0].slice(1), setDye = q => { if (dyeT) S.tri = q; else S.skin = q; };
+const BIGB = { o: null }, dye = () => { { const [b, d, c, e] = S.skin || DYES[0].slice(1); for (const o of [rex, BIGB.o]) o?.dye({ base: b, dark: d, cream: c, eye: e }); } { const [base, spot, cream, eye] = S.tri || TDYES[0].slice(1); buddy.tri.dye({ base, spot, cream, eye, pat: S.pat || 0 }); }
+  const q = curDye(), [b, d, c, e] = q, L = dyeT ? TDYES : DYES; for (const [k, v] of [['mb', b], ['md', d], ['mc', c], ['me', e || EYE0]]) $('#' + k).value = v; [...$('#sw').children].forEach((o, i) => o.setAttribute('aria-pressed', L[i].slice(1).join() === q.filter(Boolean).join())); [...$('#pat').children].forEach((o, i) => o.setAttribute('aria-pressed', i === (S.pat || 0))); };
+const dyeTab = v => { dyeT = v; $('#wr').textContent = S.name; $('#wr').setAttribute('aria-selected', !v); $('#wt').setAttribute('aria-selected', v); $('#pat').hidden = !v; $('#sw').replaceChildren(...(v ? TDYES : DYES).map(([n, b, d, c, e]) => { const o = document.createElement('button'), i = document.createElement('i'); i.style.cssText = `--b:${b};--d:${d};--c:${c}`; o.append(i, n); o.onclick = () => { setDye(e ? [b, d, c, e] : [b, d, c]); dye(); save(); snd.play('t_wink', { gain: .7, rate: v ? .78 : 1 }); if (v) buddy.play('prance', 'laugh', 2.4); }; return o; })); dye(); };
+$('#wr').onclick = () => dyeTab(false); $('#wt').onclick = () => dyeTab(true); [...$('#pat').children].forEach((o, i) => o.onclick = () => { S.pat = i; dye(); save(); snd.play('t_wink', { gain: .7, rate: .78 }); });
+['mb', 'md', 'mc', 'me'].forEach((k, i) => { const o = $('#' + k); o.oninput = () => { const q = [...curDye()]; q[i] = o.value; setDye(q); dye(); }; o.onchange = save; });
+const openDye = v => { $('#dye').hidden = !v; $('#dyeb').setAttribute('aria-expanded', v); $('nav').classList.toggle('away', v); }; $('#dyeshut').onclick = () => openDye(false); $('#dyeb').onclick = () => { $('#rename').hidden = true; openDye($('#dye').hidden); snd.play('tap'); if (!$('#dye').hidden) $('#wr').textContent = S.name; if (!$('#dye').hidden && S.sleep) { start('wake'); ui(); } }; dyeTab(false);
 $('#name').onclick = () => { openDye(false); $('#rename').hidden = false; $('#nm').value = S.name; };
 $('#rename').onsubmit = e => { e.preventDefault(); S.name = $('#nm').value.trim() || S.name; $('#rename').hidden = true; save(); ui(); };
 let sayT = 0; const say = (t, s = 2.4) => { $('#bubble').textContent = t; $('#bubble').hidden = false; sayT = s; };
 const fx = (cls, txt, at) => { const e = document.createElement('span'); e.className = cls; e.textContent = txt; e.style.left = at.x + (Math.random() - .5) * 60 + 'px'; e.style.top = at.y + 'px'; e.style.setProperty('--dx', (Math.random() - .3) * 70 + 'px'); $('#fx').append(e); setTimeout(() => e.remove(), 1700); };
 
 /* ---------- พฤติกรรม ---------- */
-let face = false, aim = .5, sheet = false, st = 'idle', T = 0, wait = 2.5, goal = null, phase = 0, next = null;
-const DUR = { stern: 5.5, roar: 1.8, eat: 7.2, bath: 5, play: 5.2, drink: 4.6, look: 3.6, run: 6, jump: 1.7, land: 2.6, fall: 4.2, bite: 1.9, tail: 1.7, hurt: 2, dizzy: 4, wake: 4.2, beg: 5.2, sit: 5, laugh: 4, love: 4, cry: 4.5, sad: 4, wink: 1.6, hide: 7.4, curious: 3.6, surprise: 2.6, friend: 9, angry: 4, happy: 4, lonely: 5.5, sick: 7, yawn: 2.8, doze: 4.6, belly: 9, turn: 3, soak: 14, float: 16, leaf: 21, emerge: 1.5, shake: 1.9, fright: 1.15, cower: 12 };
+let face = false, aim = .5, st = 'idle', T = 0, wait = 2.5, goal = null, phase = 0, next = null;
+const DUR = { stern: 5.5, roar: 1.8, eat: 9.8, bath: 5, play: 5.2, drink: 4.6, look: 3.6, run: 6, jump: 1.7, land: 2.6, fall: 4.2, bite: 1.9, tail: 1.7, hurt: 2, dizzy: 4, wake: 4.2, beg: 5.2, sit: 5, laugh: 4, love: 4, cry: 4.5, sad: 4, wink: 1.6, hide: 7.4, curious: 3.6, surprise: 2.6, friend: 9, angry: 4, happy: 4, lonely: 5.5, sick: 7, yawn: 2.8, doze: 4.6, belly: 9, turn: 3, soak: 17, float: 36, leaf: 21, emerge: 1.5, shake: 1.9, fright: 1.15, cower: 17 };
 const CARE = ['eat', 'bath', 'play'], busy = () => CARE.includes(st);
-const POSES = [['look', 'มองรอบ ๆ'], ['walk', 'เดิน'], ['run', 'วิ่ง'], ['chase', 'ไล่ผีเสื้อ'], ['jump', 'กระโดด'], ['land', 'ลงพื้น'], ['fall', 'ล้ม'], ['turn', 'หมุนตัว'], ['roar', 'คำราม'], ['bite', 'งับ'], ['tail', 'ฟาดหาง'], ['hurt', 'เจ็บ'], ['dizzy', 'เวียนหัว'], ['sit', 'นั่ง'], ['laugh', 'หัวเราะ'], ['wink', 'ขยิบตา'], ['love', 'รักเลย'], ['happy', 'ดีใจ'], ['stern', 'เคร่งขรึม'], ['angry', 'โกรธ'], ['lonely', 'เหงา'], ['sick', 'ป่วย'], ['beg', 'หิว'], ['sad', 'งอน'], ['cry', 'ร้องไห้'], ['belly', 'เกาพุง'], ['hide', 'ซ่อนแอบ'], ['surprise', 'จ๊ะเอ๋'], ['soak', 'แช่น้ำ'], ['float', 'ลอยตัว'], ['leaf', 'นอนบนใบไม้'], ['dive', 'ดำน้ำ'], ['curious', 'สงสัย'], ['friend', 'เล่นกับเพื่อน'], ['drink', 'กินน้ำ'], ['eat', 'กินเนื้อ'], ['bath', 'อาบน้ำ'], ['play', 'เล่นบอล'], ['yawn', 'หาว'], ['doze', 'สัปหงก'], ['sleep', 'หลับ'], ['wake', 'ตื่นนอน']];
+const POSES = [['look', 'มองรอบ ๆ'], ['walk', 'เดิน'], ['run', 'วิ่ง'], ['chase', 'ไล่ผีเสื้อ'], ['tag', 'ไล่จับกับเพื่อน'], ['jump', 'กระโดด'], ['land', 'ลงพื้น'], ['fall', 'ล้ม'], ['turn', 'หมุนตัว'], ['roar', 'คำราม'], ['bite', 'งับ'], ['tail', 'ฟาดหาง'], ['hurt', 'เจ็บ'], ['dizzy', 'เวียนหัว'], ['sit', 'นั่ง'], ['laugh', 'หัวเราะ'], ['wink', 'ขยิบตา'], ['love', 'รักเลย'], ['happy', 'ดีใจ'], ['stern', 'เคร่งขรึม'], ['angry', 'โกรธ'], ['lonely', 'เหงา'], ['sick', 'ป่วย'], ['beg', 'หิว'], ['sad', 'งอน'], ['cry', 'ร้องไห้'], ['belly', 'เกาพุง'], ['hide', 'ซ่อนแอบ'], ['surprise', 'จ๊ะเอ๋'], ['soak', 'แช่น้ำ'], ['float', 'ลอยตัว'], ['leaf', 'นอนบนใบไม้'], ['dive', 'ดำน้ำ'], ['curious', 'สงสัย'], ['friend', 'เล่นกับเพื่อน'], ['drink', 'กินน้ำ'], ['eat', 'กินเนื้อ'], ['bath', 'อาบน้ำ'], ['play', 'เล่นบอล'], ['yawn', 'หาว'], ['doze', 'สัปหงก'], ['sleep', 'หลับ'], ['wake', 'ตื่นนอน']];
 const LINES = { beg: 'หิวแล้วอะ…', roar: 'โฮกกก!', bite: 'งั่ม!', hurt: 'โอ๊ย!', dizzy: 'โลกหมุน…', laugh: 'ฮ่า ๆ ๆ', love: 'รักที่สุดเลย', cry: 'ฮือ…', sad: 'งอนแล้ว', fall: 'หวา!', wake: 'หาว… ตื่นแล้ว', belly: 'เกาพุงหน่อย', drink: 'สดชื่น!', wink: 'วิ้ง!', hide: 'หาเราไม่เจอหรอก', curious: 'อันนี้อะไรน้า', surprise: 'จ๊ะเอ๋!', friend: 'เพื่อนมาแล้ว!', yawn: 'ฮ้าาาว', angry: 'ฮึ่ม! โมโหแล้วนะ', happy: 'เย้! ดีใจจัง', lonely: 'ไม่มีใครเล่นด้วยเลย…', sick: 'ไม่สบายอะ… ฮัดชิ่ว' };
 // อิริยาบถของแต่ละท่า: ยืน นั่ง คว่ำ หงาย (ไม่ระบุ = ยืน, any = ทำได้ทั้งยืนและนั่ง)
 const POST = { fright: 'any', cower: 'sit', lonely: 'sit', sick: 'sit', yawn: 'sit', doze: 'sit', sit: 'sit', dizzy: 'sit', laugh: 'sit', love: 'sit', cry: 'sit', wake: 'sit', belly: 'supine', soak: 'prone', float: 'supine', sleep: 'prone', idle: 'any', look: 'any', wink: 'any', sad: 'any', hurt: 'any' };
@@ -165,61 +175,66 @@ function perform(k) {
   queue = []; start(k); ui();
 }
 // ที่ประจำ: ปากถ้ำ ก้นถ้ำ ที่นอน และจุดยืนกิน
-const spot3 = (lz, lx = 0) => fromCave(lx, lz), MOUTH = spot3(3.1), DEEP = spot3(-1.05), BED = spot3(-.4), NEST = spot3(.08), feedAt = new THREE.Vector3(FEED.x, 0, FEED.z);
+const spot3 = (lz, lx = 0) => fromCave(lx, lz), MOUTH = spot3(3.1), DEEP = spot3(-1.15, -.5), BED = spot3(-.4, -.68), NEST = spot3(.08, -.68), feedAt = new THREE.Vector3(FEED.x, 0, FEED.z);
 let route = [], after = null, pace = .95, dish = false, dishT = 9, loopN = 0, toBed = false;
-const far = (x, z) => Math.hypot(G.position.x - x, G.position.z - z), inCave = () => { const [a, b] = toCave(G.position.x, G.position.z); return abs(a) < 2.2 && b < 2.7; };
+const far = (x, z) => Math.hypot(G.position.x - x, G.position.z - z), inCave = () => { const [a, b] = toCave(G.position.x, G.position.z); return abs(a) < 2.2 && b < 2.7 && b > -2.9; };
 const atBed = () => far(BED.x, BED.z) < .5 && abs(angTo(G.rotation.y, CAVE.yaw)) < .7, hungry = () => S.food < 35;
 // บึง
-const LAND = lakePt(1.24), GATE = [new THREE.Vector3(AX.x * 2.4, 0, AX.z * 2.4), new THREE.Vector3(AX.x * 3.4, 0, AX.z * 3.4)], dv = { on: false, f: 0, sw: 0, up: false, len: 24, p: new THREE.Vector3(), v: new THREE.Vector3(), to: new THREE.Vector3(), t: 0, bub: 0, pit: 0, w: 0, thirst: 14 + Math.random() * 10, rip: 0, see: 0, z: 0, y0: 0, dir: 1, m: 'happy', mt: 0, mi: 0, roll: 0, rv: 0, fl: 0, fy: 0, bob: 0, bv: 0, ph: 0, from: new THREE.Vector3() }, RAFT = lakePt(.5, .5), HOP = lakePt(.74, .4), raftA = 2.6;
+const LAND = lakePt(1.24), GATE = [new THREE.Vector3(AX.x * 3.2, 0, AX.z * 3.2), new THREE.Vector3(AX.x * 4.6, 0, AX.z * 4.6)], dv = { on: false, f: 0, sw: 0, up: false, len: 24, p: new THREE.Vector3(), v: new THREE.Vector3(), to: new THREE.Vector3(), t: 0, bub: 0, pit: 0, w: 0, thirst: 14 + Math.random() * 10, rip: 0, see: 0, z: 0, y0: 0, dir: 1, m: 'happy', mt: 0, mi: 0, roll: 0, rv: 0, fl: 0, fy: 0, bob: 0, bv: 0, ph: 0, from: new THREE.Vector3() }, RAFT = lakePt(.5, .5), HOP = lakePt(.74, .4), raftA = 2.6;
 const atLake = () => nearLake(G.position.x, G.position.z), inWater = () => footY(G.position.x, G.position.z) < LK.wl - .04;
-function walkTo(pts, then = null, v = .95) { const e = pts[pts.length - 1], far2 = nearLake(e.x, e.z); route = [...(inCave() && !toBed ? [MOUTH.clone()] : []), ...(far2 && !atLake() ? GATE.map(q => q.clone()) : !far2 && atLake() ? [...(inWater() ? [LAND.clone()] : []), GATE[1].clone(), GATE[0].clone()] : []), ...pts]; goal = route.shift(); after = then; pace = v; go('walk'); }
+function walkTo(pts, then = null, v = .95) { const e = pts[pts.length - 1], far2 = nearLake(e.x, e.z); route = [...(inCave() && !toBed ? [MOUTH.clone()] : []), ...(atLake() ? [] : around(G.position.x, G.position.z)), ...(far2 && !atLake() ? GATE.map(q => q.clone()) : !far2 && atLake() ? [...(inWater() ? [LAND.clone()] : []), GATE[1].clone(), GATE[0].clone()] : []), ...pts]; goal = route.shift(); after = then; pace = v; go('walk'); }
 // วางอาหารบนกองหญ้า แล้วน้องเดินมากิน (หลับอยู่ก็ตื่นก่อน)
 function feed() {
-  if (st === 'eat' || dish) return; if (S.food > 97) return say('อิ่มแล้วว'); dish = true; dishT = 0; snd.play('rustle'); setTimeout(() => snd.play('thud', { gain: .35 }), 380);
-  if (S.sleep) { tour = false; start('wake'); queue = ['eat']; } else if (hay < .6 && st === 'idle' && far(FEED.x, FEED.z) > 1.1 && far(FEED.x, FEED.z) < 1.5) wait = 2.3; else perform('eat'); ui();
+  if (st === 'eat' || dish) return; if (S.food > 97) return say('อิ่มแล้วว'); setMeal(); dish = true; dishT = 0; snd.play('rustle'); setTimeout(() => snd.play('thud', { gain: .35 }), 380);
+  if (S.sleep) { tour = false; start('wake'); queue = ['eat']; } else if (hay < .6 && st === 'idle' && far(FEED.x, FEED.z) > 1.1 && far(meal.r.x, meal.r.z) < .35) wait = 2.3; else perform('eat'); ui();
 }
 // กองหญ้าโผล่เฉพาะตอนหิวหรือมีอาหาร กินอิ่มแล้วยุบหาย (ไม่โผล่ทับตัวน้อง)
+// มื้ออาหาร: เนื้อวางพื้นข้างกองหญ้า น้องส้มอยู่ฝั่งเนื้อ เขียวอี๋อยู่ฝั่งหญ้า
+const meal = { sg: 1, r: new THREE.Vector3(), m: new THREE.Vector3(), t: new THREE.Vector3(), ate: 0, on: false, idle: 0, done: false }, HAYBITES = 3, REACH = 1.42, TREACH = 1.95;
+function setMeal() {
+  meal.on = true; meal.done = false; meal.idle = 0; buddy.grazed = 0;   // กองใหม่ เขียวเริ่มนับคำใหม่
+  const y = view.yaw, q = buddy.g.position, sg = meal.sg = (q.x - G.position.x) * cos(y) - (q.z - G.position.z) * sin(y) >= 0 ? 1 : -1, at = (v, r, b) => v.set(FEED.x + cos(y) * r * sg + sin(y) * b, 0, FEED.z - sin(y) * r * sg + cos(y) * b);
+  at(meal.m, -1.12, .12); const a = y + .62 * sg; meal.r.set(meal.m.x - sin(a) * REACH, 0, meal.m.z - cos(a) * REACH); at(meal.t, TREACH * .86, -TREACH * .5);
+}
 let hay = hungry() ? 1 : 0, hayHold = 0; const pile = garden.home.pile;
 function hayStack(dt) {
-  const eatish = dish || st === 'eat' || st === 'beg', want = hungry() || eatish; hayHold = want ? 2.2 : hayHold - dt; const up = want || hayHold > 0, q = far(FEED.x, FEED.z);
+  if (meal.on) { if (!buddy.dining && !inCave() && !toBed && scare.t <= 0) meal.idle += dt; if (buddy.grazed >= HAYBITES && buddy.chewed || meal.idle > 60 || S.sleep && meal.idle > 12) { meal.on = false; if (buddy.grazed >= HAYBITES) { meal.done = true; if (!S.sleep && !talk.on) voice('t', pick(['อิ่มแล้ว!', 'หมดแล้ว อร่อยจัง', 'กินเกลี้ยงเลย!']), 'nice', 1.8); buddy.mv.setFace('smile'); } } }
+  if (hay <= 0) meal.done = false;
+  const eatish = dish || st === 'eat' || st === 'beg' || meal.on, want = hungry() || eatish; hayHold = want ? 2.2 : hayHold - dt; const up = !meal.done && (want || hayHold > 0), q = far(FEED.x, FEED.z);
   if (up && hay < 1 && (hay > 0 || (['idle', 'walk', 'eat', 'beg', 'sleep'].includes(st) && q > (eatish ? 1.02 : 1.2)))) { if (!hay) { snd.play('rustle', { gain: .7 }); if (!eatish && !S.sleep && $('#start').hidden) say(LINES.beg); } hay = min(1, hay + dt * 1.9); } else if (!up && hay > 0) hay = max(0, hay - dt * 1.1);
-  pile.visible = hay > 0; const e = hay * hay * (3 - 2 * hay), k = e + .09 * sin(PI * hay) * hay; pile.scale.set(.55 + .45 * e, max(.001, k), .55 + .45 * e); if (dish && hay < .6) dishT = 0;
+  meal.ate += ((meal.on ? .94 * min(1, buddy.grazed / HAYBITES) : hay > .02 ? meal.ate : 0) - meal.ate) * (1 - exp(-dt * 5)); pile.visible = hay > 0; const e = hay * hay * (3 - 2 * hay), k = e + .09 * sin(PI * hay) * hay; { const w = (.55 + .45 * e) * (1 - .3 * meal.ate); pile.scale.set(w, max(.001, k * (1 - meal.ate)), w); } if (dish && hay < .6) dishT = 0;
 }
 function circle() { const a = Math.atan2(G.position.x - FEED.x, G.position.z - FEED.z), d = loopN % 4 < 2 ? 1 : -1; walkTo(Array.from({ length: 10 }, (_, i) => new THREE.Vector3(FEED.x + sin(a + d * (i + .6) * .7) * 1.62, 0, FEED.z + cos(a + d * (i + .6) * .7) * 1.62)), null, .72); }
 function start(k) {
-  route = []; after = null; pace = .95; toBed = false; if (chase.on && k !== 'chase') endChase();
+  route = []; after = null; pace = .95; toBed = false; if (chase.on && k !== 'chase') endChase(); if (tag.on) endTag();
   if ((k === 'sleep' || k === 'doze') && !atBed()) { toBed = true; S.sleep = false; return walkTo([...(inCave() ? [] : [MOUTH.clone()]), DEEP.clone(), BED.clone()], () => start(k)); }
   if (k === 'drink' && !(atLake() && abs(shoreQ(G.position.x, G.position.z) - 1.07) < .06)) { S.sleep = false; return walkTo([LAND.clone(), lakePt(1.07)], () => { start(k); face = true; }, 1.5); }
   if (k === 'soak') { S.sleep = false; return walkTo([...(atLake() ? [] : [LAND.clone()]), lakePt(.76, .1)], () => { go('soak'); face = true; ui(); }, atLake() ? .8 : 1.5); }
-  if (k === 'float') { S.sleep = false; return walkTo([...(atLake() ? [] : [LAND.clone()]), lakePt(.5, -.12)], () => { go('float'); ui(); }, atLake() ? .85 : 1.5); }
+  if (k === 'float') { S.sleep = false; return walkTo([...(atLake() ? [] : [LAND.clone()]), lakePt(.5, -.6)], () => { go('float'); ui(); }, atLake() ? .85 : 1.5); }
   if (k === 'leaf') { S.sleep = false; return walkTo([...(atLake() ? [] : [LAND.clone()]), HOP.clone()], () => { dv.from.copy(G.position).setY(0); go('leaf'); ui(); }, atLake() ? .85 : 1.5); }
   if (k === 'dive') { S.sleep = false; return walkTo([...(atLake() ? [] : [LAND.clone()]), lakePt(.42)], () => { go('dive'); dv.f = 0; ui(); }, atLake() ? .85 : 1.5); }
   if (k !== 'walk' && k !== 'shake' && inWater()) { S.sleep = false; return walkTo([LAND.clone()], () => start(k), 1); }
-  if (k === 'chase' && atLake()) return walkTo([new THREE.Vector3(.9, 0, -1)], () => start(k), 1.4);
-  if ((k === 'eat' || k === 'beg') && (far(FEED.x, FEED.z) > 1.5 || far(FEED.x, FEED.z) < 1.02)) { S.sleep = false; if (k === 'eat' && !dish) { dish = true; dishT = 0; } const a = view.yaw - .45; return walkTo([new THREE.Vector3(FEED.x - sin(a) * 1.24, 0, FEED.z - cos(a) * 1.24)], () => start(k), k === 'eat' ? 1.5 : .8); }
+  if (k === 'tag' && meal.on && !dish && st !== 'eat') return say('รอเขียวกินก่อนนะ');
+  if (k === 'tag' && hay) { say('ขอกินก่อนน้า'); return start(dish ? 'eat' : 'beg'); }
+  if ((k === 'chase' || k === 'tag') && atLake()) return walkTo([new THREE.Vector3(.9, 0, -1)], () => start(k), 1.4);
+  if (k === 'eat') { if (!dish) { setMeal(); dish = true; dishT = 0; } if (far(meal.r.x, meal.r.z) > .22) { S.sleep = false; return walkTo([meal.r.clone()], () => start('eat'), 1.5); } }
+  if (k === 'beg' && (far(FEED.x, FEED.z) > 1.5 || far(FEED.x, FEED.z) < 1.02)) { S.sleep = false; const a = view.yaw - .45; return walkTo([new THREE.Vector3(FEED.x - sin(a) * 1.24, 0, FEED.z - cos(a) * 1.24)], () => start(k), .8); }
   if (k === 'belly' && hay && !inCave()) { const a = view.yaw - .2, near = q => Math.hypot(G.position.x + sin(a) * q - FEED.x, G.position.z + cos(a) * q - FEED.z); if (near(-1.3) < 1.45 || near(.75) < 1.15) { S.sleep = false; return walkTo([new THREE.Vector3(1, 0, -1)], () => start(k), 1.15); } }
   if (['drink', 'curious', 'hide', 'surprise', 'friend', 'fall', 'tail', 'turn', 'sick', 'lonely', 'bath'].includes(k) && hay && !inCave() && far(FEED.x, FEED.z) < 2.3) { S.sleep = false; return walkTo([new THREE.Vector3(1, 0, -1)], () => start(k), 1.15); }
   if (inCave() && !['sleep', 'doze', 'wake', 'yawn'].includes(k)) { S.sleep = false; return walkTo([new THREE.Vector3(.9, 0, -1)], k === 'walk' ? null : () => start(k)); }
-  if (k === 'chase') return startChase();
+  if (k === 'chase') return startChase(); if (k === 'tag') return startTag();
   const need = { eat: 'food', bath: 'clean', play: 'joy' }[k];
   if (k === 'sleep') { S.sleep = true; } else S.sleep = false;
   goal = null; face = !['walk', 'run', 'turn'].includes(k); aim = { stern: .3, tail: 0, sit: .35, laugh: .35, wake: .35, eat: .45, love: .3, cry: .3, angry: .2, happy: .25, lonely: .35, sick: .3, belly: .2, sleep: .55, hide: .15, curious: -.6, friend: -.2, yawn: .45, doze: .45 }[k] ?? .6;
-  if (k === 'walk') { goal = G.position.clone().setY(0); goal.multiplyScalar(goal.length() > .8 ? -2.2 / goal.length() : 0); if (goal.length() < 1) goal.set(2.2, 0, .5); }
-  go(k); const line = LINES[k] || { food: 'หม่ำ ๆ', clean: 'ซู่ ๆ เย็นจัง', joy: 'เย้! เล่นบอล' }[need]; if (line) say(line);
+  if (k === 'walk') { goal = G.position.clone().setY(0); goal.multiplyScalar(goal.length() > .8 ? -3.2 / goal.length() : 0); if (goal.length() < 1) goal.set(3.2, 0, .5); }
+  go(k); const line = LINES[k] || { food: 'หม่ำ ๆ', clean: 'ซู่ ๆ เย็นจัง', joy: 'เย้! เล่นบอล' }[need]; if (line) say(line); reply(k);
 }
-// แผ่นเลือกท่า: แยกหมวด แตะแล้วปิดเองให้เห็นน้องเต็มตา
-const GROUPS = [['เล่น', ['chase', 'play', 'belly', 'hide', 'surprise', 'friend', 'jump', 'run', 'walk', 'turn', 'tail', 'land']], ['อารมณ์', ['happy', 'laugh', 'love', 'wink', 'curious', 'look', 'stern', 'angry', 'sad', 'lonely', 'cry', 'beg']], ['ในน้ำ', ['dive', 'soak', 'float', 'leaf', 'drink']], ['ดุ ๆ', ['roar', 'bite', 'hurt', 'fall', 'dizzy', 'sick']], ['พักผ่อน', ['sit', 'eat', 'bath', 'yawn', 'doze', 'sleep', 'wake']]];
-const openSheet = v => { sheet = v; $('#sheet').hidden = !v; $('#more').setAttribute('aria-expanded', v); $('nav').classList.toggle('away', v); };
-const pickPose = k => { openSheet(false); const wait2 = MUST.includes(st); perform(k); if (wait2) say('แป๊บนะ…', 1.6); };
-const tab = i => { [...$('#tabs').children].forEach((b, n) => b.setAttribute('aria-selected', n === i)); const box = $('#poses'); box.replaceChildren(...GROUPS[i][1].map(k => { const b = document.createElement('button'); b.textContent = POSES.find(p => p[0] === k)[1]; b.dataset.k = k; b.onclick = () => pickPose(k); return b; })); if (!i) { const b = document.createElement('button'); b.textContent = 'โชว์ทุกท่า'; b.id = 'tour'; b.onclick = () => { openSheet(false); tour = true; queue = ['look', 'walk', 'run', 'jump', 'land', 'roar', 'bite', 'tail', 'turn', 'drink', 'soak', 'float', 'leaf', 'dive', 'play', 'bath', 'hurt', 'fall', 'dizzy', 'cry', 'sad', 'curious', 'hide', 'surprise', 'friend', 'chase', 'sit', 'beg', 'eat', 'laugh', 'wink', 'love', 'happy', 'stern', 'angry', 'lonely', 'sick', 'belly', 'yawn', 'doze', 'sleep', 'wake']; if (!MUST.includes(st)) start(queue.shift()); ui(); }; box.prepend(b); } box.scrollTop = 0; ui(); };
-GROUPS.forEach(([l], i) => { const b = document.createElement('button'); b.textContent = l; b.setAttribute('role', 'tab'); b.onclick = () => tab(i); $('#tabs').append(b); });
-$('#more').onclick = () => { tab(0); openSheet(true); }; $('#shut').onclick = () => openSheet(false); $('#stop').onclick = () => { tour = false; queue = []; ui(); };
 // แตะนอกกล่องเพื่อปิด โดยไม่ให้การแตะครั้งนั้นไปสั่งน้อง
-canvas.addEventListener('pointerdown', e => { if (sheet || !$('#rename').hidden) { openSheet(false); $('#rename').hidden = true; e.stopImmediatePropagation(); } }, true);
+canvas.addEventListener('pointerdown', e => { if (!$('#rename').hidden) { $('#rename').hidden = true; e.stopImmediatePropagation(); } }, true);
 function angTo(a, b) { return Math.atan2(sin(b - a), cos(b - a)); }
 let spin0 = 0, hand = false; const go = s => { st = s; T = 0; spin0 = G.rotation.y; flags.clear(); hand = true; };
 const flags = new Set(), once = (k, f) => { if (!flags.has(k)) { flags.add(k); f(); } };
-if (S.sleep) { st = 'sleep'; G.position.copy(BED); G.rotation.y = CAVE.yaw; }
+if (S.sleep) { st = 'sleep'; G.position.copy(BED); G.rotation.y = CAVE.yaw; const q = spot3(-.38, .72); buddy.place(q.x, q.z, CAVE.yaw); }
 const flat = new THREE.Vector3(), fwd = () => new THREE.Vector3(sin(G.rotation.y), 0, cos(G.rotation.y));
 /* ---------- เสียง: จังหวะของแต่ละท่า [วินาที, เสียง, ตัวเลือก] ---------- */
 const snd = createSound(), every = (a, b, d, k, o) => { const L = []; for (let t = a; t <= b; t += d) L.push([t, k, o]); return L; }, soft = { gain: .5 };
@@ -229,7 +244,7 @@ const CUES = {
   roar: [[.12, 'roar', { gain: 1.1, far: .5 }]], bite: [[.08, 'growl', soft], [.58, 'snap'], [1.18, 'snap']], stern: [[.7, 'growl', { gain: .4 }], [3.72, 'snort']], tail: [[.1, 'grunt'], [.38, 'whoosh', { gain: 1.2 }]],
   jump: [[.3, 'chirp1'], [.36, 'whoosh', soft], [1.12, 'thud', { gain: .7 }]], land: [[.4, 'whoosh', { gain: .7 }], [1.52, 'thud', { gain: 1.2, far: .4 }], [1.95, 'grunt']],
   fall: [[.08, 'yelp'], [1, 'thud', { gain: 1.1, far: .35 }], [1.35, 'grunt'], [2.9, 'grunt', soft]], hurt: [[.03, 'yelp'], [.75, 'whine', soft]], dizzy: [[.4, 'mrrp', { rate: .75 }], [1.7, 'whine', { gain: .5, rate: .8 }], [3, 'mrrp', { rate: .7, gain: .7 }]],
-  eat: [[.2, 'sniff'], ...BITES.flatMap(q => [[q + .04, 'chomp'], [q + .22, 'chew']]), [5.05, 'gulp'], [5.32, 'burp', { gain: .55 }], [5.85, 'joy']], drink: [...every(.85, 3.7, .34, 'lap'), [2.05, 'gulp', soft], [3.95, 'gulp'], [4.2, 'sigh', soft]],
+  eat: [[.2, 'sniff'], ...BITES.flatMap(q => [[q + .04, 'chomp'], [q + .22, 'chew']]), [7.75, 'gulp'], [8.2, 'burp', { gain: .55 }], [8.6, 'joy']], drink: [...every(.85, 3.7, .34, 'lap'), [2.05, 'gulp', soft], [3.95, 'gulp'], [4.2, 'sigh', soft]],
   bath: [[.15, 'shower'], [1.1, 'chirp1', soft], [2.7, 'chirp', { gain: .7 }]], play: [...every(.02, 5, .65, 'ball'), [.35, 'chirp'], [2.3, 'joy'], [4.1, 'chirp']], look: [[.7, 'sniff'], [2.2, 'mrrp', soft]], sit: [[.35, 'thud', { gain: .25 }], [1.6, 'purr', soft]],
   laugh: [[.35, 'laugh'], [1.6, 'laugh', { rate: 1.06 }], [2.8, 'laugh', { gain: .7, rate: .95 }]], love: [[.3, 'purr'], [2.1, 'purr'], [1.5, 'chirp1', soft]], cry: [[.35, 'sob'], [1.55, 'sob', { rate: .94 }], [2.8, 'sob', { gain: .8, rate: .9 }]], sad: [[.35, 'snort', soft], [1.5, 'whine', { gain: .7, rate: .9 }]],
   wink: [[.25, 'chirp1']], belly: [[.05, 'grunt', soft], [7.8, 'sigh', soft]], curious: [[.25, 'sniff'], [.7, 'mrrp'], [2.05, 'mrrp', { rate: 1.12 }]], surprise: [[.02, 'rustle'], [.08, 'yelp']],
@@ -242,7 +257,7 @@ const CUES = {
 const PHYS = new Set(['thud', 'whoosh', 'rustle', 'shower', 'ball', 'step', 'sniff', 'inhale', 'stomp']);
 const TC = { spot: [[.4, 'curious']], walk: [[1.1, 'walk', { gain: .5 }]], look: [[.7, 'look']], sit: [[.6, 'hm', soft]], curious: [[.45, 'curious'], [2.1, 'hm', { gain: .6 }]], laugh: [[.35, 'laugh'], [1.55, 'laugh', { rate: 1.05 }], [2.75, 'lol', { gain: .7 }]], belly: [[.5, 'belly', { gain: .8 }]], happy: [[.25, 'happy'], [1.45, 'yeah'], [2.5, 'happy', { rate: 1.05 }]], love: [[.3, 'love'], [2, 'nice', { gain: .7 }]], wink: [[.2, 'wink']],
   play: [[.35, 'play'], [2.3, 'yeah'], [4.1, 'woohoo']], jump: [[.32, 'jump']], land: [[.35, 'down', { gain: .7 }], [1.75, 'uhh', { gain: .7 }]], hide: [[1.4, 'hide'], [3.6, 'hide', { gain: .7 }], [5.45, 'surprise']], surprise: [[.08, 'surprise']], friend: [[.7, 'friend'], [3, 'yeah'], [4.7, 'laugh'], [6.7, 'woohoo']], beg: [[.5, 'beg'], [2.7, 'beg', { rate: 1.05 }]],
-  eat: [...BITES.flatMap(q => [[q + .04, 'munch'], [q + .24, 'munch', { gain: .7, rate: 1.12 }], [q + .44, 'munch', { gain: .5 }]]), [5.05, 'gulp'], [5.6, 'nice']], drink: [...every(.9, 3.6, .55, 'gulp', { gain: .7 }), [3.95, 'ah']], bath: [[.9, 'bath'], [2.9, 'lol', { gain: .8 }]], roar: [[.1, 'roar', { far: .35 }]], bite: [[.55, 'bite'], [1.15, 'bite']], angry: [[.2, 'angry'], [2.1, 'angry', { rate: 1.05 }]], stern: [[.7, 'stern'], [3.7, 'stern', { gain: .6 }]],
+  eat: [...BITES.flatMap(q => [[q + .04, 'munch'], [q + .24, 'munch', { gain: .7, rate: 1.12 }], [q + .44, 'munch', { gain: .5 }]]), [7.75, 'gulp'], [8.5, 'nice']], drink: [...every(.9, 3.6, .55, 'gulp', { gain: .7 }), [3.95, 'ah']], bath: [[.9, 'bath'], [2.9, 'lol', { gain: .8 }]], roar: [[.1, 'roar', { far: .35 }]], bite: [[.55, 'bite'], [1.15, 'bite']], angry: [[.2, 'angry'], [2.1, 'angry', { rate: 1.05 }]], stern: [[.7, 'stern'], [3.7, 'stern', { gain: .6 }]],
   hurt: [[.03, 'hurt']], fall: [[.2, 'fall']], dizzy: [[.4, 'dizzy'], [2.3, 'dizzy', { gain: .7 }]], cry: [[.35, 'cry'], [1.6, 'cry', { rate: .95 }], [2.9, 'cry', { gain: .8, rate: .9 }]], sad: [[.35, 'sad'], [2.2, 'uhh', { gain: .5, rate: .9 }]], lonely: [[.8, 'lonely'], [3.2, 'lonely', { gain: .8 }]], sick: [[2, 'uhh', { gain: .6, rate: .9 }], [4.6, 'sick']], cower: [[.9, 'shiver', { gain: .6 }], [4.6, 'shiver', { gain: .4 }], [9.6, 'hm', { gain: .5 }]],
   yawn: [[.3, 'yawn']], doze: [[.3, 'snore', soft], [1.4, 'whist', soft], [2.6, 'snore', { gain: .7 }], [3.6, 'whist', soft]], wake: [[.4, 'yawn', { gain: .7 }], [2.8, 'wake']], dive: [[.3, 'swim', { gain: .8 }]] };
 for (const k of new Set([...Object.keys(CUES), ...Object.keys(TC)])) CUES[k] = [...(CUES[k] || []).filter(c => PHYS.has(c[1])), ...(TC[k] || []).map(c => [c[0], 't_' + c[1], c[2]])];
@@ -256,16 +271,16 @@ function sounds(dt, t) {
   if (st === 'idle') { sIdle -= dt; if (sIdle < 0) { sIdle = 7 + Math.random() * 9; snd.play(mood() < 30 ? 't_lonely' : pick(['sniff', 't_hm', 't_aha', 't_look']), { gain: .45 }); } }
   snd.ambient(dt, night); snd.under(dv.on);
 }
-{ const b = $('#eye'), ph = $('#phone'); b.onclick = () => { const v = ph.classList.toggle('bare'); if (v) { if (sheet) openSheet(false); openDye(false); } b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'แสดงเมนู' : 'ซ่อนเมนู'); snd.play('tap'); }; }
+{ const b = $('#eye'), ph = $('#phone'); b.onclick = () => { const v = ph.classList.toggle('bare'); if (v) openDye(false); b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'แสดงเมนู' : 'ซ่อนเมนู'); snd.play('tap'); }; }
 { const b = $('#snd'), show = () => { b.classList.toggle('off', !!S.mute); b.setAttribute('aria-pressed', !S.mute); b.setAttribute('aria-label', S.mute ? 'เปิดเสียง' : 'ปิดเสียง'); snd.mute(!!S.mute); }; b.onclick = () => { S.mute = !S.mute; show(); save(); snd.play('tap'); }; show(); }
-$('nav').addEventListener('click', () => snd.play('tap')); $('#sheet').addEventListener('click', () => snd.play('tap'));
+$('nav').addEventListener('click', () => snd.play('tap'));
 // เต็มจอ: Android ใช้คำสั่งเต็มจอได้เลย / iPhone ต้องเพิ่มไปหน้าจอโฮม / เปิดใน LINE ให้ออกไปเบราว์เซอร์จริง
 const root = document.documentElement, solo = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true, canFull = !!(root.requestFullscreen || root.webkitRequestFullscreen) && !solo && !/iPhone|iPod/.test(navigator.userAgent), isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 const setFull = v => { try { const p = v ? (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen()) : (document.exitFullscreen || document.webkitExitFullscreen).call(document); p?.catch?.(() => {}); } catch { } };
 $('#full').hidden = !canFull; $('#full').onclick = () => setFull(!isFull()); for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { $('#full').setAttribute('aria-pressed', isFull()); $('#full').setAttribute('aria-label', isFull() ? 'ออกจากเต็มจอ' : 'เต็มจอ'); });
 { const ua = navigator.userAgent, t = $('#fulltip'); if (!solo) { if (/ Line\//i.test(ua)) { t.hidden = false; const a = document.createElement('a'); a.href = location.pathname + '?openExternalBrowser=1'; a.textContent = 'เปิดในเบราว์เซอร์เพื่อเล่นเต็มจอ'; t.append(a); } else if (/iPhone|iPod/.test(ua)) { t.hidden = false; t.innerHTML = 'อยากได้เต็มจอไม่มีแถบ: กดปุ่ม <b>แชร์</b> แล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b> จากนั้นเปิดจากไอคอนน้อง'; } } }
 const intro = first => { $('#start').hidden = false; $('nav').classList.add('away'); $('#tips').hidden = !first; $('#go').textContent = first ? 'เริ่มเล่น' : 'เล่นต่อ'; };
-$('#go').onclick = () => { $('#start').hidden = true; $('nav').classList.remove('away'); if (canFull && !isFull() && matchMedia('(pointer: coarse)').matches) setFull(true); if (!S.seen) { S.seen = 1; save(); } snd.play('tap'); setTimeout(() => snd.play('t_greet'), 250); say(`หวัดดี! เราชื่อ${S.name}`, 3); };
+$('#go').onclick = () => { $('#start').hidden = true; $('nav').classList.remove('away'); if (canFull && !isFull() && matchMedia('(pointer: coarse)').matches) setFull(true); if (!S.seen) { S.seen = 1; save(); } snd.play('tap'); setTimeout(() => snd.play('t_greet'), 250); say(`หวัดดี! เราชื่อ${S.name}`, 2.8); nag = max(nag, 14); Object.assign(vo, { left: 2.3, next: .75, n: 0, gain: .6, rate: 1, ask: false }); if (!S.sleep) Object.assign(talk, { on: true, q: [['t', 'เราชื่อ เขียวอี๋', 'happy', 'laugh', 'prance'], ['r', 'เพื่อนซี้เราเอง!', 'love', 'love']], t: 2.9, st: 'idle', pose: null, free: false }); };
 $('#how').onclick = () => { $('#rename').hidden = true; intro(true); };
 
 // ไม่มีใครแตะจอนาน: หาว เดินเข้าถ้ำ แล้วหลับยาวจนกว่าจะมีคนแตะ
@@ -283,19 +298,42 @@ function act(k) {
   if (S.sleep && k !== 'energy') return say('คร่อก… ฟี้…');
   if (k !== 'energy' && S[k] > 97) return say({ food: 'อิ่มแล้วว', clean: 'ตัวหอมฟุ้งแล้ว', joy: 'ขอพักก่อนน้า' }[k]);
   if (k === 'energy' && !S.sleep) { perform('yawn'); queue.push('doze', 'sleep'); }   // ง่วง → หาว → สัปหงก → หลับ
-  else perform({ food: 'eat', clean: 'bath', joy: pick(['play', 'play', 'hide', 'friend']), energy: 'wake' }[k]); save(); ui();
+  else perform({ food: 'eat', clean: 'bath', joy: pick(['tag', 'tag', 'play', 'hide', 'friend']), energy: 'wake' }[k]); save(); ui();
 }
 
 // ได้ยินเสียงคำรามจากในป่า: สะดุ้ง วิ่งเข้าถ้ำ หมอบตัวสั่น แล้วค่อย ๆ โผล่ออกมา
-const scare = { k: 0, to: 0, t: 0, wait: 0, pend: 0 };
-const hideIn = () => { toBed = true; walkTo([DEEP.clone(), NEST.clone()], () => { go('cower'); face = true; say('กลัวจัง…'); ui(); }, 1.6); };
-function flee() { say('ไปหลบก่อน!', 2); if (inCave()) return hideIn(); walkTo([MOUTH.clone()], hideIn); go('run'); ui(); }
+const scare = { call: 0, k: 0, to: 0, t: 0, wait: 0, pend: 0 };
+const hideIn = () => { toBed = true; walkTo([DEEP.clone(), NEST.clone()], () => { go('cower'); face = true; say('ไม่ต้องกลัวนะ เราอยู่นี่'); ui(); }, 1.6); };
+function flee() { say('เขียว ตามเรามา!', 2); if (inCave()) return hideIn(); walkTo([MOUTH.clone()], hideIn); go('run'); ui(); }
+// อยู่ในน้ำตอนได้ยินคำราม ขึ้นฝั่งไม่ทัน: ชวนกันดำลงไปแอบ รอจนเงาพี่ตัวใหญ่กินน้ำเสร็จ
+const hid = { ph: 0, t: 0, n: 0, y: 0 }, lurker = createLurker(garden.under, TOP, R, scene.environment);
+BIGB.o = lurker; dye();
+const inDeep = () => st !== 'emerge' && (dv.on ? !dv.up : ['soak', 'float', 'leaf', 'dive'].includes(st) || inWater());
+const SIPS = [5, 8.75, 14.9], LURK = [[2.6, () => snd.play('farWalk', { gain: .55, rate: .8 })], [3.4, () => { lurker.on = true; lurker.lift = 1; }], [4, () => voice('r', 'ชู่ว… พี่เค้ามากินน้ำ', 'hm', 2.2)], [6.6, () => voice('t', 'เงาตัวใหญ่จัง…', 'uhh', 1.9)],
+  [11.6, () => { garden.under.bubble(buddy.head(), 16, 1.5); snd.play('blub', { gain: .8 }); voice('t', 'บุ๋ง! อุ๊ย…', 'uhh', 1.5); buddy.mv.setFace('wow'); }], [12.1, () => { lurker.lift = 1.1; }], [13.3, () => { voice('r', 'ชู่ววว! อยู่นิ่ง ๆ', 'hm', 1.8); buddy.mv.setFace('sad'); }], [13.9, () => snd.play('farGrowl', { gain: .5 })],
+  [18.5, () => { lurker.lift = .8; }], [18.9, () => { lurker.leave(); snd.play('farWalk', { gain: .45, rate: .8 }); }], [23, () => snd.play('farWalk', { gain: .5, rate: .85 })], [25.7, () => voice('t', 'พี่เค้าไปละหรอ…', 'curious', 2)], [27.7, () => { voice('r', 'ไปแล้ว ขึ้นกันเถอะ', 'nice', 2); buddy.mv.setFace('smile'); }], [29.4, () => { dv.rise = true; }],
+  ...SIPS.flatMap(q => [[q, () => { lurker.lift = .1; lurker.drink(); }], [q + .85, () => { lurker.sip = 0; snd.play('slosh', { gain: .75, rate: .7 }); }], [q + 1.7, () => { lurker.sip = 0; snd.play('lap', { gain: .8, rate: .45 }); }], ...[2.78, 3.13].map(d => [q + d, () => snd.play('lap', { gain: .75, rate: .38 })])])].sort((a, b) => a[0] - b[0]);
+function hiding(dt) {
+  lurker.update(view.yaw, clock, dt); if (!hid.ph) return; hid.t += dt; talk.cool = max(talk.cool, 4); due.k = ''; lead.on = false; if (talk.on) { talk.on = false; talk.q = []; }
+  if (S.sleep || tour) { hid.ph = 0; lurker.on = false; return; }
+  if (hid.ph === 1) { hid.ph = 2; dv.plan = []; dv.deep = false; dv.exit = true; queue = []; if (chase.on) endChase(); snd.play('t_fright', { gain: .8 }); voice('r', 'เสียงอะไรน่ะ!', 'surprise', 1.3); buddy.mv.setFace('wow'); }
+  else if (hid.ph === 2 && hid.t > 1.4) { hid.ph = 3; voice('t', dv.on ? 'พี่เค้ามา! แอบเร็ว' : 'ขึ้นไม่ทันแล้ว ดำลงไปแอบกัน!', 'uhh', 2); if (st === 'leaf') T = max(T, DUR.leaf - 1.9); }
+  else if (hid.ph === 3 && hid.t > 2.6) { if (dv.on) { if (st !== 'swim' || dv.up) { hid.ph = 0; return; } hid.ph = 4; dv.m = 'lurk'; dv.mt = 0; dv.len = T + 60; hid.n = 0; hid.y = view.yaw; } else if (st !== 'dive' && !hid.go && st !== 'leaf') { hid.go = true; walkTo([lakePt(.42)], () => { go('dive'); dv.f = 0; ui(); }, 1.5); } else if (!hid.go && st === 'dive') hid.go = true; else if (hid.t > 16) hid.ph = 0; }
+  else if (hid.ph === 4) { if (!dv.on || dv.up || dv.rise || dv.m !== 'lurk') { hid.ph = 0; lurker.on = false; if (!dv.on) lurker.k = 0; } else { scare.t = .3; while (hid.n < LURK.length && dv.mt >= LURK[hid.n][0]) LURK[hid.n++][1](); } }
+  if (!hid.ph) hid.go = false;
+}
 function scared(dt) {
-  if (scare.wait > 0 && (scare.wait -= dt) <= 0) { scare.t = 2.4; if (!S.sleep && !dv.on) { snd.play('t_fright', { gain: .9 }); if (tour || wet2()) say('เสียงอะไรน่ะ…'); else scare.pend = 10; } }
-  if (scare.pend > 0) { scare.pend -= dt; if (S.sleep || tour || wet2()) scare.pend = 0; else if (!MUST.includes(st)) { scare.pend = 0; if (chase.on) endChase(); route = []; goal = after = null; queue = []; toBed = false; face = false; go('fright'); say('เสียงอะไรน่ะ!', 1.6); ui(); } }
+  hiding(dt);
+  if (scare.wait > 0 && (scare.wait -= dt) <= 0) { scare.t = 2.4; if (!S.sleep && !tour && inDeep()) { if (!hid.ph) { hid.ph = 1; hid.t = 0; } } else if (!S.sleep && !dv.on) { snd.play('t_fright', { gain: .9 }); if (tour || st === 'emerge') say('เสียงอะไรน่ะ…'); else { dv.go = dv.deep = false; dv.plan = []; scare.pend = 10; } } }
+  if (scare.pend > 0) { scare.pend -= dt; if (S.sleep || tour || inDeep()) scare.pend = 0; else if (!MUST.includes(st)) { scare.pend = 0; if (chase.on) endChase(); route = []; goal = after = null; queue = []; toBed = false; face = false; go('fright'); say('เสียงอะไรน่ะ!', 1.6); ui(); } }
   if (st === 'fright' && T > DUR.fright - .05) flee();
+  // น้องส้มวิ่งหนีนำไปก่อน: เขียวอี๋ร้องตามแล้ววิ่งตามไป
+  { const run = after === hideIn || toBed && pace === 1.6 && st === 'walk', q = buddy.g.position; if (!run) { if (st !== 'cower') scare.call = 0; } else if (scare.call >= 0 && (scare.call += dt) > 1.5 && !buddy.inCave()) { const d = p => Math.hypot(p.x - DEEP.x, p.z - DEEP.z); if (d(q) > d(G.position) + .4) { scare.call = -1; voice('t', 'ส้ม รอเราด้วย!', 'surprise', 2); scare.ans = 2.2; } } }
+  if (scare.ans > 0 && (scare.ans -= dt) <= 0 && (after === hideIn || toBed || st === 'cower')) voice('r', pick(['เราอยู่นี่! มาเร็ว', 'วิ่งมาทางนี้เร็ว!', 'มาหลบหลังเราเร็ว!']), 'surprise', 1.8);   // พี่ร้องเรียกน้อง
   scare.t -= dt; const on = scare.t > 0 || st === 'fright' || st === 'cower' || after === hideIn || toBed && pace === 1.6; scare.k += ((on && !S.sleep ? 1 : 0) - scare.k) * (1 - exp(-dt * (on ? 9 : 1.6)));
 }
+// ไม่มีปุ่มอาบน้ำกับเล่นแล้ว: น้องดูแลสองเรื่องนี้เอง มอมแมมก็ชวนกันลงน้ำ เบื่อก็ชวนไล่จับ
+const SELF = 45, selfCare = () => { S.clean = max(S.clean, SELF); S.joy = max(S.joy, SELF); if (st !== 'idle' || S.sleep) return; if (S.clean < 58) dv.thirst = min(dv.thirst, 4); if (S.joy < 58) tag.cool = min(tag.cool, 6); };
 function finish() {
   if (st === 'eat') { S.food = min(100, S.food + 35); S.clean = max(5, S.clean - 4); }
   if (st === 'bath') S.clean = 100;
@@ -307,11 +345,12 @@ function finish() {
 }
 // ค่าไหนต่ำสุด แสดงอารมณ์นั้น: หิว→โกรธ, สกปรก→ป่วย, เหงา, เพลีย→หาว
 const feeling = () => ({ food: pick(['angry', 'cry']), clean: 'sick', joy: pick(['lonely', 'sad']), energy: 'yawn' })[Object.keys(NEED).reduce((a, b) => S[b] < S[a] ? b : a)];
+let anyL = []; const ANY = ['look', 'sit', 'run', 'turn', 'curious', 'yawn', 'stern', 'roar', 'tail', 'laugh', 'wink', 'jump', 'hide', 'happy', 'love', 'surprise', 'land', 'bite', 'play', 'look', 'sit', 'friend', 'dizzy'], any = () => { const k = pick(ANY.filter(q => !anyL.includes(q))); anyL = [k, ...anyL].slice(0, 7); return k; };   // สุ่มท่าเอง ไม่ซ้ำของเพิ่งทำ
 const mood = () => min(S.food, S.clean, S.joy, S.energy);
 const NEED = { food: 'หิวแล้วอะ', clean: 'ตัวเหนียวจัง', joy: 'เหงา… เล่นด้วยกันไหม', energy: 'ง่วงนอนแล้ว' };
 
 /* ---------- กล้อง + สัมผัส ---------- */
-const view = { yaw: .55, pitch: .25, dist: 9.6, tx: 0, tz: 0, ty: 1.25, fw: 0, pair: 0, lean: 0, top: 0 }; let W = 1, H = 1;
+const view = { yaw: .55, pitch: .25, dist: 9.6, tx: 0, tz: 0, ty: 1.25, fw: 0, pair: 0, lean: 0, top: 0, duo: 0, ax: 0, az: 0, D: 16, gx: 0, gz: 0, gD: 16, mv: true, ez: 0, wide: 0, calm: 0 }; let W = 1, H = 1;
 const fit = () => { W = canvas.clientWidth; H = canvas.clientHeight; R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
 R.setPixelRatio(min(devicePixelRatio, 2)); new ResizeObserver(fit).observe(canvas); fit();
 const P = new Map(); let moved = 0, pinch = 0;
@@ -320,10 +359,10 @@ canvas.onpointermove = e => {
   const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; P.set(e.pointerId, [e.clientX, e.clientY]); moved += abs(dx) + abs(dy);
   if (P.size === 1 && tk.on) { if (onBelly(e)) { tk.rub = 0; tk.amt = min(1.2, tk.amt + (abs(dx) + abs(dy)) * .012); } if (st !== 'belly' && moved > 14 && !MUST.includes(st) && !after) perform('belly'); return; }
   if (P.size === 1) { view.yaw -= dx * .008; view.pitch = clamp(view.pitch + dy * .005, .03, 1.1); }
-  else { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) view.dist = clamp(view.dist * pinch / d, 5, 13); pinch = d; moved = 99; }
+  else { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) view.dist = clamp(view.dist * pinch / d, 5, 15); pinch = d; moved = 99; }
 };
 canvas.onpointerup = canvas.onpointercancel = e => { const bel = tk.on; tk.on = false; if (bel && moved < 8 && e.type === 'pointerup') { P.delete(e.pointerId); if (st !== 'belly' && !MUST.includes(st)) perform('belly'); return ui(); } if (P.delete(e.pointerId) && !P.size && moved < 8 && e.type === 'pointerup') tap(e); };
-canvas.onwheel = e => { e.preventDefault(); view.dist = clamp(view.dist * (1 + e.deltaY * .001), 5, 13); };
+canvas.onwheel = e => { e.preventDefault(); view.dist = clamp(view.dist * (1 + e.deltaY * .001), 5, 15); };
 const ray = new THREE.Raycaster(), hits = [['head', 0, .45, .45, .75], ['hips', 0, .1, .1, .75], ['tail2', 0, 0, 0, .4]], V = new THREE.Vector3();
 function tap(e) {
   const r = canvas.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / W * 2 - 1, y: 1 - (e.clientY - r.top) / H * 2 }, cam);
@@ -334,11 +373,12 @@ function tap(e) {
     if (S.sleep) return say('คร่อก… ฟี้…');
     if (MUST.includes(st)) return; perform(pick(['roar', 'laugh', 'wink', 'love', 'jump', 'belly'])); S.joy = min(100, S.joy + 1); fx('h', '♥', headPt()); return ui();
   }
+  if (!tag.on && [['head', .75], ['spine4', .7], ['hips', .6]].some(([b, q]) => ray.ray.distanceToPoint(buddy.tri.bones[b].getWorldPosition(V)) < q)) { buddy.play(...pick([['celebrate', 'laugh'], ['prance', 'silly'], ['sit', 'love'], ['roar', null], ['stand', 'wink'], ['rear', 'wow']]), 3.4); fx('h', '♥', proj(buddy.headTop())); snd.play(pick(['t_laugh', 't_yeah', 't_happy']), { gain: .6, rate: .82 }); S.joy = min(100, S.joy + 1); return ui(); }
   if (S.sleep || MUST.includes(st)) return;
   if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -LK.wl), V)) { const q = shoreQ(V.x, V.z); if (Math.hypot(V.x - garden.lake.raft.position.x, V.z - garden.lake.raft.position.z) < 1.3) { tour = false; queue = []; start('leaf'); return ui(); } if (q < 1) { tour = false; queue = []; garden.lake.ripple(V.x, V.z, 1); snd.play('slosh', { gain: .5 }); start(q < .62 ? 'dive' : 'soak'); return ui(); }
-    if (atLake() && nearLake(V.x, V.z)) { V.y = 0; if (q > 1.45) { const k = 1.45 / q; V.set(LK.x + (V.x - LK.x) * k, 0, LK.z + (V.z - LK.z) * k); } if (shoreQ(V.x, V.z) < 1.15) return; tour = false; queue = []; return walkTo([V.clone()]); } }
-  { const q = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), V), c = garden.home.cave; if ((!q || Math.hypot(V.x, V.z) > 3.8) && c.visible && ray.ray.distanceToPoint(V.set(CAVE.x, 1.5, CAVE.z)) < 1.9) return act('energy'); }
-  if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), V)) { V.y = 0; if (V.length() > 3) V.setLength(3); tour = false; queue = []; toBed = false; if (V.distanceTo(feedAt) < 1.25) V.sub(feedAt).setLength(1.25).add(feedAt); const run = V.distanceTo(G.position) > 2.6 && !inCave(); walkTo([V.clone()]); if (run) go('run'); }
+    if (atLake() && nearLake(V.x, V.z)) { V.y = 0; if (q > 1.36) { const k = 1.36 / q; V.set(LK.x + (V.x - LK.x) * k, 0, LK.z + (V.z - LK.z) * k); } if (shoreQ(V.x, V.z) < 1.15) return; tour = false; queue = []; return walkTo([V.clone()]); } }
+  { const q = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), V), c = garden.home.cave; if ((!q || Math.hypot(V.x, V.z) > 5) && c.visible && ray.ray.distanceToPoint(V.set(CAVE.x, 2, CAVE.z)) < 2.7) return act('energy'); }
+  if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), V)) { V.y = 0; if (V.length() > 4.6) V.setLength(4.6); tour = false; queue = []; toBed = false; if (V.distanceTo(feedAt) < 1.25) V.sub(feedAt).setLength(1.25).add(feedAt); const run = V.distanceTo(G.position) > 2.6 && !inCave(); walkTo([V.clone()]); if (run) go('run'); }
 }
 const proj = v => { v.project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; };
 const headW = () => B.head.localToWorld(new THREE.Vector3(0, .2, 1.15));
@@ -396,6 +436,8 @@ function pose(t, dt) {
     a('tail1', -lean * .5); for (const [e, L] of [[1, 'L'], [-1, 'R']]) { a('arm' + L, -.28 * e * w - lean * .5); a('fore' + L, -.15 * e * cos(phase - .7) * amp); a('hand' + L, .2 * run); } };
 
   sit(W3.sit[0]); prone(W3.prone[0]); supine(W3.supine[0]); calm = 1 - .5 * W3.sit[0] - .88 * W3.prone[0]; const up = stand() ** 2;
+  if (rollR.a) { const k = rollR.a * rollR.a * (3 - 2 * rollR.a), d = clamp((sin(t * .47 + 1) - .62) * 5, 0, 1), q = d * sin(t * 9);   // นอนหงาย: เท้าชี้ฟ้า แขนห้อย กระตุกเบา ๆ เหมือนฝัน
+    a('neck', .18 * k, .12 * k); a('head', .1 * k, .25 * k, -.1 * k); a('thighL', (.95 + .05 * sin(t * 1.4) + .12 * q) * k); a('thighR', (.8 + .05 * sin(t * 1.4 + .8) - .12 * q) * k); both('shin', .25 * k); both('foot', -.75 * k); a('footL', .2 * q * k); both('arm', .35 * k, 0, .1 * k); a('armL', .1 * q); a('tail1', 1.2 * k, .5 * k, .4 * k); a('tail2', .6 * k, .3 * k, .3 * k); }
   if (st === 'walk') { step(.55 * up, 0); if (!goal) go('idle'); }
   else if (st === 'run') { step(up, .24 * up); j = .75; }
   else if (st === 'look') { const k = sin(T / D * 2 * PI); a('neck', 0, .4 * k); a('head', -.05, .5 * k, .12 * sin(T * 3)); a('chest', 0, .15 * k); gx = .35 * k; j = .15; }
@@ -415,11 +457,17 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
   else if (st === 'hurt') { const k = hump(0, .08, .9, D, T); a('hips', -.16 * k, 0, .06 * sin(T * 40) * k * (T < .5)); a('head', -.05 * k, .14 * sin(T * 24) * k * (T < 1), .16 * k); both('arm', -.5 * k, 0, -.25 * k); both('thigh', .1 * k); l = 1 - .97 * k; y = .16 * sin(PI * clamp(T / .25, 0, 1)); j = .3 * (1 - k) + .16 * k; }
   else if (st === 'dizzy') { const c = cos(T * 4.2), s = sin(T * 4.2); a('chest', .07 * s * on, 0, .09 * c * on); a('neck', .1 * s * on, 0, .1 * c * on); a('head', .1 * s * on, 0, .13 * c * on); gx = .3 * cos(T * 7); gy = .3 * sin(T * 7); l = .75; j = .2; }
   else if (st === 'eat') {
-    const hold = hump(.1, .6, 4.9, 5.4, T), show = hump(5, 5.6, 6.7, D, T); let b = 0, chew = 0; for (const q of BITES) { b += hump(q - .32, q, q + .1, q + .3, T); chew += hump(q + .1, q + .25, q + .6, q + .75, T); }
-    both('arm', -.98 * hold, 0, .16 * hold); both('fore', .15 * hold); reach = 1 + .5 * hold; a('neck', -.2 * hold + .12 * b); a('head', .06 * hold + .1 * b, 0, .05 * sin(T * 3) * hold); a('chest', -.06 * hold);
-    j = .3 + .5 * hold - .32 * b + .3 * sin(T * 16) * chew * .6; l = 1 - .97 * ease(0, .5, b + chew);
-    if (show > 0) { a('armL', -2 * show, 0, .75 * show + .12 * sin(T * 9) * show); a('foreL', -.5 * show); a('head', -.08 * show, .12 * show, -.08 * show); reach = max(reach, 1 + .35 * show); j = .3 + .45 * show; l = 1; y = .1 * abs(sin(T * 7)) * show; }
+    // ก้มลงกินเนื้อที่พื้น: ก้นโด่ง หางชี้ฟ้า กัด ฉีก เคี้ยว แล้วเงยขึ้นมากลืน
+    const k = hump(.25, 1.05, 7.5, 8.3, T), end = hump(8, 8.5, D - .4, D, T); let open = 0, dip = 0, tug = 0, chew = 0;
+    for (const q of BITES) { open += hump(q - .5, q - .16, q - .1, q + .04, T); dip += hump(q - .45, q - .02, q + .2, q + .55, T); tug += hump(q + .08, q + .2, q + .42, q + .6, T); chew += hump(q + .5, q + .68, q + 1.2, q + 1.4, T); }
+    const sh = tug * sin(T * 21), mu = chew * sin(T * 13);
+    a('hips', EB[0] * k + .04 * dip * k - .03 * tug); a('chest', EB[1] * k + .03 * dip, .05 * sh); a('neck', EB[2] * k + .06 * dip - .09 * chew, .05 * sh); a('head', EB[3] * k + .05 * dip - .12 * tug - .1 * chew + .025 * mu, .11 * sh, .07 * sh + .04 * mu);
+    both('thigh', -EB[0] * k); both('arm', -.5 * k + .12 * tug, 0, .12 * k); both('fore', -.2 * k); y = -.05 * k - .02 * dip;
+    const w = k * (.6 + .4 * max(chew, tug)); a('tail1', TUP[0] * k + .03 * sin(T * 19) * w, .16 * sin(T * 15) * w); a('tail2', TUP[1] * k, .22 * sin(T * 15 - .8) * w); a('tail3', TUP[2] * k + .05 * sin(T * 19 - 1) * w, .3 * sin(T * 15 - 1.6) * w);
+    j = .3 - .1 * k + .75 * open * k + .02 * tug + chew * (.1 + .12 * mu) + .4 * end; shut = .5 * tug * k; l = 1 - .3 * k - .35 * chew; gy = -.2 * k; gx = 0;
+    if (end > 0) { a('head', -.12 * end, 0, .07 * sin(T * 7) * end); a('neck', -.08 * end); y += .06 * abs(sin(T * 7)) * end; }
     BITES.forEach((q, i) => { if (T > q + .08) once(i, () => { crumbT = 0; }); });
+    if (T > .1) once('sayR', () => voice('r', pick(['กินเยอะ ๆ นะเขียว', 'มากินด้วยกัน', 'ค่อย ๆ กินนะ เดี๋ยวติดคอ']), 'happy', 2.2)); if (T > 3.3 && buddy.dining) once('sayT', () => voice('t', pick(['ส้มก็กินเยอะ ๆ นะ', 'หญ้าของเรา เนื้อของส้ม', 'แบ่งหญ้าให้ก็ได้นะ']), 'happy', 2.4));
   }
   else if (st === 'drink') { const k = hump(.2, .8, D - .8, D - .1, T); a('hips', .62 * k); a('chest', .22 * k); a('neck', .4 * k); a('head', -.17 * k + .05 * sin(T * 9) * k); both('thigh', -.62 * k); a('hips', .1 * k); y = -.05 * k; a('tail1', -.45 * k, .15 * sin(T * 4)); both('arm', -.6 * k); j = .3 - .06 * k; gy = -.15 * k; }
   else if (st === 'bath') { const k = sin(PI * T / D); a('hips', 0, .1 * sin(T * 15) * k); a('chest', 0, .12 * sin(T * 15 + 1) * k); a('head', -.25 * k, .2 * sin(T * 15 + 2) * k, .12 * sin(T * 4)); l = .02; j = .5; }
@@ -454,7 +502,7 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
   else if (st === 'float') { const k = W3.supine[0], w = sin(T * 1.1); a('neck', .12 * k); a('head', .16 * k + .03 * w, .1 * sin(T * .6) * k, .16 * k + .05 * w * k); a('chest', .06 * k); both('arm', -.15 * k + .1 * w * k, 0, .85 * k); both('fore', -.25 * k); both('thigh', -.12 * k, 0, .1 * k); a('thighL', .16 * sin(T * 1.7) * k); a('thighR', .16 * sin(T * 1.7 + 2.2) * k); both('shin', .35 * k); a('tail1', .25 * k, .2 * w * k); a('tail2', 0, .25 * sin(T * 1.1 - .8) * k); l = 1 - k * (1 - .5 * hump(9, 9.4, 10.6, 11, T)); smile = .8 * k; grin = 1.2; shut = .7 * k; j = .3 - .2 * k; tilt = -.2 * k; calm = .3; blush = .2 * k; }
   else if (st === 'leaf') { const k = W3.prone[0], E = DUR.leaf, h = T < 1 ? T / 1 : T > E - 1 ? (T - E + 1) : -1; if (h >= 0) { y = .75 * sin(PI * h); both('thigh', -.5 * sin(PI * h)); both('shin', .5 * sin(PI * h)); both('arm', -.7 * sin(PI * h), 0, .4 * sin(PI * h)); }
     a('neck', -.24 * k); a('head', .26 * k + .03 * sin(T * 1.2) * k, .12 * sin(T * .5) * k + .1 * k, .08 * sin(T * .8) * k); both('arm', -.25 * k, 0, .1 * k); a('tail1', .95 * k, .55 * k + .12 * sin(T * 1.6) * k); a('tail2', .3 * k, .3 * k + .2 * sin(T * 1.6 - .7) * k); a('tail3', .2 * k, .25 * sin(T * 1.6 - 1.4) * k); { const q = hump(9, 9.6, 12.4, 13, T) * k; both('thigh', 0); a('shinL', -.35 * max(0, sin(T * 5)) * q); a('shinR', -.35 * max(0, -sin(T * 5)) * q); } grin = 1.25; j = .3 + .22 * hump(5, 5.4, 7, 7.6, T); l = 1 - .8 * hump(14, 14.8, 17, 17.6, T); tilt = -.15 * k; calm = .5; }
-  else if (st === 'swim') { const M = dv.m, q0 = clamp(dv.mt / .5, 0, 1), fast = M === 'dash' ? 1 : 0, rl = dv.roll, m = gj.ph, s1 = sin(m), pt = dv.pit * (1 - rl), amp = { happy: 1, down: 1.1, glide: .25, hello: .55, roll: .5, dash: 1.15, straight: 1, turn: .6, play: .7 }[M], play = M === 'play', hello = M === 'hello' || play, tv = clamp(yawV, -3, 3); reach = 1.3;
+  else if (st === 'swim') { const M = dv.m === 'race' ? 'straight' : dv.m === 'lurk' ? 'glide' : dv.m, q0 = clamp(dv.mt / .5, 0, 1), fast = M === 'dash' ? 1 : 0, rl = dv.roll, m = gj.ph, s1 = sin(m), pt = dv.pit * (1 - rl), amp = { happy: 1, down: 1.1, glide: .25, hello: .55, roll: .5, dash: 1.15, race: 1.1, straight: 1, turn: .6, play: .7 }[M], play = M === 'play', hello = M === 'hello' || play, tv = clamp(yawV, -3, 3); reach = 1.3;
     a('hips', (play ? .2 : hello ? .72 : 1.2) - pt + .5 * rl, PI * rl + .1 * sin(m * .5), .06 * s1); a('chest', .04, -.08 * sin(m * .5)); const hx = { happy: -.62, down: -.12, glide: -.42, hello: -.36, roll: .42, dash: -.5, straight: -.56, turn: -.5, play: -.04 }[M], nx = { happy: -.42, down: -.2, glide: -.3, hello: -.24, roll: .34, dash: -.34, straight: -.4, turn: -.36, play: -.02 }[M]; if (M === 'turn') { a('chest', 0, 0, -.16 * tv); a('neck', 0, .12 * tv, -.05 * tv); a('head', 0, .1 * tv); }
     if (play) { const q = clamp(angTo(G.rotation.y, view.yaw), -1.05, 1.05); a('neck', 0, .4 * q); a('head', 0, .45 * q, .1 * sin(T * 2.6)); a('hips', 0, .1 * sin(T * 5.2 + 2.6), .07 * sin(T * 5.2 + 2.6)); } a('neck', nx + .3 * pt, clamp(yawV * .16, -.3, .3)); a('head', hx + .4 * pt, clamp(yawV * .2, -.35, .35), -.05 * s1 + (M === 'roll' ? .18 * sin(T * 2.2) : hello ? .12 * sin(T * 2.4) : 0));
     for (const [e, L] of [[1, 'L'], [-1, 'R']]) { const f = m + (e > 0 ? 0 : PI), q = sin(f) * amp, u = m * .5 + (e > 0 ? 0 : .5);
@@ -466,12 +514,11 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
     gx = hello || M === 'roll' ? 0 : clamp(angTo(G.rotation.y, Math.atan2(dv.to.x - dv.p.x, dv.to.z - dv.p.z)) * .3, -.28, .28); gy = M === 'down' ? -.16 : .04; }
   else if (st === 'curious') { const k = on; a('hips', .14 * k); both('thigh', -.14 * k); a('neck', .16 * k); a('head', -.16 * k, .16 * sin(T * 2) * k, .3 * sin(T * 1.75) * k); a('armL', -.7 * k); a('armR', -.35 * k); gy = -.12 * k; gx = .15; j = .22; if (T > .6) once('q', () => fx('m', '?', headPt())); if (T > 2) once('q2', () => fx('m', '?', headPt())); }
   else if (st === 'friend') { const m = hump(1.6, 2, 7, 7.6, T), h = max(0, sin(T * 6.5)) * m; y = .24 * h; a('head', -.1 * m, .28 * on, .1 * sin(T * 3.2) * m); both('arm', -.8 * h - .2 * m, 0, .45 * h); a('armL', -.5 * hump(2, 2.4, 3.6, 4, T)); both('thigh', -.2 * h); both('shin', .3 * h); j = .4 + .5 * m; wk = hump(4.6, 4.8, 5.4, 5.6, T); if (T > 4) once('f', () => fx('h', '♥', headPt())); }
-  else if (st === 'sleep') { a('head', .025 * sin(t * 1.4), .12, .05); l = 0; j = .16; sq = 1 + .025 * sin(t * 1.4); }
+  else if (st === 'sleep') { a('head', .025 * sin(t * 1.4), .12, .05); l = 0; j = .16 + .14 * rollR.a; sq = 1 + .025 * sin(t * 1.4); }
   else if (st === 'wake') { const yw = hump(.3, .9, 1.7, 2.3, T); a('neck', -.2 * yw); a('head', -.25 * yw); both('arm', -1.1 * yw, 0, .9 * yw); j = .2 + yw; l = W3.prone[0] > .5 ? 0 : 1 - .9 * yw; if (T > 2.9) once('h', () => { for (let i = 0; i < 3; i++) setTimeout(() => fx('h', '♥', headPt()), i * 140); }); }
   else if (st === 'fright') { const k = hump(0, .12, .8, 1.15, T), h = sin(PI * clamp(T / .34, 0, 1)); y += .2 * h; a('hips', -.12 * k); a('neck', -.16 * k); a('head', -.1 * k, .45 * ease(.25, .5, T) * (1 - 2 * ease(.6, .9, T)) * k); both('arm', -.9 * k, 0, .35 * k); a('tail1', -.3 * k); both('thigh', -.25 * h); both('shin', .3 * h); j = .3 + .5 * k; if (T > .04) once('m', () => fx('m', '!', headPt())); }
   else if (st === 'cower') { const k = on, pk = hump(7.4, 8.4, 10.6, 11.6, T), c = k * (1 - .75 * pk), tr = sin(T * 37) * (.6 + .4 * sin(T * 2.3)) * c; a('chest', .16 * c + .008 * tr, 0, .01 * tr); a('neck', .3 * c - .12 * pk, .22 * sin(T * .9) * pk); a('head', .1 * c - .04 * pk, .3 * sin(T * .9 + .4) * pk + .1 * sin(T * .7) * c, .07 * c + .006 * tr); both('arm', -.8 * k + .03 * tr, 0, -.2 * k); both('fore', -.5 * k); both('hand', .03 * tr); a('tail1', 0, .6 * c); a('tail2', 0, .5 * c); a('tail3', .03 * tr, .4 * c); y -= .04 * c; j = .1 + .05 * abs(tr) + .1 * pk; gx = .3 * sin(T * 1.9) * (.4 + pk); gy = .12 * c; calm = .3; }
   if (st === 'idle' && mood() < 30) { a('neck', .22); a('head', .2); both('arm', .2); gy = -.25; }
-  if (st === 'eat') { const k = hump(.02, .35, .5, .95, T); a('chest', .2 * k); a('neck', .32 * k); a('head', .12 * k); both('arm', -.25 * k); }
   if (st === 'beg') { const k = hump(0, .5, 4.6, 5.2, T), dn = hump(.2, .9, 1.9, 2.5, T), up2 = hump(2.2, 2.9, 4.5, 5.1, T), yw = clamp(angTo(G.rotation.y, view.yaw), -1, 1) * up2, sn2 = dn * sin(T * 13); a('chest', .18 * dn, .15 * yw); a('neck', .1 * k + .38 * dn - .06 * up2, .4 * yw); a('head', .1 * k + .14 * dn + .02 * sn2, .42 * yw, .13 * up2 * sin(T * 1.6)); both('arm', .16 * k, 0, -.1 * k); a('tail1', .16 * k); a('tail2', .1 * k); l = 1 - .4 * k + .22 * up2; tilt = -.85 * k; shut = k * (1 - .35 * hump(2.6, 2.8, 3.4, 3.8, T)); j = .3 * (1 - k) + .08 * hump(2.6, 2.8, 3.4, 3.8, T); gx = .2 * yw; gy = -.22 * dn + .1 * up2; }
   if (st === 'walk' && hungry() && !toBed) { a('neck', .14, .16 * sin(t * .9)); a('head', .12); both('arm', .14); a('tail1', .1); }
   // สีหน้าพื้นฐาน: นิ่งขรึมเป็นหลัก เปลี่ยนตามสถานการณ์ ยิ้มเฉพาะตอนเพิ่งได้ของถูกใจ
@@ -482,6 +529,7 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
     if (['idle', 'walk', 'turn', 'look', 'sit', 'tail', 'curious'].includes(st)) { j = fj + .12 * snarl + .012 * br; grin = fg; shut = fs * (1 - .7 * snarl); l = fl2; tilt = ft; a('head', hd, 0, fc.k === 'puzzled' ? .16 : 0); a('neck', -hd * .5); if (fc.k === 'glare') { gx *= .25; gy = -.02; } if (fc.k === 'wary') gx *= 1.35; }
     else if (st === 'run') { l = .85; tilt = .4; } else if (st === 'roar' || st === 'bite') { tilt = .8; l = .72; } }
   if (chase.on) { const o = { j, l, y, gx, gy, calm, grin, shut, tilt }; chasePose(a, both, o); ({ j, l, y, gx, gy, calm, grin, shut, tilt } = o); }
+  if (talk.r > 0) j = max(j, .75 * (1 - .75 * abs(sin(clock * 9.5)))); if (abs(talk.h) > .01 && ['idle', 'sit', 'look', 'cower'].includes(st)) { a('neck', 0, talk.h * .3); a('head', 0, talk.h * .4); gx = clamp(gx + talk.h * .35, -.6, .6); }
   // ชีวิตชีวา: หายใจ หางแกว่ง
   const still = calm * up * (1 - gw);
   a('chest', (-.018 * br + .012 * nz(.7, 1)) * calm, .03 * nz(.45, 2) * calm); a('neck', (.012 * br + .03 * nz(.6, 3)) * calm, .22 * sac.hx * calm, .03 * nz(.5, 4) * calm); a('head', (.03 * nz(.8, 5) - .3 * sac.hy) * calm, .42 * sac.hx * calm, .05 * nz(.55, 6) * calm);
@@ -571,6 +619,12 @@ function follow(dt) {
 const FEEL = [['footL', [.03, -.06, .17], [.185, .11, .22]], ['footR', [-.03, -.06, .17], [.185, .11, .22]], ['footL', [.035, -.075, .34], [.19, .075, .08]], ['footR', [-.035, -.075, .34], [.19, .075, .08]], ['hips', [0, -.07, .07], [.45, .46, .45]], ['hips', [0, .15, -.09], [.42, .4, .41]], ['tail1', [0, -.035, 0], [.3, .3, .3]]];
 const TAILS = rex.tail.map(q => [q.n, [0, q.e[1] - q.a[1], q.e[2] - q.a[2]], q.rb]);
 const TP = new THREE.Vector3(), TE = new THREE.Vector3(), TD = new THREE.Vector3(), TQ = new THREE.Quaternion(), TW = new THREE.Quaternion(), plus = (x, k) => x > 6 * k ? x : k * Math.log(1 + exp(x / k));
+// หลับ: สลับกันพลิกตัวนอนหงายเท้าชี้ฟ้า [น้องส้ม, เขียวอี๋]
+const TURNS = [[0, 0], [1, 0], [0, 1], [1, 1], [0, 1], [1, 0]], doze2 = { i: 0, t: 6, r: 0, b: 0 };
+function snooze(dt) {
+  if (st !== 'sleep') { doze2.i = 0; doze2.t = 6; doze2.r = doze2.b = 0; } else if ((doze2.t -= dt) < 0) { doze2.i = (doze2.i + 1) % TURNS.length; doze2.t = 8 + Math.random() * 5; [doze2.r, doze2.b] = TURNS[doze2.i]; if (doze2.r !== rollR.a) snd.play('rustle', { gain: .25 }); }
+  rollR.step(st === 'sleep' && W3.prone[0] > .9 ? doze2.r : 0, dt, st === 'sleep' ? 2.6 : 7); if (rollR.a || rollR.n.rotation.z) rollR.place(() => buddy.lowest(buddy.spheres[1]), -.17);
+}
 function rest() {
   if (['hide', 'swim', 'dive', 'emerge'].includes(st)) return; G.updateMatrixWorld(true); let low = 0;
   for (const [b, p, q] of FEEL) { const e = B[b].matrixWorld.elements; TP.set(...p).applyMatrix4(B[b].matrixWorld); low = max(low, lvl + .03 - (TP.y - Math.hypot(e[1] * q[0], e[5] * q[1], e[9] * q[2]))); }
@@ -595,7 +649,84 @@ function startChase() {
   bf.enter(p.x + sin(y) * 1.5 + cos(y) * 3.4 * s, 3, p.z + cos(y) * 1.5 - sin(y) * 3.4 * s); bf.speed = 2.3; bf.to.set(p.x + sin(y) * 1.35 + cos(y) * .75 * s, 1.75, p.z + cos(y) * 1.35 - sin(y) * .75 * s); go('spot');
 }
 function endChase() { if (!chase.on) return; chase.on = false; chase.cool = 55 + Math.random() * 65; bf.free(); const a = Math.random() * 6.28; bf.speed = 2.6; bf.to.set(bf.p.x + sin(a) * 5, 6.5, bf.p.z + cos(a) * 5); chase.gone = 3.2; }
-function nextSpot() { const a = Math.atan2(bf.p.x, bf.p.z) + chase.dir * (.9 + Math.random() * .8), q = 1.9 + Math.random() * .7; if (Math.random() < .22) chase.dir *= -1; bf.to.set(sin(a) * q, 1.7 + Math.random() * .65, cos(a) * q); V.copy(bf.to).setY(0); if (V.distanceTo(feedAt) < 1.5) { V.sub(feedAt).setLength(1.5).add(feedAt); bf.to.x = V.x; bf.to.z = V.z; } }
+function nextSpot() { const a = Math.atan2(bf.p.x, bf.p.z) + chase.dir * (.9 + Math.random() * .8), q = 2 + Math.random() * .8; if (Math.random() < .22) chase.dir *= -1; bf.to.set(sin(a) * q, 1.7 + Math.random() * .65, cos(a) * q); V.copy(bf.to).setY(0); if (V.distanceTo(feedAt) < 1.5) { V.sub(feedAt).setLength(1.5).add(feedAt); bf.to.x = V.x; bf.to.z = V.z; } }
+/* ---------- ไล่จับกับเพื่อน: ชวน → วิ่งไล่ → แตะตัวได้ → สลับกันไล่ ---------- */
+const tag = { on: false, ph: '', t: 0, n: 0, rex: false, dir: 1, turn: 3, cool: 7, w: 0, to: new THREE.Vector3() }; let runK = 1, loopNext = false;
+function startTag() { if (chase.on) endChase(); S.sleep = false; goal = null; route = []; face = false; Object.assign(tag, { on: true, ph: 'call', t: 0, n: 0, rex: tag.want ?? Math.random() < .5, dir: Math.random() < .5 ? 1 : -1, turn: 3, loop: false, run: 0, first: loopNext }); loopNext = false; buddy.play('prance', 'laugh', 99); go('spot'); say(tag.first ? 'อ้อมถ้ำเลย ไป!' : tag.want === false ? 'จับให้ได้นะ!' : 'มาไล่จับกัน!', 2); tag.want = null; ui(); }
+function endTag(done) { if (!tag.on) return; tag.on = tag.loop = false; tag.cool = 38 + Math.random() * 40; runK = 1; buddy.chasing = false; buddy.top = 1; buddy.hold = 0; buddy.stop(); if (done) { buddy.play('sit', 'laugh', 4); S.joy = min(100, S.joy + 20); S.energy = max(5, S.energy - 5); go('laugh'); save(); ui(); } }
+// ทางหนี: วิ่งวนรอบลาน บางจังหวะตัดผ่านกลางลานแล้วกลับทิศ
+function flee2(p, q, yaw, dt) {
+  if (tag.loop) return tag.to.copy(loopAt(p.x, p.z, tag.dir, 1.9));
+  if ((tag.turn -= dt) < 0) { const a = Math.atan2(-p.x, -p.z), away = abs(angTo(a, Math.atan2(q.x - p.x, q.z - p.z))); if (away > .8 && Math.hypot(p.x, p.z) > 2.2) { tag.dir *= -1; tag.cut = 1.4; } tag.turn = 2 + Math.random() * 2; }
+  if (tag.cut > 0) { tag.cut -= dt; const a = Math.atan2(p.x, p.z) + PI + tag.dir * .7; if (tag.cut > .7) tag.to.set(sin(a) * 2.9, 0, cos(a) * 2.9); if (Math.hypot(tag.to.x - p.x, tag.to.z - p.z) > .8) return tag.to; tag.cut = 0; }
+  const a = Math.atan2(p.x, p.z) + tag.dir * .95; return tag.to.set(sin(a) * 2.75, 0, cos(a) * 2.75);
+}
+function tagging(dt) {
+  tag.w += ((tag.on ? 1 : 0) - tag.w) * (1 - exp(-dt * 1.6)); if (!tag.on) { tag.cool -= dt; return; }
+  if (!['spot', 'run', 'jump', 'happy'].includes(st) || hay > .5) return endTag(); tag.t += dt; const p = G.position, q = buddy.g.position, d = Math.hypot(q.x - p.x, q.z - p.z), toB = Math.atan2(q.x - p.x, q.z - p.z);
+  if (tag.ph === 'run') {
+    T = min(T, 3); const near = buddy.clear, lead = ease(.5, 1.7, tag.t), late = tag.loop ? ease(.8, 1, tag.run) : ease(3.5, 7.5, tag.t), gap = 1.15 - 1.1 * late + .15 * sin(tag.t * 1.9), hot = tag.loop ? 1.24 : 1;
+    if (tag.loop) { const w = tag.rex ? q : p, i = loopNear(w.x, w.z), e = ((i - tag.i) * tag.dir % 160 + 240) % 160 - 80; if (abs(e) < 40) tag.run += e / 160; tag.i = i; }
+    const onLoop = u => { const t = loopAt(u.x, u.z, tag.dir, 1.5); return new THREE.Vector3(t.x, 0, t.z); };   // เริ่มห่าง แล้วค่อย ๆ ไล่ทัน
+     if (tag.rex) { const f = buddy.fwd(); goal = tag.loop && near > .5 ? onLoop(p) : new THREE.Vector3(q.x - f.x * .5, 0, q.z - f.z * .5); const t = flee2(q, p, buddy.yaw, dt); buddy.to = [t.x, t.z]; buddy.run = true; buddy.chasing = false; buddy.top = 1.2 * hot; runK = hot * clamp(.83 + (near - gap) * .8, .22, 1.2) * (.12 + .88 * lead); }
+    else { goal = flee2(p, q, G.rotation.y, dt).clone(); runK = .8 * hot; { const t = tag.loop && near > .5 ? onLoop(q) : p; buddy.to = [t.x, t.z]; } buddy.run = true; buddy.chasing = true; buddy.top = hot * clamp(1.16 + (near - gap) * 1.1, .3, 1.6) * (.12 + .88 * lead); }
+    if (st !== 'run' && (!tag.rex || tag.t > .45)) go('run'); if (tag.loop ? tag.run > .9 && near < .14 || tag.run > 1.12 || tag.t > 34 : tag.t > 4.5 && near < .14 || tag.t > 12) { tag.ph = 'got'; tag.t = 0; tag.n++; goal = null; route = []; runK = 1; buddy.chasing = false; buddy.play(tag.rex ? pick(['scared', 'prance']) : 'celebrate', tag.rex ? 'wow' : 'laugh', 99); buddy.look = Math.atan2(p.x - q.x, p.z - q.z); go(tag.rex ? 'jump' : 'happy'); face = false; say(tag.rex ? 'จับได้แล้ว!' : 'โอ๊ะ เขียวเก่งจัง!', 1.5); fx('h', '♥', proj(buddy.headTop())); snd.play(tag.rex ? 't_yeah' : 't_surprise', { gain: .7 }); }
+    return;
+  }
+  { const r = angTo(G.rotation.y, toB); if (T > .3 && abs(r) > .3 && st !== 'jump') G.rotation.y += clamp(r * 2.6, -2.2, 2.2) * dt; buddy.look = Math.atan2(p.x - q.x, p.z - q.z); }
+  if (tag.t > (tag.ph === 'call' ? 1.9 : st === 'jump' ? 1.6 : 2)) { if (tag.ph === 'got') { if (tag.n >= 4) return endTag(true); tag.rex = !tag.rex; if (queue.length) { const k = queue.shift(); start(k); return ui(); } } tag.ph = 'run'; tag.t = 0; tag.loop = tag.n === 1 || tag.n === 0 && tag.first; tag.run = 0; if (tag.loop) { say('อ้อมถ้ำกัน ตามมา!', 1.8); tag.i = loopNear(tag.rex ? q.x : p.x, tag.rex ? q.z : p.z); } tag.turn = 1.6 + Math.random() * 1.5; tag.cut = 0; const who = tag.rex ? q : p, ot = tag.rex ? p : q, a = Math.atan2(who.x, who.z); tag.dir = sin(Math.atan2(ot.x, ot.z) - a) > 0 ? -1 : 1; if (tag.loop) { const y = tag.rex ? buddy.yaw : G.rotation.y, t = [1, -1].map(d => { const u = loopAt(who.x, who.z, d, 3); return abs(angTo(y, Math.atan2(u.x - who.x, u.z - who.z))) + 4 * (((loopNear(ot.x, ot.z) - loopNear(who.x, who.z)) * d + 320) % 160 < 80); }); tag.dir = t[0] <= t[1] ? 1 : -1; } buddy.hold = 0; buddy.look = null; buddy.mv.setFace(tag.rex ? 'wow' : 'laugh'); if (!tag.rex) go('run'); }
+}
+/* ---------- คุยกัน: ผลัดกันพูด หันหากัน ปากขยับตามคำ ---------- */
+const talk = { on: false, q: [], t: 0, cool: 6, r: 0, b: 0, h: 0, st: '', last: {}, pose: null, free: false }; let say2T = 0;
+const say2 = (x, s = 2.2) => { $('#bubble2').textContent = x; $('#bubble2').hidden = false; say2T = s; };
+const WHEN = { played: () => tag.cool > 0 && tag.n > 0 && !hay, dry: () => !hay, butterfly: () => bf.on, fed: () => S.food > 60, bumped: () => clock - bump < 25 }; let bump = -99;   // เงื่อนไขของบท
+const chat = (kind, d = .1) => { const L = CHATS[kind], fit = l => { const w = l.find(x => x && x.when); return !w || !!WHEN[w.when]?.(); }; const seen = talk.last[kind] ||= []; let i; do i = Math.random() * L.length | 0; while (seen.includes(i) || !fit(L[i])); seen.push(i); if (seen.length > L.length * .6) seen.shift(); talk.g = ''; talk.gt = null; Object.assign(talk, { on: true, q: L[i].filter(x => !x.when), t: d, st, pose: null, free: false }); };
+const reply = k => { const r = REPLY[k]; if (r && !dv.on && !tag.on && far(buddy.g.position.x, buddy.g.position.z) < 6 && Math.random() < .95) { const v = talk.on && talk.q.find(x => typeof x === 'string'); if (v) promise(v.slice(1)); Object.assign(talk, { on: true, q: r.map(l => [...l]), t: 1.9, pose: null, free: true }); } };
+const vo = { left: 0, next: 0, n: 0, last: '', gain: 1, rate: 1, ask: false };   // งุ้งงิ้งต่อจากเสียงแรกไปจนจบประโยค
+const bro = x => { const n = S.name || ''; return n.startsWith('ส้ม') || !n ? x : x.replaceAll('ส้ม', n.length < 9 ? n : 'เธอ'); };   // เรียกเพื่อนตามชื่อที่ตั้ง
+const voice = (who, text, tone, d, mute) => { text = bro(text); const g = (st === 'cower' ? .4 : .75) * (who === 't' ? 1.35 : 1), r = who === 't' ? .82 : 1; if (who === 'r') { say(text, d); talk.r = d - .2; talk.b = 0; } else { say2(text, d); talk.b = d - .2; talk.r = 0; } const q = mute ? .8 : snd.play('t_' + tone, { gain: g, rate: r }) || .4; Object.assign(vo, { left: d - .3, next: min(q * .9, d), n: 0, gain: g * .8, rate: r, ask: /(มั้ย|หรอ|ไหน|อะไร|ดี|อะ|ไหม)…?$/.test(text) }); };
+function babble(dt) { if (vo.left <= 0) return; vo.left -= dt; vo.next -= dt; if (vo.next > 0 || vo.left < .12) return; let k; do k = 't_s' + (1 + Math.floor(Math.random() * 8)); while (k === vo.last); vo.last = k; vo.n++; const end = vo.left < .45, q = snd.play(k, { gain: vo.gain * (end ? .9 : 1), rate: vo.rate * (end ? vo.ask ? 1.22 : .93 : 1 + .09 * sin(vo.n * 1.9) + (Math.random() - .5) * .12) }) || .22; vo.next = q * .84 + (Math.random() < .22 ? .13 : .01); }
+const GEST = ['laugh', 'happy', 'surprise', 'roar', 'jump', 'love', 'wink'], gest = k => { if (k && GEST.includes(k) && st === 'idle' && !tag.on && !lead.on) { go(k); talk.g = k; return true; } };
+/* เขียวอี๋ลงน้ำไปก่อน แล้วเรียกให้ตาม */
+const lead = { on: false, ph: 0, t: 0, to: 'dive' };
+// คำชวนที่รับปากแล้ว ถ้าโดนขัดจังหวะ (ตกใจ กิน ถูกจิ้ม) จะกลับมาทำต่อเมื่อว่าง
+const due = { k: '', t: 0 };
+const promise = k => { due.k = k; due.t = 45; };
+const keep = k => { due.k = ''; talk.cool = 20; if (k === 'dive') { dv.exit = true; perform('dive'); } else if (k.startsWith('lead')) Object.assign(lead, { on: true, ph: 0, t: 0, to: k === 'leadf' ? 'float' : 'dive' }); else { loopNext = k === 'loop'; tag.want = k === 'tag' ? false : null; perform('tag'); } };
+function keeping(dt) { if (!due.k) return; if ((due.t -= dt) <= 0 || S.sleep || dv.on || tag.on) { due.k = ''; return; } if (due.k === 'dive' && !atLake()) { due.k = ''; return; } if (st !== 'idle' || talk.on || lead.on || scare.t > 0 || scare.pend > 0 || dish || meal.on || inCave() || toBed || queue.length) return; const k = due.k; if (k.startsWith('lead')) voice('t', 'ไปเล่นน้ำต่อกัน!', 'play', 1.8); keep(k); }
+function leading(dt) {
+  if (!lead.on) return; lead.t += dt; const q = buddy.g.position; if (tag.on || chase.on || scare.t > 0 || S.sleep || lead.ph < 3 && !['idle', 'walk'].includes(st) || lead.t > 18) { lead.on = false; if (lead.ph < 3 && !S.sleep && !tag.on) promise(lead.to === 'float' ? 'leadf' : 'lead'); return; }
+  if (lead.ph < 3) { wait = max(wait, 1.5); const b = Math.atan2(q.x - G.position.x, q.z - G.position.z); aim = view.yaw - b; face = true; }
+  if (lead.ph === 0 && (nearLake(q.x, q.z) && shoreQ(q.x, q.z) < .86 || lead.t > 14)) { lead.ph = 1; lead.t = 0; garden.lake.splash(q.x, q.z, .6); snd.play('splash', { gain: .5 }); voice('t', pick(['น้ำเย็นดี ลงมาเร็วส้ม', 'ชื่นใจจัง! มาเร็ว ๆ', 'เราชนะ! ตามมาสิ']), 'woohoo', 2.2); buddy.mv.setFace('laugh'); }
+  else if (lead.ph === 1 && lead.t > 2.3) { lead.ph = 2; lead.t = 0; voice('r', pick(['รอด้วย อย่าลงลึก!', 'ไปแล้ววว!', 'หลบหน่อย มาแล้ว!']), 'yeah', 1.7); }
+  else if (lead.ph === 2 && lead.t > .7) { lead.ph = 3; lead.t = 0; wade(lead.to === 'float' ? 'float' : 'soak'); }
+  else if (lead.ph === 3 && (dv.on || ['dive', 'float', 'soak'].includes(st))) lead.on = false;
+}
+// เขียวอี๋พูดเองเป็นระยะ ตามสิ่งที่กำลังทำ
+const mumble = { t: 6, last: [] };
+function soloing(dt) {
+  if (buddy.push > .4) bump = clock;
+  if (!$('#start').hidden || talk.on || talk.b > 0 || talk.r > 0 || sayT > .3 || lead.on || hid.ph || S.sleep || S.mute) { mumble.t = max(mumble.t, 1.2); return; } if ((mumble.t -= dt) > 0) return;
+  const q = buddy.g.position, k = dv.on ? (dv.m === 'race' ? null : 'swim') : scare.t > 0 || ['cower', 'fright', 'doze', 'yawn', 'sleep'].includes(st) || inCave() || toBed || due.k ? null : tag.on ? (tag.ph === 'run' ? (buddy.chasing ? 'chase' : 'flee') : null) : buddy.dining ? (st === 'eat' ? 'eat' : 'graze') : (st === 'float' || st === 'leaf') && buddy.afloat ? 'float' : atLake() ? 'lake' : buddy.v > .25 ? (st === 'walk' || st === 'run' ? 'follow' : 'walk') : SOLO[buddy.act] ? buddy.act : 'idle';
+  if (!k || far(q.x, q.z) > 8) { mumble.t = 1; return; } const L = SOLO[k].filter(l => !mumble.last.includes(l[0])), l = pick(L.length ? L : SOLO[k]); mumble.last = [l[0], ...mumble.last].slice(0, 9);
+  voice(l[3] || 't', l[0], l[1], 1.2 + l[0].length * .055); if (l[4]) Object.assign(talk, { on: true, q: [[...l[4]]], t: 1.35 + l[0].length * .055, pose: null, free: true }); buddy.mv.setFace(l[2]); talk.cool = max(talk.cool, 2.2); mumble.t = (tag.on ? 3.2 : 6) + Math.random() * 5;
+}
+function talking(dt) {
+  babble(dt); keeping(dt); leading(dt); soloing(dt);
+  const near = Math.hypot(buddy.g.position.x - G.position.x, buddy.g.position.z - G.position.z) < 6.5, beat = 1 - .75 * abs(sin(clock * 9.5)); talk.r = max(0, talk.r - dt); talk.b = max(0, talk.b - dt); buddy.mouth = talk.b > 0 ? 1.1 * beat : 0;
+  if (talk.gt && (talk.gt[1] -= dt) < 0) { if (talk.on && talk.st === 'idle') gest(talk.gt[0]); talk.gt = null; }
+  if (talk.on) {
+    if (!talk.free && st !== talk.st && !(talk.st === 'idle' && ['idle', 'walk', talk.g].includes(st)) || tag.on || scare.t > 0 && st !== 'cower') { const v = talk.q.find(x => typeof x === 'string'); if (v && !tag.on) promise(v.slice(1)); talk.on = false; talk.q = []; } else {
+      if (st === 'cower' && scare.t > 0 && !talk.eek && talk.asked) { talk.eek = true; talk.t = .3; talk.q = [['t', 'ว้าย! ยังไม่ไปเลย', 'surprise', 'wow', 'scared'], ['r', 'ชู่ว… อยู่ใกล้ ๆ เรา', 'hm'], ...(T < 9 ? [['t', 'คราวนี้ไปละหรอ…', 'uhh', 'sad', 'scared'], ['r', 'ไปแล้ว ปลอดภัยแล้ว', 'nice']] : [])]; }   // มีเสียงบุกป่าอีกระหว่างกระซิบกัน
+      if (st === 'idle' && !talk.free) { wait = max(wait, 1.6); const b = Math.atan2(buddy.g.position.x - G.position.x + sin(view.yaw) * 2.8, buddy.g.position.z - G.position.z + cos(view.yaw) * 2.8); if (abs(angTo(G.rotation.y, b)) > .3) { aim = view.yaw - b; face = true; } }
+      if ((talk.t -= dt) <= 0) { const l = talk.q.shift(); if (!l) { talk.on = false; talk.cool = 5 + Math.random() * 6; } else if (typeof l === 'string' && st !== 'idle' && talk.st === 'idle') { talk.q.unshift(l); talk.t = .2; } else if (typeof l === 'string') { const k = l.slice(1); talk.on = false; keep(k); }
+        else { const d = 1.25 + l[1].length * .055; talk.t = d + .1; if (l[0] === 'r') { const g = talk.st === 'idle' && gest(l[4]); voice('r', l[1], l[2], d, g); if (l[3]) buddy.mv.setFace(l[3]); } else { voice('t', l[1], l[2], d); if (l[5]) talk.gt = [l[5], d * .7]; if (l[3] !== undefined) buddy.mv.setFace(l[3] || 'auto'); talk.pose = l[4] || null; } } }
+    }
+  } else if (st === 'cower') { const [a, b] = toCave(buddy.g.position.x, buddy.g.position.z); if (T < 2) talk.asked = talk.eek = false; else if (!talk.asked && T > 2.5 && T < 7 && scare.t <= 0 && (abs(a) < 1.6 && b < 1.2 && !buddy.to || T > 5)) { talk.asked = true; chat('cower'); }
+  } else if (dv.deep && st === 'float' && T > DUR.float - 9.5 && T < DUR.float - 7) { dv.deep = false; chat('deep');
+  } else if (near && $('#start').hidden) { if (st === 'float' && dv.deep && T > DUR.float - 15) talk.cool = max(talk.cool, 1); talk.cool -= dt; if (talk.cool < 0 && !queue.length && !hungry() && !(meal.on && !dv.on)) { const k = lead.on ? null : st === 'idle' && !inCave() && !atLake() && !buddy.to && !lead.on ? (dv.thirst < 45 && Math.random() < .6 || Math.random() < .16 ? 'invite' : 'idle') : st === 'swim' && T > 3 && !dv.up && dv.m !== 'race' ? 'swim' : (st === 'float' || st === 'leaf' || st === 'soak') && T > 4 && T < DUR[st] - 7 ? 'lake' : st === 'doze' && !buddy.to ? 'bed' : null; if (k) chat(k); } }
+  talk.h += ((talk.on && near && !dv.on ? clamp(angTo(G.rotation.y, Math.atan2(buddy.g.position.x - G.position.x, buddy.g.position.z - G.position.z)), -.9, .9) : 0) - talk.h) * (1 - exp(-dt * 4));
+}
 function chasing(dt) {
   if (!chase.on) { chase.cool -= dt; if (bf.on && (chase.gone -= dt) < 0) bf.hide(); return; }
   if (!['spot', 'run', 'jump', 'perch'].includes(st)) return endChase();
@@ -630,29 +761,37 @@ function chasePose(a, both, o) {
 /* ---------- น้ำ: แช่ ดำ ว่าย ขึ้นฝั่ง ---------- */
 function flip(on) { const y0 = G.position.y, y1 = on ? 5.1 : footY(...(q => [q.x, q.z])(lakePt(.42))) - 1.6, p = on ? null : lakePt(.42), dx = p ? p.x - G.position.x : 0, dz = p ? p.z - G.position.z : 0, d = new THREE.Vector3(dx, y1 - y0, dz); for (const f of FLOP) f.p?.add(d); GUT.p?.add(d); G.position.x += dx; G.position.z += dz; view.tx += dx; view.tz += dz; view.ty += on ? 5.1 : -view.ty + .4; view.fw = on ? .75 : 0; dv.on = on; garden.dive(on); dv.up = false; }
 function swimTo() { const f = Math.random() < .45 && garden.under.nearFish(dv.p); if (f) { f.y = clamp(f.y - .7, .6, 4.4); dv.to.copy(f); } else { const a = Math.random() * 6.28, q = 1.2 + Math.random() * 3.4; dv.to.set(LK.x + cos(a) * q, .7 + Math.random() * 3.4, LK.z + sin(a) * q); } dv.t = 0; }
+// ไล่จับใต้น้ำ: คนหนีว่ายวน คนไล่เร่งตาม พอถึงตัวก็สลับกัน
+const ringAt = (p, out) => { const a = Math.atan2(p.x - LK.x, p.z - LK.z) + dv.rd * .75; return out.set(LK.x + sin(a) * 2.2, 2.7 + .9 * sin(dv.mt * .8 + 1), LK.z + cos(a) * 2.2); };
+function racing(dt) {
+  dv.rt += dt; const q = buddy.mid; if (dv.it === 'r') dv.to.copy(q); else ringAt(dv.p, dv.to); if (dv.it === 'r') ringAt(q, dv.flee ||= new THREE.Vector3()); dv.t = 0;
+  if (dv.rt > 3.6 && buddy.clear < .22 || dv.rt > 7.5) { dv.rt = 0; dv.rn++; dv.it = dv.it === 'r' ? 't' : 'r'; if (dv.rn > 2) { dv.mt = 99; return; } dv.it === 't' ? voice('r', 'จับได้แล้ว! ตาเขียวไล่', 'yeah', 1.9) : voice('t', 'โดนแล้ว! ตาส้มบ้าง', 'laugh', 1.9); garden.under.bubble(q, 14, 1.6); buddy.swim.spin = 1; }
+}
 function watering(dt) {
   dv.thirst -= dt; if ((dv.uiT = (dv.uiT || 0) - dt) < 0) { dv.uiT = .3; if (dv.go && !['walk', 'dive'].includes(st) && !route.length && !queue.length && !dv.on) dv.go = false; const b = $('#swim'); if (b.dataset.w !== '' + wet2()) ui(); }
   const p = G.position; let want = 0;
   // ใบไม้ลอย: โคลงเคลงตามน้ำ พาน้องลอยเป็นวงแล้วกลับที่เดิม (ต้องคิดก่อนวางตัวน้อง ไม่งั้นตัวช้ากว่าใบหนึ่งเฟรม คอกับหัวจะกระตุก)
   { const rf = garden.lake.raft, on = st === 'leaf', E = DUR.leaf, u = on ? ease(1.6, E - 2, T) * 2 * PI : 0; dv.bv += (-26 * dv.bob - 2.2 * dv.bv) * dt; dv.bob += dv.bv * dt; rf.position.set(RAFT.x + .85 * (1 - cos(u)) * -AX.x * -.6 + .7 * sin(u) * AX.z, LK.wl + .015 + .16 * dv.bob + .012 * sin(clock * 1.3), RAFT.z + .85 * (1 - cos(u)) * AX.z * .6 - .7 * sin(u) * AX.x); if (dv.ra === undefined) dv.ra = raftA; if (on && T > .5 && T < E - 1.7) dv.ra += clamp(angTo(dv.ra, view.yaw - .55) * .7, -.5, .5) * dt; rf.rotation.set(.035 * sin(clock * .9) + .12 * dv.bob, dv.ra, .035 * sin(clock * 1.15 + 1), 'YXZ'); }
-  if (st === 'dive') { if (T > 1.05) once('sp', () => { garden.lake.splash(p.x, p.z, 1.1); snd.play('splash', { gain: .9 }); }); want = T > 1.45 ? 1 : 0; if (T > 1.7 && dv.f > .985) { flip(true); dv.p.set(p.x, 5.1, p.z); dv.v.set(0, -.9, 0); dv.len = 42; dv.z = 0; dv.m = 'happy'; dv.mt = 2; dv.go = false; if (dv.quick) { dv.quick = false; dv.rise = true; } dv.mi = 0; dv.roll = dv.rv = 0; swimTo(); dv.to.y = 1.8; go('swim'); snd.play('blub'); garden.under.bubble(headW(), 22, 2.4); ui(); } }
+  if (st === 'dive') { if (T > 1.05) once('sp', () => { garden.lake.splash(p.x, p.z, 1.1); snd.play('splash', { gain: .9 }); }); want = T > 1.45 ? 1 : 0; if (T > 1.7 && dv.f > .985) { flip(true); dv.p.set(p.x, 5.1, p.z); dv.v.set(0, -.9, 0); dv.len = 58; dv.z = 0; dv.m = 'happy'; dv.mt = 2; dv.go = false; if (dv.quick) { dv.quick = false; dv.rise = true; } dv.mi = 0; dv.roll = dv.rv = 0; swimTo(); dv.to.y = 1.8; go('swim'); snd.play('blub'); garden.under.bubble(headW(), 22, 2.4); ui(); } }
   else if (st === 'swim') {
-    dv.t += dt; dv.mt += dt; const D3 = { happy: 4, down: 4.2, glide: 4.2, hello: 3.4, roll: 5.2, dash: 2.6, straight: 4.4, turn: 2.3, play: 6.5 }; if (dv.mt > D3[dv.m] || (dv.up && !['happy', 'dash'].includes(dv.m)) || (dv.m === 'straight' && dv.mt > 1.5 && Math.hypot(dv.to.x - dv.p.x, dv.to.z - dv.p.z) < .8)) { const O2 = ['straight', 'turn', 'straight', 'play', 'down', 'hello', 'roll', 'dash', 'turn', 'glide', 'happy']; dv.m = dv.up ? 'happy' : O2[dv.mi++ % O2.length]; dv.mt = 0; hand = true; const rx = cos(view.yaw), rz = -sin(view.yaw);
+    dv.t += dt; dv.mt += dt; const D3 = { happy: 4, down: 4.2, glide: 4.2, hello: 3.4, roll: 5.2, dash: 2.6, race: 15, straight: 4.4, turn: 2.3, play: 6.5 }; if (dv.mt > D3[dv.m] || (dv.up && !['happy', 'dash'].includes(dv.m)) || (dv.m === 'straight' && dv.mt > 1.5 && Math.hypot(dv.to.x - dv.p.x, dv.to.z - dv.p.z) < .8)) { const O2 = ['race', 'straight', 'turn', 'play', 'hello', 'roll', 'race', 'glide', 'dash', 'turn', 'down', 'happy']; dv.m = dv.up ? 'happy' : O2[dv.mi++ % O2.length]; dv.mt = 0; hand = true; const rx = cos(view.yaw), rz = -sin(view.yaw);
       if (dv.m === 'straight') { const o = (dv.p.x - LK.x) * rx + (dv.p.z - LK.z) * rz, q = (dv.mi > 1 && O2[(dv.mi - 2) % O2.length] === 'turn' ? sin(G.rotation.y) * rx + cos(G.rotation.y) * rz : -o) > 0 ? 1 : -1; dv.to.set(LK.x + rx * 4.3 * q, clamp(dv.p.y, 1.6, 3.2), LK.z + rz * 4.3 * q); dv.t = 0; }   // ข้ามจอไปตรง ๆ เห็นด้านข้าง
       if (dv.m === 'turn') { dv.y0 = G.rotation.y; dv.dir = angTo(G.rotation.y, view.yaw) >= 0 ? 1 : -1; snd.play('whoosh', { gain: .3 }); }   // หมุนผ่านด้านที่หันหากล้อง
+      if (dv.m === 'race') { dv.it = Math.random() < .5 ? 'r' : 't'; dv.rt = 0; dv.rn = 0; dv.rd = Math.random() < .5 ? 1 : -1; talk.on = false; dv.it === 'r' ? voice('r', 'เราไล่นะ ว่ายดี ๆ ล่ะ!', 'play', 1.9) : voice('t', 'จะจับหางส้มให้ได้!', 'play', 1.9); }
       if (dv.m === 'play') { dv.to.set(LK.x + sin(view.yaw) * 1.6, 2.6, LK.z + cos(view.yaw) * 1.6); dv.t = 0; snd.play('t_woohoo', { gain: .7 }); }
       if (dv.m === 'dash') { const a = Math.atan2(dv.p.x - LK.x, dv.p.z - LK.z) + PI + (Math.random() - .5); dv.to.set(LK.x + sin(a) * 4.4, clamp(dv.p.y, 1.4, 3.4), LK.z + cos(a) * 4.4); dv.t = 0; snd.play('whoosh', { gain: .5 }); } if (dv.m === 'roll') snd.play('t_lol', { gain: .6 }); if (dv.m === 'hello') snd.play('t_woohoo', { gain: .7 }); }
-    const vm = { happy: 1.35, down: 1.45, glide: .8, hello: .12, roll: .4, dash: 3.3, straight: 1.6, turn: .12, play: 1 }[dv.m]; { const g = dv.m === 'roll' ? 1 : 0; dv.rv += (22 * (g - dv.roll) - 9 * dv.rv) * dt; dv.roll += dv.rv * dt; }
+    if (dv.m === 'lurk') { const x = LK.x - cos(view.yaw) * 1.25, z = LK.z + sin(view.yaw) * 1.25; dv.to.set(x, garden.under.floorY(x - LK.x, z - LK.z) + .8 + .05 * sin(clock * 1.2), z); dv.t = 0; }
+    if (dv.m === 'race') racing(dt); const vm = { lurk: 1.9, race: dv.it === 'r' ? 1.5 + 1.3 * ease(1.2, 4.5, dv.rt || 0) : 2.9 - .65 * ease(1.2, 3, dv.rt || 0) - .75 * ease(3, 6, dv.rt || 0), happy: 1.35, down: 1.45, glide: .8, hello: .12, roll: .4, dash: 3.3, straight: 1.6, turn: .12, play: 1 }[dv.m]; { const g = dv.m === 'roll' ? 1 : 0; dv.rv += (22 * (g - dv.roll) - 9 * dv.rv) * dt; dv.roll += dv.rv * dt; }
     dv.z += ((dv.m === 'play' ? 1 : 0) - dv.z) * (1 - exp(-dt * 1.6));
     if (!dv.up && (dv.rise || T > dv.len || (queue.length && !tour && T > 2) || (tour && T > 41))) { dv.up = true; dv.rise = false; dv.t = 0; dv.to.set(LK.x - AX.x, TOP, LK.z - AX.z); }
-    V.copy(dv.to).sub(dv.p); const L = V.length(); if (!dv.up && dv.m !== 'play' && dv.m !== 'turn' && dv.m !== 'straight' && (L < .55 || dv.t > 7)) swimTo(); if (dv.m === 'turn') V.set(sin(G.rotation.y), 0, cos(G.rotation.y)); if (dv.m === 'turn') V.multiplyScalar(.1 + 1.5 * ease(1.35, 2.1, dv.mt)); else V.multiplyScalar(min(vm, L * 1.6 + (dv.m === 'play' ? 0 : .2)) / (L || 1)); dv.v.lerp(V, 1 - exp(-dt * (dv.m === 'dash' ? 3 : 1.5))); const hv = Math.hypot(dv.v.x, dv.v.z), da = angTo(G.rotation.y, Math.atan2(dv.v.x, dv.v.z)); if (dv.m === 'turn') { const q = (dv.dir * PI * ease(.12, 1.75, dv.mt)); G.rotation.y = dv.y0 + q; } else if (dv.m === 'hello' || dv.m === 'play') G.rotation.y += clamp(angTo(G.rotation.y, view.yaw + (dv.m === 'play' ? .95 * Math.tanh(2.2 * sin(dv.mt * 1.05 + .3)) * (dv.dir || 1) : 0)) * 2.4, -2.4, 2.4) * dt; else if (dv.m === 'roll') G.rotation.y += clamp(angTo(G.rotation.y, view.yaw + 1.15) * 1.6, -1.4, 1.4) * dt; else if (hv > .12) G.rotation.y += clamp(da * 2.6, -2.1, 2.1) * dt * (dv.m === 'dash' ? 1.6 : 1);
-    dv.p.addScaledVector(dv.v, dt * (.55 + .45 * max(0, cos(da)))); const fy = garden.under.floorY(dv.p.x - LK.x, dv.p.z - LK.z) + .35; if (dv.p.y < fy) dv.p.y = fy; p.x = dv.p.x; p.z = dv.p.z; dv.pit += (clamp(Math.atan2(dv.v.y, max(hv, .35)) * .75, -.75, .7) - dv.pit) * (1 - exp(-dt * 2.4));
-    if ((dv.bub -= dt) < 0) { dv.bub = dv.m === 'dash' ? .07 : .5 + Math.random() * 1.3; if (dv.m === 'dash') { const q = B.tail3.getWorldPosition(new THREE.Vector3()); garden.under.bubble(q, 1, .8); } garden.under.bubble(headW(), 1 + Math.random() * 4 | 0); if (dv.m !== 'dash' && Math.random() < .5) snd.play('blub', { gain: .3 }); }
+    V.copy(dv.to).sub(dv.p); const L = V.length(); if (!dv.up && dv.m !== 'play' && dv.m !== 'turn' && dv.m !== 'race' && dv.m !== 'lurk' && dv.m !== 'straight' && (L < .55 || dv.t > 7)) swimTo(); if (dv.m === 'turn') V.set(sin(G.rotation.y), 0, cos(G.rotation.y)); if (dv.m === 'turn') V.multiplyScalar(.1 + 1.5 * ease(1.35, 2.1, dv.mt)); else V.multiplyScalar(min(vm, L * 1.6 + (dv.m === 'play' ? 0 : .2)) / (L || 1)); dv.v.lerp(V, 1 - exp(-dt * (dv.m === 'dash' ? 3 : dv.m === 'race' ? 2.4 : 1.5))); const hv = Math.hypot(dv.v.x, dv.v.z), da = angTo(G.rotation.y, Math.atan2(dv.v.x, dv.v.z)); if (dv.m === 'turn') { const q = (dv.dir * PI * ease(.12, 1.75, dv.mt)); G.rotation.y = dv.y0 + q; } else if (dv.m === 'hello' || dv.m === 'play') G.rotation.y += clamp(angTo(G.rotation.y, view.yaw + (dv.m === 'play' ? .95 * Math.tanh(2.2 * sin(dv.mt * 1.05 + .3)) * (dv.dir || 1) : 0)) * 2.4, -2.4, 2.4) * dt; else if (dv.m === 'roll') G.rotation.y += clamp(angTo(G.rotation.y, view.yaw + 1.15) * 1.6, -1.4, 1.4) * dt; else if (dv.m === 'lurk' && hv < .35) G.rotation.y += clamp(angTo(G.rotation.y, view.yaw + .75) * 2, -1.8, 1.8) * dt; else if (hv > .12) G.rotation.y += clamp(da * 2.6, -2.1, 2.1) * dt * (dv.m === 'dash' ? 1.6 : 1);
+    dv.p.addScaledVector(dv.v, dt * (.55 + .45 * max(0, cos(da)))); const fy = garden.under.floorY(dv.p.x - LK.x, dv.p.z - LK.z) + .35; if (dv.p.y < fy) dv.p.y = fy; p.x = dv.p.x; p.z = dv.p.z; dv.pit += ((dv.m === 'lurk' && hv < .3 && abs(dv.v.y) < .3 ? .34 : clamp(Math.atan2(dv.v.y, max(hv, .35)) * .75, -.75, .7)) - dv.pit) * (1 - exp(-dt * 2.4));
+    if (dv.m !== 'lurk' && (dv.bub -= dt) < 0) { dv.bub = dv.m === 'dash' ? .07 : .5 + Math.random() * 1.3; if (dv.m === 'dash') { const q = B.tail3.getWorldPosition(new THREE.Vector3()); garden.under.bubble(q, 1, .8); } garden.under.bubble(headW(), 1 + Math.random() * 4 | 0); if (dv.m !== 'dash' && Math.random() < .5) snd.play('blub', { gain: .3 }); }
     want = dv.up && dv.p.y > 4.7 ? 1 : 0; if (dv.up && dv.f > .985) { flip(false); go('emerge'); G.rotation.y = Math.atan2(-AX.x, -AX.z); snd.play('splash'); garden.lake.splash(p.x, p.z, 1.2); ui(); }
-  } else if (st === 'emerge' && T > DUR.emerge - .05) { S.joy = min(100, S.joy + 20); S.food = max(5, S.food - 4); S.energy = max(5, S.energy - 8); S.clean = min(100, S.clean + 15); glad = 9; save(); go('idle'); walkTo([LAND.clone()], () => start('shake'), 1); ui(); }
+  } else if (st === 'emerge' && T > DUR.emerge - .05) { S.joy = min(100, S.joy + 20); S.food = max(5, S.food - 4); S.energy = max(5, S.energy - 8); S.clean = 100; glad = 9; save(); go('idle'); walkTo([LAND.clone()], () => start('shake'), 1); ui(); }
   else if (st === 'soak') { if (T > .1 && (dv.rip -= dt) < 0) { dv.rip = 1.3 + Math.random(); garden.lake.ripple(p.x + (Math.random() - .5) * .5, p.z + (Math.random() - .5) * .5, .45); } if (T > 5.2) once('b', () => snd.play('blub', { gain: .6 })); if (T > 8.4) once('s', () => { snd.play('slosh'); snd.play('t_yeah', { gain: .7 }); }); if (T > 8.4 && T < 10.2 && Math.random() < dt * 14) { const h = headW(); garden.lake.drop(h.x, LK.wl, h.z, (Math.random() - .5) * 1.4, 1.2 + Math.random(), (Math.random() - .5) * 1.4, .02); }
-    if (T > DUR.soak - .1) { S.clean = min(100, S.clean + 12); S.joy = min(100, S.joy + 10); S.energy = min(100, S.energy + 6); glad = 9; save(); go('idle'); walkTo([LAND.clone()], () => start('shake'), .9); ui(); } }
-  else if (st === 'float') { const q = lakePt(.4, -.2 + .1 * sin(T * .3)); if (T > .2) { p.x += (q.x - p.x) * dt * .35; p.z += (q.z - p.z) * dt * .35; G.rotation.y += clamp(angTo(G.rotation.y, view.yaw + 1.05 + .2 * sin(T * .35)) * .8, -.7, .7) * dt; } if ((dv.rip -= dt) < 0) { dv.rip = 1.1 + Math.random(); garden.lake.ripple(p.x + (Math.random() - .5), p.z + (Math.random() - .5), .4); } if (T > .3) once('s', () => { snd.play('slosh'); garden.lake.splash(p.x, p.z, .4); }); if (T > 4) once('g', () => snd.play('t_hm', { gain: .5 }));
+    if (T > DUR.soak - .1) { S.clean = min(100, S.clean + 12); S.joy = min(100, S.joy + 10); S.energy = min(100, S.energy + 6); glad = 9; save(); go('idle'); if (dv.plan?.[0] === 'float' && !queue.length && !tour && !hid.ph) { dv.plan.shift(); dv.exit = true; perform('float'); } else walkTo([LAND.clone()], () => start('shake'), .9); ui(); } }
+  else if (st === 'float') { const q = lakePt(.4, -.75 + .1 * sin(T * .3)); if (T > .2) { p.x += (q.x - p.x) * dt * .35; p.z += (q.z - p.z) * dt * .35; G.rotation.y += clamp(angTo(G.rotation.y, view.yaw + 1.05 + .2 * sin(T * .35)) * .8, -.7, .7) * dt; } if ((dv.rip -= dt) < 0) { dv.rip = 1.1 + Math.random(); garden.lake.ripple(p.x + (Math.random() - .5), p.z + (Math.random() - .5), .4); } if (T > .3) once('s', () => { snd.play('slosh'); garden.lake.splash(p.x, p.z, .4); }); if (T > 4) once('g', () => snd.play('t_hm', { gain: .5 }));
     if (T > DUR.float - .1) { S.joy = min(100, S.joy + 12); S.energy = min(100, S.energy + 10); S.clean = min(100, S.clean + 8); glad = 9; save(); go('idle'); walkTo([LAND.clone()], () => start('shake'), .9); ui(); } }
   else if (st === 'leaf') { const E = DUR.leaf; if (queue.length && !tour && T > 3 && T < E - 1.9) T = E - 1.9; const h1 = ease(0, 1, T), h2 = ease(E - 1, E, T), k = h1 * (1 - h2), rp2 = garden.lake.raft.position; p.x = dv.from.x + (rp2.x - dv.from.x) * k; p.z = dv.from.z + (rp2.z - dv.from.z) * k; const hd = T > E - 1.7 ? Math.atan2(dv.from.x - rp2.x, dv.from.z - rp2.z) : T < .4 ? Math.atan2(rp2.x - dv.from.x, rp2.z - dv.from.z) : dv.ra; G.rotation.y += clamp(angTo(G.rotation.y, hd) * 5, -5, 5) * dt;
     if (T > .05) once('u', () => { snd.play('slosh'); garden.lake.splash(p.x, p.z, .5); }); if (T > .97) once('l', () => { dv.bv = -1.1; snd.play('thud', { gain: .4 }); snd.play('slosh', { gain: .7 }); for (let i = 0; i < 3; i++) setTimeout(() => garden.lake.ripple(rp2.x, rp2.z, 1.2 - i * .3), i * 280); }); if (T > 5) once('c', () => snd.play('t_woohoo', { gain: .7 })); if (T > E - 1) once('o', () => { dv.bv = -.6; }); if (T > E - .06) { snd.play('splash', { gain: .6 }); garden.lake.splash(dv.from.x, dv.from.z, .8); S.joy = min(100, S.joy + 16); S.energy = min(100, S.energy + 5); glad = 9; save(); p.x = dv.from.x; p.z = dv.from.z; go('idle'); walkTo([LAND.clone()], queue.length ? null : () => start('shake'), .9); ui(); }
@@ -668,6 +807,11 @@ function watering(dt) {
 const BODY = [['hips', [0, .02, .0], [.45, .5, .46], .95], ['chest', [0, .05, .05], [.4, .42, .4], .8], ['head', [0, .3, .35], [.58, .5, .66], 1.05]], IP = new THREE.Vector3(), IF = new THREE.Vector3();
 let trT = -9;
 // เท้าลงพื้น: บนดินหนักและแกรก ๆ ริมน้ำย่ำจ๋อม ๆ ยิ่งลึกเสียงยิ่งทุ้ม (คืนค่า true เมื่อเหยียบน้ำ)
+let tr2 = 0; const tr2n = [0];
+function tread2(q, run) {   // ฝีเท้าเขียวอี๋
+  if (clock - tr2 < .07 || dv.on) return; tr2 = clock; const n = tr2n[0]++ % 4, dep = LK.wl - footY(q.x, q.z), k = clamp(run, 0, 1.2), pan = clamp(((q.x - view.ax) * cos(view.yaw) - (q.z - view.az) * sin(view.yaw)) / 5, -.7, .7);
+  if (dep < .015) snd.play('step', { gain: (.42 + .3 * k) * [1, .8, .92, .74][n], rate: 1.28 + .1 * k + [0, .07, -.05, .04][n], pan, far: .12 }); else snd.play('wade', { gain: .35 + .2 * k, rate: 1.25, pan });
+}
 function tread(L) {
   if (clock - trT < .17) return false; trT = clock;
   const dep = LK.wl - footY(IP.x, IP.z), run = clamp((vel - .9) / 1.2, 0, 1), pan = L === 'L' ? -.14 : .14, g = .55 + .35 * run;
@@ -693,6 +837,7 @@ function imprint(dt) {
 const O = new THREE.Object3D(), tz0 = rex.tongue.position.z;
 // เพื่อนไดโน: เดินเข้ามา ชี้ชวนเล่น กระโดดสลับกัน แล้วโบกมือลา
 function friend() {
+  if (buddy) return;
   const on = st === 'friend' && T > 0; if (on && !pal) { pal = createRex({ detail: .026 }); scene.add(pal.group); envMats(); pal.resetPose(); }
   if (!pal) return; pal.group.visible = on; if (!on) return;
   const come = ease(0, 1.7, T), leave = ease(7.3, 9, T), r = N3.set(cos(view.yaw), 0, -sin(view.yaw)), d = 2.15 + 4 * (1 - come) + 4.5 * leave, walk = hump(0, .2, 1.4, 1.8, T) + hump(7.2, 7.5, 8.9, 9.1, T);
@@ -707,16 +852,13 @@ const Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E1 = new THREE.E
 function props(t, dtp) {
   hayStack(dtp);
   const f = fwd();
-  dishT += dtp; if (st === 'eat' && T > .05) dish = false; const eating = st === 'eat' && T > .02 && T < DUR.eat - .15; meat.visible = eating || (dish && hay >= .6);
-  if (meat.visible && !eating) { const q = min(1, dishT / .42), b = dishT > .42 ? .1 * abs(sin((dishT - .42) * 11)) * exp(-(dishT - .42) * 6) : 0; meat.position.set(FEED.x, FEED.h + .27 + 1.7 * (1 - q * q) + b, FEED.z); meat.rotation.set(.1, .7, .08); meat.scale.setScalar(.82 * min(1, .2 + q)); flesh.scale.setScalar(1); flesh.visible = true; }
+  dishT += dtp; if (st === 'eat' && T > .05) dish = false; const eating = st === 'eat' && T > .02 && T < DUR.eat - .05; meat.visible = eating || (dish && hay >= .6);
+  if (meat.visible && !eating) { const q = min(1, dishT / .42), b = dishT > .42 ? .1 * abs(sin((dishT - .42) * 11)) * exp(-(dishT - .42) * 6) : 0; meat.position.set(meal.m.x, .3 + 1.7 * (1 - q * q) + b, meal.m.z); meat.rotation.set(0, Math.atan2(meal.m.x - meal.r.x, meal.m.z - meal.r.z) + .3, .06); meat.scale.setScalar(.82 * min(1, .2 + q)); flesh.scale.setScalar(1); flesh.visible = true; }
   if (eating) {
-    // กึ่งกลางสองมือ แล้วยื่นเข้าปากตอนกัด จบด้วยชูกระดูกมือเดียว
-    const hl = B.foreL.localToWorld(new THREE.Vector3(-.07, -.03, .27)), hr = B.foreR.localToWorld(new THREE.Vector3(.07, -.03, .27)); let bite = 0, left = 1;
-    for (const q of BITES) { bite += hump(q - .32, q, q + .1, q + .3, T); left -= .17 * ease(q, q + .15, T); } left *= 1 - ease(4.6, 5, T);
-    const pos = hl.clone().add(hr).multiplyScalar(.5).addScaledVector(f, .36); pos.y += .04; pos.lerp(B.head.localToWorld(new THREE.Vector3(0, .06, 1.2)), .35 + .45 * bite); { const q = 1 - ease(.28, .88, T); pos.lerp(V.set(FEED.x, FEED.h + .27, FEED.z), q); pos.y += .35 * sin(PI * q); }
-    const k = ease(4.9, 5.5, T); meat.position.lerpVectors(pos, hl.clone().add(new THREE.Vector3(0, .3, 0)), k);
-    Q1.setFromEuler(E1.set(.1 * sin(T * 5), G.rotation.y, .12, 'YXZ')); Q2.setFromEuler(E1.set(0, G.rotation.y, PI / 2 - .2 + .15 * sin(T * 9), 'YXZ')); meat.quaternion.slerpQuaternions(Q1, Q2, k);
-    meat.scale.setScalar(max(.001, .82 * (1 - ease(6.75, 7.05, T)))); flesh.scale.setScalar(max(.001, left)); flesh.visible = left > .03; flesh.rotation.x = T * .7;
+    // เนื้อวางอยู่บนพื้น ขยับตามแรงฉีกของปาก กัดแล้วเล็กลง เหลือกระดูก
+    let tug = 0, left = 1; for (const q of BITES) { tug += hump(q + .06, q + .2, q + .42, q + .62, T); left -= .22 * ease(q, q + .25, T); }
+    const a = Math.atan2(meal.m.x - meal.r.x, meal.m.z - meal.r.z); meat.position.set(meal.m.x, .12 + .18 * left + .1 * tug, meal.m.z).addScaledVector(f, -.09 * tug); meat.rotation.set(-.35 * tug, a + .3 + .13 * tug * sin(T * 21), .06 + .12 * tug * sin(T * 21 + .6));
+    meat.scale.setScalar(max(.001, .82 * (1 - ease(9.1, 9.6, T)))); flesh.scale.setScalar(max(.001, left)); flesh.visible = left > .03; flesh.rotation.x = 0;
   }
   // พุ่มไม้: โผล่จากพื้น สั่นตามการขยับ
   let bs = 0; if (st === 'hide') { bs = hump(0, .5, 6.4, 7.2, T); bush.position.copy(G.position).setY(0).addScaledVector(f, .12); bs *= 1 + .025 * sin(T * 22) * hump(.8, 1.2, 5.2, 5.7, T); }
@@ -724,7 +866,7 @@ function props(t, dtp) {
   else if (st === 'curious') { bs = .42 * hump(0, .4, 3, 3.5, T); bush.position.copy(G.position).setY(0).addScaledVector(f, 1.75); }
   else if (st === 'lonely') { bs = .6 * hump(.1, .8, 4.6, 5.4, T); bush.position.copy(G.position).setY(0).addScaledVector(N3.set(cos(view.yaw), 0, -sin(view.yaw)), 1.15).addScaledVector(f, -.9); }
   bush.visible = bs > .01; if (bush.visible) bush.scale.set(bs, bs * (st === 'hide' ? .7 : 1), bs);
-  { const q = spot3(.05); nest.position.copy(q); nest.rotation.y = CAVE.yaw; nest.scale.set(.86, .5, .95); nest.visible = garden.home.cave.scale.x > .5; }
+  { const q = spot3(.05); nest.position.copy(q); nest.rotation.y = CAVE.yaw; nest.scale.set(1.5, .62, 1.35); nest.visible = garden.home.cave.scale.x > .5; }
   puffT += dtp; breath.visible = puffT < 1.3; if (breath.visible) { const q = puffT / 1.3; B.head.localToWorld(breath.position.set(0, .1, 1.3)); breath.position.addScaledVector(f, .35 + q * .75); breath.position.y += q * .3; breath.scale.setScalar(sin(PI * min(1, q * .9 + .08)) * (1 + q * .7)); breath.rotation.y = G.rotation.y; }
   friend(f);
   const sk = st === 'sick' ? hump(0, .7, DUR.sick - .7, DUR.sick - .05, T) : 0; sick.visible = pad.visible = thermo.visible = sk > .01;
@@ -755,43 +897,61 @@ let lvl = 0, topV = 0, last = performance.now(), sec = 0, zz = 0, nag = 6, clock
 const day = [new THREE.Color('#ffe6bd'), new THREE.Color('#8fa4ff')];
 function step(dt) {
   clock += dt; posture(dt); if (ready() || T > 0) T += dt; dustT += dt; const t = clock;
-  chasing(dt); watering(dt); tickle(dt); scared(dt); if (st in DUR && T > DUR[st] && !(st === 'run' && after === hideIn)) finish();
+  chasing(dt); tagging(dt); talking(dt); watering(dt); tickle(dt); scared(dt); if (st in DUR && T > DUR[st] && !(st === 'run' && after === hideIn)) finish();
   if (queue.length && ((st === 'sleep' && T > 4) || (st === 'walk' && T > 3.2 && !after && !route.length) || st === 'idle')) { start(queue.shift()); ui(); }
-  if (st === 'idle' && !window.dino?.hold) { wait -= dt; if (dv.exit) { dv.exit = false; dv.thirst = 80 + Math.random() * 70; if (atLake()) walkTo([new THREE.Vector3(.9, 0, -1)]); } else if (dish && wait < 1.5) perform('eat'); else if (wait < 0 && dv.plan?.length && !tour && !inCave()) { const k = dv.plan.shift(); dv.exit = !dv.plan.length; perform(k); } else if (wait < 0 && dv.thirst < 0 && !inCave() && !tour && !dish && S.energy > 25) { dv.thirst = 75 + Math.random() * 60; dv.plan = [pick(['soak', 'float', 'leaf']), 'dive']; if (Math.random() < .5) dv.plan.reverse(); perform('drink'); } else if (wait < 0 && hungry() && S.food <= mood() + 8) { if (++loopN % 2) circle(); else perform('beg'); } else if (wait < 0 && atLake() && !tour && !hungry() && Math.random() < .35) perform(pick(['soak', 'dive', 'float', 'leaf', 'leaf', 'dive', 'drink', 'look', 'curious', 'sit', 'happy'])); else if (wait < 0 && chase.cool < 0 && mood() > 35 && !inCave() && !tour) perform('chase'); else if (wait < 0 && Math.random() < .5) { const low = mood() < 30; perform(low ? feeling() : pick(['look', 'sit', 'run', 'turn', 'drink', 'curious', 'yawn', 'stern', 'roar', 'tail', 'look', ...(S.joy > 75 ? ['laugh', 'wink', 'jump', 'belly', 'hide'] : [])])); }
-    else if (wait < 0) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 2.6; const p = new THREE.Vector3(cos(a) * r, 0, sin(a) * r); if (p.distanceTo(feedAt) < 1.3) p.sub(feedAt).setLength(1.3).add(feedAt); toBed = false; walkTo([p]); } }
-  if (st === 'run' && !goal) { const a = Math.atan2(G.position.x, G.position.z) + 2 + Math.random(); goal = new THREE.Vector3(sin(a) * 2.7, 0, cos(a) * 2.7); }
+  if (st === 'idle' && !window.dino?.hold && (talk.on && !talk.free || lead.on || due.k && !inCave() || hid.ph) && !(dish && !lead.on)) wait = max(wait, 1); else if (st === 'idle' && !window.dino?.hold) { wait -= dt; if (dv.exit) { dv.exit = false; dv.thirst = 80 + Math.random() * 70; if (atLake()) walkTo([new THREE.Vector3(.9, 0, -1)]); } else if (dish && wait < 1.5) perform('eat'); else if (meal.on && !inCave() && !atLake() && !tour) { if (!buddy.dining && far(meal.t.x, meal.t.z) < 1.9 && far(meal.r.x, meal.r.z) > .35) walkTo([meal.r.clone()], () => { wait = 1.5; }, .8); else if (wait < 0) perform(pick(['sit', 'laugh', 'happy', 'wink', 'love'])); } else if (wait < (inWater() ? 1.8 : 0) && dv.plan?.length && !tour && !inCave()) { const k = dv.plan.shift(); dv.exit = !dv.plan.length; perform(k); } else if (wait < 0 && dv.thirst < 0 && !inCave() && !tour && !dish && S.energy > 25) { dv.thirst = 75 + Math.random() * 60; dv.plan = [pick(['soak', 'soak', 'leaf']), 'float']; dv.deep = true; dv.face = 4; perform('drink'); } else if (wait < 0 && hungry() && S.food <= mood() + 8) { if (++loopN % 2) circle(); else perform('beg'); } else if (wait < 0 && atLake() && !tour && !hungry() && Math.random() < .35) perform(pick(['soak', 'float', 'leaf', 'leaf', 'drink', 'look', 'curious', 'sit', 'happy'])); else if (wait < 1.5 && tag.cool < 0 && !hay && mood() > 30 && !inCave() && !atLake() && !tour && far(buddy.g.position.x, buddy.g.position.z) < 5) perform('tag'); else if (wait < 0 && chase.cool < 0 && mood() > 35 && !inCave() && !tour) perform('chase'); else if (wait < 0 && Math.random() < .5) { const low = mood() < 30; perform(low ? feeling() : any()); }
+    else if (wait < 0) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 2.4; const p = new THREE.Vector3(cos(a) * r, 0, sin(a) * r); if (p.distanceTo(feedAt) < 1.3) p.sub(feedAt).setLength(1.3).add(feedAt); toBed = false; walkTo([p]); } }
+  if (st === 'run' && !goal) { const a = Math.atan2(G.position.x, G.position.z) + 2 + Math.random(); goal = new THREE.Vector3(sin(a) * 2.6, 0, cos(a) * 2.6); }
   let wantV = 0; if ((st === 'walk' || st === 'run') && goal) { const run = st === 'run';
     flat.copy(goal).sub(G.position).setY(0); const d = flat.length();
-    if (d < (run ? .5 : route.length ? .4 : .12)) { goal = route.shift() || null; if (goal) ; else if (after) { const f = after; after = null; f(); } else { if (!run) go('idle'); wait = hungry() ? .9 : 6 + Math.random() * 7; face = !hungry() && Math.random() < .7; } }
-    else { let hd = Math.atan2(flat.x, flat.z); { const cx = FEED.x - G.position.x, cz = FEED.z - G.position.z, cd = Math.hypot(cx, cz), al = (cx * flat.x + cz * flat.z) / d, sd = (cx * flat.z - cz * flat.x) / d; if (hay && al > 0 && al < d && abs(sd) < 1.12 && cd < 2.6) hd = Math.atan2(cx, cz) - (sd >= 0 ? 1 : -1) * Math.asin(min(1, 1.2 / cd)); } const da = angTo(G.rotation.y, hd); G.rotation.y += clamp(da, -(run ? 4.5 : 2.6) * dt * stand(), (run ? 4.5 : 2.6) * dt * stand()); const v = stand() ** 2 * (run ? 2.5 : pace) * max(0, cos(da)) ** 2 * (route.length ? 1 : min(1, d * 2 + .3 + run)); wantV = v; }
-  } else if (face && st !== 'tail' && st !== 'turn') { const da = angTo(G.rotation.y, inCave() ? CAVE.yaw : st === 'drink' ? Math.atan2(LK.x - G.position.x, LK.z - G.position.z) : st === 'eat' || st === 'beg' ? Math.atan2(FEED.x - G.position.x, FEED.z - G.position.z) : view.yaw - aim); G.rotation.y += clamp(da * 4, -2.4, 2.4) * dt; if (abs(da) < .02) face = false; }
+    if (d < (run ? .5 : route.length ? .4 : .12)) { goal = route.shift() || null; if (goal) ; else if (after) { const f = after; after = null; f(); } else { if (!run) go('idle'); wait = hungry() ? .9 : 3 + Math.random() * 4; face = !hungry() && Math.random() < .7; } }
+    else { let hd = Math.atan2(flat.x, flat.z); { const cx = FEED.x - G.position.x, cz = FEED.z - G.position.z, cd = Math.hypot(cx, cz), al = (cx * flat.x + cz * flat.z) / d, sd = (cx * flat.z - cz * flat.x) / d; if (hay && al > 0 && al < d && abs(sd) < 1.12 && cd < 2.6) hd = Math.atan2(cx, cz) - (sd >= 0 ? 1 : -1) * Math.asin(min(1, 1.2 / cd)); } const da = angTo(G.rotation.y, hd); G.rotation.y += clamp(da, -(run ? 4.5 : 2.6) * dt * stand(), (run ? 4.5 : 2.6) * dt * stand()); const v = stand() ** 2 * (run ? 2.5 * runK : pace) * max(0, cos(da)) ** 2 * (route.length ? 1 : min(1, d * 2 + .3 + run)); wantV = v; }
+  } else if (face && st !== 'tail' && st !== 'turn') { const da = angTo(G.rotation.y, inCave() ? CAVE.yaw : st === 'drink' ? Math.atan2(LK.x - G.position.x, LK.z - G.position.z) : st === 'eat' ? Math.atan2(meal.m.x - G.position.x, meal.m.z - G.position.z) : st === 'beg' ? Math.atan2(FEED.x - G.position.x, FEED.z - G.position.z) : view.yaw - aim); G.rotation.y += clamp(da * 4, -2.4, 2.4) * dt; if (abs(da) < .02) face = false; }
   { const v0 = vel; vel += (wantV - vel) * (1 - exp(-dt * (wantV > vel ? 4.5 : 8))); if (vel < .004) vel = 0; acc += ((vel - v0) / dt - acc) * (1 - exp(-dt * 10)); const f = fwd(); G.position.x += f.x * vel * dt; G.position.z += f.z * vel * dt; { const q = far(FEED.x, FEED.z); if (hay && q < 1.14 && q > .01) { const k = min(1, dt * 9) * (1.14 - q) / q; G.position.x += (G.position.x - FEED.x) * k; G.position.z += (G.position.z - FEED.z) * k; } } prV = 4.4 + 3.6 * min(vel, 1) + 2.6 * max(0, vel - 1); if (st !== 'turn' && (gwT || gw > .05)) phase += dt * prV; }
-  const y1 = G.rotation.y; yawV += (angTo(yaw0, y1) / dt - yawV) * (1 - exp(-dt * 9)); gj.step(dt, angTo(yaw0, y1), dv.on ? max(dv.v.length(), { hello: .9, roll: .8 }[dv.m] || 0) : vel, dv.on && dv.m === 'glide' ? .35 : 1); yaw0 = y1; if (st === 'tail') yawV *= .8; pose(t, dt); legs(dt); follow(dt); rest(); G.updateMatrixWorld(true); bf.update(dt, t); imprint(dt); props(t, dt);
+  const y1 = G.rotation.y; yawV += (angTo(yaw0, y1) / dt - yawV) * (1 - exp(-dt * 9)); gj.step(dt, angTo(yaw0, y1), dv.on ? max(dv.v.length(), { hello: .9, roll: .8 }[dv.m] || 0) : vel, dv.on && dv.m === 'glide' ? .35 : 1); yaw0 = y1; if (st === 'tail') yawV *= .8; pose(t, dt); legs(dt); follow(dt); snooze(dt); rest(); G.updateMatrixWorld(true); buddy.update(dt, { meal: (dish || st === 'eat' || meal.on) && scare.t <= 0 && after !== hideIn && !['fright', 'cower'].includes(st) ? meal.t : null, rex: G.position, ry: G.rotation.y, st, T, yaw: view.yaw, hay: hay > .1, tread: tread2, back: st === 'sleep' && doze2.b, home: inCave() || toBed || after === hideIn, flee: after === hideIn || toBed && pace === 1.6, lake: atLake() || !!goal && nearLake(goal.x, goal.z) || route.some(q => nearLake(q.x, q.z)), dive: dv.on, dv, lead: lead.on, tag: tag.on, loop: tag.loop, talk: talk.on && !talk.free, pose: talk.pose, mouth: buddy.mouth, floor: garden.under.floorY, bubble: garden.under.bubble, ripple: garden.lake.ripple, splash: (x, z, k) => garden.lake.splash(x, z, k), voice: k => { const v = { roar: 'roar', bellow: 'angry', celebrate: 'yeah', prance: 'happy', scratch: 'hm', sniff: 'curious' }[k]; if (v && $('#start').hidden && Math.random() < .7) snd.play('t_' + v, { gain: .4, rate: .78 }); } }); bf.update(dt, t); imprint(dt); props(t, dt);
   // ครีบหลังบอกอารมณ์: กางตอนดุหรือดีใจ ลู่ตอนเศร้าหรือหลับ แนบตัวตอนนอนหงาย
-  { const q = clamp(W3.supine[0] * 1.6, 0, 1), up = ['roar', 'angry', 'stern', 'surprise', 'fright'].includes(st) ? 1.2 + .03 * sin(clock * 23) : ['happy', 'play', 'love', 'wink'].includes(st) ? 1.1 + .04 * sin(clock * 6) : ['sad', 'lonely', 'cry', 'sick', 'cower', 'sleep', 'doze'].includes(st) || hungry() ? .62 : 1 + .025 * sin(clock * 1.7); rex.fold.value += ((up + (.08 - up) * q) - rex.fold.value) * (1 - exp(-dt * (q > .1 ? 9 : 5))); }
+  { const q = clamp(W3.supine[0] * 1.6 + rollR.a * 1.6, 0, 1), up = ['roar', 'angry', 'stern', 'surprise', 'fright'].includes(st) ? 1.2 + .03 * sin(clock * 23) : ['happy', 'play', 'love', 'wink'].includes(st) ? 1.1 + .04 * sin(clock * 6) : ['sad', 'lonely', 'cry', 'sick', 'cower', 'sleep', 'doze'].includes(st) || hungry() ? .62 : 1 + .025 * sin(clock * 1.7); rex.fold.value += ((up + (.08 - up) * q) - rex.fold.value) * (1 - exp(-dt * (q > .1 ? 9 : 5))); }
   rex.dirt(st === 'bath' ? clamp(1 - S.clean / 100, 0, 1) * clamp(1 - T / 3.5, 0, 1) : S.clean < 60 ? (60 - S.clean) / 60 : 0);
-  const e = 1 - exp(-dt * (dv.on ? 6 : atLake() ? 4.5 : 3)); chase.w += ((chase.on && chase.ph !== 'perch' ? 1 : 0) - chase.w) * (1 - exp(-dt * 1.8)); { view.lean += ((inCave() || toBed || S.sleep || chase.on || toBed ? 0 : .34 * hay * (1 - ease(1.2, 3.8, along(G.position.x, G.position.z)))) - view.lean) * (1 - exp(-dt * 1.5)); view.tx += (G.position.x + (FEED.x - G.position.x) * view.lean - view.tx) * e; view.tz += (G.position.z + (FEED.z - G.position.z) * view.lean - view.tz) * e; } view.ty += (1.25 + max(0, py) * .55 + (dv.on ? dv.p.y - .15 : max(lvl, -1) * .75) - view.ty) * (1 - exp(-dt * 7));
+  const e = 1 - exp(-dt * (dv.on ? 6 : atLake() ? 4.5 : 3)); chase.w += ((chase.on && chase.ph !== 'perch' ? 1 : 0) - chase.w) * (1 - exp(-dt * 1.8)); { view.lean += ((inCave() || toBed || S.sleep || chase.on || toBed ? 0 : .34 * hay * (1 - ease(2, 4.6, along(G.position.x, G.position.z)))) - view.lean) * (1 - exp(-dt * 1.5)); view.tx += (G.position.x + (FEED.x - G.position.x) * view.lean - view.tx) * e; view.tz += (G.position.z + (FEED.z - G.position.z) * view.lean - view.tz) * e; } view.ty += (1.25 + max(0, py) * .55 * (1 - view.duo) + (dv.on ? dv.p.y - .15 : max(lvl, -1) * .75) - view.ty) * (1 - exp(-dt * 7));
   const e2 = 1 - exp(-dt * 2.6), fw = (st === 'soak' ? 1.15 : .75) * W3.prone[0] - (st === 'float' ? .75 : 0) + (st === 'drink' ? .9 : st === 'swim' ? (dv.m === 'hello' ? .2 : dv.m === 'roll' ? .3 : dv.m === 'play' ? .1 : dv.m === 'turn' ? .3 : .8) : 0), pair = st === 'friend' && T < 8 ? 1 : 0; view.fw += (fw - view.fw) * e2; view.pair += (pair - view.pair) * e2;
   { const q = clamp((-sin(view.yaw) * AX.x - cos(view.yaw) * AX.z - .62) / .3, 0, 1) * (dv.on || atLake() || inCave() || toBed || S.sleep || view.top > .1 ? 0 : 1); dv.see += (q - dv.see) * (1 - exp(-dt * 3)); }   // หันกล้องไปทางบึง: ยกมุมขึ้น เลื่อนน้องไปข้าง ๆ ฉากหลังชัดขึ้น
-  const f = fwd(), ox = f.x * view.fw + cos(view.yaw) * 1.07 * view.pair, oz = f.z * view.fw - sin(view.yaw) * 1.07 * view.pair, dist = view.dist * (1 + .42 * view.pair + .13 * chase.w + (dv.on ? .16 : 0) - .24 * dv.z);
+  const f = fwd(), ox = f.x * view.fw * (1 - view.duo), oz = f.z * view.fw * (1 - view.duo), q0 = buddy.g.position, bdx = q0.x - G.position.x, bdz = q0.z - G.position.z, bd = Math.hypot(bdx, bdz), duoOn = st !== 'belly' && bd < 10; view.duo += ((duoOn ? 1 : 0) - view.duo) * (1 - exp(-dt * 1.8));
+  // กล้องนิ่ง: ตั้งมุมกว้างค้างไว้ ขยับเฉพาะเมื่อน้องใกล้หลุดขอบจอ แล้วเลื่อนช้า ๆ ไปหยุดที่ใหม่
+  { const rx = cos(view.yaw), rz = -sin(view.yaw), bx2 = sin(view.yaw), bz2 = cos(view.yaw), [lo, hi] = buddy.extent(view.yaw, G.position), tn = Math.tan(cam.fov * PI / 360) * cam.aspect, zoom = view.dist / 9.6, dp = bdx * bx2 + bdz * bz2, front = max(0, dp);
+    const cx = G.position.x + rx * (lo + hi) / 2 + bx2 * dp / 2, cz = G.position.z + rz * (lo + hi) / 2 + bz2 * dp / 2, cave = inCave() || toBed || S.sleep, need = ((hi - lo) / 2 + .15) / tn + abs(dp) / 2;
+    const yard = !cave && !atLake() && !dv.on && zoom > .9 && Math.hypot(G.position.x, G.position.z) < 3.9 && Math.hypot(q0.x, q0.z) < 3.9;
+    const pool = !dv.on && !cave && !tag.on && !lead.on && atLake() && (['soak', 'float', 'leaf', 'dive', 'drink'].includes(st) || dv.deep || inWater());
+    if (lead.on && lead.ph < 3) { const m = lakePt(.75); view.gx = (G.position.x + m.x) / 2; view.gz = (G.position.z + m.z) / 2; view.gD = 21; view.mv = true; view.was = 1; view.yaw += clamp(angTo(view.yaw, Math.atan2(-AX.x, -AX.z) + .3), -.6, .6) * (1 - exp(-dt * 1.3)); }
+    else if (dv.on && dv.m === 'lurk') { view.gx = LK.x; view.gz = LK.z; view.gD = 18.5; view.mv = true; view.was = 1; }
+    else if (dv.on && dv.m === 'race') { view.gx = LK.x * .6 + (G.position.x + q0.x) * .2; view.gz = LK.z * .6 + (G.position.z + q0.z) * .2; view.gD = 22; view.mv = true; view.was = 1; }
+    else if (tag.on) { if (tag.loop || tag.first && tag.n === 0 && tag.ph === 'call') { view.gx = CAVE.x * .55; view.gz = CAVE.z * .55; view.gD = 29; view.gx += clamp(((G.position.x + q0.x) / 2 - CAVE.x) * .22, -1.2, 1.2); } else { view.gx = 0; view.gz = -.2; view.gD = 19.5; } view.mv = true; view.was = 1; }
+    else if (pool) { const m = lakePt(.56); view.gx = m.x; view.gz = m.z; view.gD = 20.5; view.was = 1; view.cave = false; if (Math.hypot(view.ax - m.x, view.az - m.z) > .3 || abs(view.D - 20.5) > .3) view.mv = true; if (dv.face > 0) { dv.face -= dt; view.yaw += clamp(angTo(view.yaw, Math.atan2(-AX.x, -AX.z) + .3), -.6, .6) * (1 - exp(-dt * 1.6)); } }   // แช่/ลอยน้ำ: จับภาพแอ่งน้ำมุมเดียวนิ่ง ๆ
+    else if (yard && (dish || st === 'eat' || meal.on)) { const k = -.05 * meal.sg; view.gx = FEED.x + rx * k; view.gz = FEED.z + rz * k - .5; view.gD = 19.5; view.was = 0; view.cave = false; view.mv = true; }   // มื้ออาหาร: เลื่อนไปให้เห็นครบทั้งสองตัว
+    else if (yard) { view.gx = 0; view.gz = -.2; view.gD = 19.5; view.was = 0; view.cave = false; if (Math.hypot(view.ax, view.az + .2) > .3 || abs(view.D - 19.5) > .3) view.mv = true; }   // อยู่ในลาน: มุมกว้างมุมเดียว ไม่ขยับเลย
+    else { const L0 = (G.position.x - view.ax) * rx + (G.position.z - view.az) * rz, F0 = (cx - view.ax) * bx2 + (cz - view.az) * bz2, hw = tn * (view.D - max(0, F0) - front / 2) * .97, out2 = L0 + lo < -hw || L0 + hi > hw || abs(F0) > 3 || view.was || view.cave !== cave; view.cave = cave; view.was = 0;
+      if (out2 || view.mv && Math.hypot(cx - view.gx, cz - view.gz) > 1.2) { view.mv = true; view.gx = cx; view.gz = cz; view.gD = clamp(need * 1.13, cave ? 13 : 15.5, 18); } }
+    if (view.mv) { view.ez += (1 - view.ez) * (1 - exp(-dt * 1.4)); const k = 1 - exp(-dt * 1.5 * view.ez); view.ax += (view.gx - view.ax) * k; view.az += (view.gz - view.az) * k; view.D += (view.gD - view.D) * k; if (!tag.on && Math.hypot(view.gx - view.ax, view.gz - view.az) < .06 && abs(view.gD - view.D) < .08) view.mv = false; } else view.ez = 0;
+    view.wide += ((tag.on ? 1 : 0) - view.wide) * (1 - exp(-dt * 1.2)); if (tag.loop) { view.yaw += clamp(angTo(view.yaw, CAVE.yaw), -.5, .5) * (1 - exp(-dt * 1.4)); view.pitch += (.44 - view.pitch) * (1 - exp(-dt * .8)); } else if (view.pit0 !== undefined && !tag.on) { view.pitch += (view.pit0 - view.pitch) * (1 - exp(-dt)); if (abs(view.pitch - view.pit0) < .01) view.pit0 = undefined; } if (tag.loop && view.pit0 === undefined) view.pit0 = min(view.pitch, .35); }
+  const base = view.dist * (1 + .42 * view.pair * (1 - view.duo) + .13 * chase.w * (1 - view.duo) + (dv.on ? .16 : 0) - .24 * dv.z * (1 - view.duo)), dist = base + (view.D * view.dist / 9.6 - base) * view.duo;
   if (inCave() || toBed) { const d = angTo(CAVE.yaw, view.yaw); view.yaw -= (d - clamp(d, -.42, .42)) * (1 - exp(-dt * 2.4)); view.pitch += (min(view.pitch, .3) - view.pitch) * (1 - exp(-dt * 2.4)); }
   { const w = st === 'belly' && T > .15 && T < DUR.belly - .7 ? 1 : 0; topV += (4.6 * (w - view.top) - 4.3 * topV) * dt; view.top = clamp(view.top + topV * dt, 0, 1); }
-  const tp = view.top * view.top * (3 - 2 * view.top), vy = view.yaw + angTo(view.yaw, G.rotation.y + .1) * tp, vp = view.pitch + .13 * dv.see * clamp(1.5 - view.pitch * 2, 0, 1) + dv.w * (.1 + .22 * dv.fl + (st === 'float' ? .2 * dv.fl : 0)) + (1.2 - view.pitch) * tp, vd = dist + (min(dist, 8.2) - dist) * tp, bfx = (bf.p.x - G.position.x) * .3 * chase.w, bfz = (bf.p.z - G.position.z) * .3 * chase.w, lkx = .42 * cos(view.yaw) * dv.see, lkz = -.42 * sin(view.yaw) * dv.see, tx0 = view.tx + ox + bfx + lkx + (G.position.x - f.x * .42 - view.tx - ox) * tp, tz0 = view.tz + oz + bfz + lkz + (G.position.z - f.z * .42 - view.tz - oz) * tp, ty = view.ty + (.45 - view.ty) * tp, sdx = Math.cos(vy), sdz = -Math.sin(vy), sd = (tx0 - G.position.x) * sdx + (tz0 - G.position.z) * sdz, sl = .055 * vd, sk = sl * Math.tanh(sd / sl) - sd, tx = tx0 + sdx * sk, tz = tz0 + sdz * sk; // น้องอยู่ในจอเสมอ
-  const cp = cos(vp); lens.U.uN.value = dv.on ? 0 : max(dv.see, .6 * dv.w); cam.position.set(tx + sin(vy) * cp * vd, ty + sin(vp) * vd, tz + cos(vy) * cp * vd); if (dv.on) cam.position.y = clamp(cam.position.y, .7, TOP - .5); cam.lookAt(tx, ty, tz);
+  const tp = view.top * view.top * (3 - 2 * view.top), vy = view.yaw + angTo(view.yaw, G.rotation.y + .1) * tp, vp = view.pitch + .13 * dv.see * clamp(1.5 - view.pitch * 2, 0, 1) + dv.w * (.1 + .22 * dv.fl + (st === 'float' ? .2 * dv.fl : 0)) + (1.2 - view.pitch) * tp, vd = dist + (min(dist, 8.2) - dist) * tp, bfx = (bf.p.x - G.position.x) * .3 * chase.w, bfz = (bf.p.z - G.position.z) * .3 * chase.w, lkx = .42 * cos(view.yaw) * dv.see, lkz = -.42 * sin(view.yaw) * dv.see, tx0 = view.tx + ox + bfx + lkx + (G.position.x - f.x * .42 - view.tx - ox) * tp, tz0 = view.tz + oz + bfz + lkz + (G.position.z - f.z * .42 - view.tz - oz) * tp, ty = view.ty + (.45 - view.ty) * tp, sdx = Math.cos(vy), sdz = -Math.sin(vy), sd = (tx0 - G.position.x) * sdx + (tz0 - G.position.z) * sdz, sl = (.055 + .1 * view.duo) * vd, sk = sl * Math.tanh(sd / sl) - sd, tx = tx0 + sdx * sk + (view.ax - tx0 - sdx * sk) * view.duo * (1 - tp), tz = tz0 + sdz * sk + (view.az - tz0 - sdz * sk) * view.duo * (1 - tp); // น้องอยู่ในจอเสมอ
+  const cp = cos(vp); lens.U.uN.value = dv.on ? 0 : max(dv.see, .6 * dv.w); cam.position.set(tx + sin(vy) * cp * vd, ty + sin(vp) * vd, tz + cos(vy) * cp * vd); if (dv.on) cam.position.y = clamp(cam.position.y, .7, TOP - .5); dv.lk = dv.on ? (dv.lk || 0) + ((dv.m === 'lurk' ? 1 : 0) - (dv.lk || 0)) * (1 - exp(-dt * 1.3)) : 0; cam.position.y += (1.7 - cam.position.y) * dv.lk; cam.lookAt(tx, ty + (4.5 - ty) * dv.lk, tz);
   night += ((st === 'sleep' && T > 0 ? 1 : 0) - night) * (1 - exp(-dt * 1.6)); garden.sky.night.value = night;
   sun.color.lerpColors(day[0], day[1], night); sun.intensity = 3.3 - night * 1.3; hemi.intensity = .62 + night * .1; rim.intensity = 1.7 - night * .9; fill.intensity = .75 - night * .55;
   const ne = .62 - night * .3; if (abs(ne - env) > .01) { env = ne; envMats(); }
   if (dv.on) { sun.color.set('#c4ffe6'); sun.intensity = 2.5; hemi.intensity = 1; hemi.color.set('#8fd6c4'); hemi.groundColor.set('#1c4038'); rim.intensity = 1.3; fill.intensity = .7; } else { hemi.color.set('#b9c8c2'); hemi.groundColor.set('#3d3425'); }
-  sun.position.set(view.tx - 4.2 + 8 * night, dv.on ? view.ty + 9 : 9, view.tz + 2.6 + 2 * night); { const a = view.yaw; rim.position.set(view.tx - sin(a) * 6 + cos(a) * 5, 7, view.tz - cos(a) * 6 - sin(a) * 5); rim.target.position.set(view.tx, 1, view.tz); fill.position.set(view.tx + sin(a) * 8 + cos(a) * 2, 3.5, view.tz + cos(a) * 8 - sin(a) * 2); fill.target.position.set(view.tx, 1, view.tz); } sun.target.position.set(view.tx, dv.on ? view.ty - 1.2 : 0, view.tz);
-  sounds(dt, t); garden.update(t, dt, cam, { x: view.tx, y: 0, z: view.tz }, dv.p);
+  sun.position.set(view.tx - 5.4 + 10 * night, dv.on ? view.ty + 11 : 11.6, view.tz + 3.4 + 2.4 * night); { const a = view.yaw; rim.position.set(view.tx - sin(a) * 6 + cos(a) * 5, 7, view.tz - cos(a) * 6 - sin(a) * 5); rim.target.position.set(view.tx, 1, view.tz); fill.position.set(view.tx + sin(a) * 8 + cos(a) * 2, 3.5, view.tz + cos(a) * 8 - sin(a) * 2); fill.target.position.set(view.tx, 1, view.tz); } sun.target.position.set(view.tx, dv.on ? view.ty - 1.2 : 0, view.tz);
+  sounds(dt, t); garden.update(t, dt, cam, { x: tx, y: 0, z: tz }, dv.p, tag.loop); scene.fog.density = dv.on ? (dv.fg = (dv.fg ?? .055) + ((dv.m === 'race' ? .036 : .055) - (dv.fg ?? .055)) * (1 - exp(-dt))) : .042 - .021 * view.wide;
   scene.updateMatrixWorld(); cam.updateMatrixWorld();
+  if (say2T > 0) { say2T -= dt; const b = $('#bubble2'), p = proj(buddy.headTop()), w = b.offsetWidth; let x = clamp(p.x - w / 2, 8, W - w - 8), y = max(96, p.y - 44); if (sayT > 0) { const h = headPt(), c = $('#bubble').offsetWidth, hx = clamp(h.x - c / 2, 8, W - c - 8), hy = max(96, h.y - 44); if (x < hx + c + 6 && hx < x + w + 6 && abs(y - hy) < 46) y = hy > 150 && p.y < h.y ? hy - 48 : hy + 48; } b.style.transform = `translate(${x}px,${y}px)`; if (say2T <= 0) b.hidden = true; }
   if (sayT > 0) { sayT -= dt; const b = $('#bubble'), p = headPt(), w = b.offsetWidth; b.style.transform = `translate(${clamp(p.x - w / 2, 8, W - w - 8)}px,${max(96, p.y - 44)}px)`; if (sayT <= 0) b.hidden = true; }
   if (st === 'sleep' && T > .5 && (zz -= dt) < 0) { zz = 1.1; fx('z', 'z', headPt()); }
-  if ((nag -= dt) < 0) { nag = 11; if ((st === 'idle' || st === 'walk') && mood() < 40) say(NEED[Object.keys(NEED).reduce((a, b) => S[b] < S[a] ? b : a)], 3); }
-  dozeOff(dt); if ((sec += dt) > 1) { sec = 0; decay(); if (S.sleep && S.energy >= 100 && !nap.on) { if (!queue.length) { start('wake'); say('นอนเต็มอิ่ม!'); }; } save(); ui(); }
+  if (talk.on || lead.on || toBed || after === hideIn) nag = max(nag, 3); if ((nag -= dt) < 0) { nag = 11; if ((st === 'idle' || st === 'walk') && mood() < 40) say(NEED[Object.keys(NEED).reduce((a, b) => S[b] < S[a] ? b : a)], 3); }
+  dozeOff(dt); if ((sec += dt) > 1) { sec = 0; decay(); selfCare(); if (S.sleep && S.energy >= 100 && !nap.on) { if (!queue.length) { start('wake'); say('นอนเต็มอิ่ม!'); }; } save(); ui(); }
 }
-const draw = () => lens.render(scene, cam, cam.position.distanceTo(V.set(G.position.x, G.position.y + 1.2, G.position.z)), night);
+const draw = () => lens.render(scene, cam, cam.position.distanceTo(V.set(G.position.x, G.position.y + 1.2, G.position.z)), night, 1 - .7 * view.wide);
 let slow = 0;   // เครื่องช้า: ลดความละเอียดภาพลงให้ยังลื่น
 R.setAnimationLoop(now => { const raw = now - last, dt = clamp(raw / 1000, .004, .05); last = now; slow = raw > 21 && raw < 70 ? slow + 1 : max(0, slow - 2); if (slow > 90 && R.getPixelRatio() > 1.05) { slow = 0; R.setPixelRatio(max(1, R.getPixelRatio() * .82)); } step(dt); draw(); });
 addEventListener('pagehide', save); ui(); $('#load').classList.add('off'); intro(!S.seen);
-if (location.hostname === 'localhost') window.dino = { rex, get hay() { return hay; }, B, nap, scare, startChase, gj, dv, garden, bf, chase, SNOUT, tk, soft3, fc, get route() { return route; }, inCave, feed, tap, get dish() { return dish; }, dbg: () => [gw, plant, vel, phase % 6.283, wtS()],  snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: draw, lens, get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };
+if (location.hostname === 'localhost') window.dino = { rex, buddy, tag, talk, lead, vo, chat, loopT: () => { loopNext = true; perform('tag'); }, get hay() { return hay; }, rollR, doze2, mumble, meal, meat, TUP, EB, B, nap, scare, startChase, gj, dv, garden, bf, chase, SNOUT, tk, due, WHEN, hid, lurker, soft3, fc, get route() { return route; }, inCave, feed, tap, get dish() { return dish; }, dbg: () => [gw, plant, vel, phase % 6.283, wtS()],  snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: draw, lens, get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };

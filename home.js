@@ -1,11 +1,19 @@
 // บ้านของน้อง: ถ้ำหินมอสเกาะ (ที่นอน) กับกองหญ้าแห้ง (ที่วางอาหาร)
 import * as THREE from 'three';
 const { sin, cos, PI, min, max, abs, pow } = Math, TAU = PI * 2;
-export const CAVE = { x: -2.3, z: -5.49, yaw: .397 }, FEED = { x: -.2, z: 1.45, r: .72, h: .44 };
+export const CAVE = { x: -3.18, z: -7.6, yaw: .397, k: 1.45 }, FEED = { x: -.2, z: 1.45, r: .72, h: .44 };
 const cf = cos(CAVE.yaw), sf = sin(CAVE.yaw);
-export const toCave = (x, z) => { const a = x - CAVE.x, b = z - CAVE.z; return [a * cf - b * sf, a * sf + b * cf]; };          // [ข้าง, ลึก(+ = ปากถ้ำ)]
-export const fromCave = (lx, lz) => new THREE.Vector3(CAVE.x + lx * cf + lz * sf, 0, CAVE.z - lx * sf + lz * cf);
-export const keep = (x, z) => { const [a, b] = toCave(x, z); return abs(a) < 3.2 && b > -3.6 && b < 3.4; };
+export const toCave = (x, z) => { const a = x - CAVE.x, b = z - CAVE.z; return [(a * cf - b * sf) / CAVE.k, (a * sf + b * cf) / CAVE.k]; };          // [ข้าง, ลึก(+ = ปากถ้ำ)]
+export const fromCave = (lx, lz) => new THREE.Vector3(CAVE.x + (lx * cf + lz * sf) * CAVE.k, 0, CAVE.z + (lz * cf - lx * sf) * CAVE.k);
+export const keep = (x, z) => { const [a, b] = toCave(x, z); return abs(a) < 4.95 && b > -5.7 && b < 4.7; };
+export const inside = (x, z) => { const [a, b] = toCave(x, z); return abs(a) < 2.2 && b < 2.7 && b > -2.9; };
+// ทางวิ่งวนรอบถ้ำ (หน่วยถ้ำ) เก็บเป็นจุดถี่ ๆ
+const LP = new THREE.CatmullRomCurve3([[0, 5.6], [2.6, 4.7], [3.95, 2.7], [4.1, -.2], [3.5, -3.5], [1.4, -4.75], [-1.4, -4.75], [-3.5, -3.5], [-4.1, -.2], [-3.95, 2.7], [-2.6, 4.7]].map(q => fromCave(q[0], q[1])), true, 'centripetal').getSpacedPoints(160).slice(0, 160);
+export const loopLen = LP.reduce((q, p, i) => q + p.distanceTo(LP[(i + 1) % 160]), 0);
+export const loopNear = (x, z) => { let b = 0, d = 1e9; LP.forEach((p, i) => { const q = (p.x - x) ** 2 + (p.z - z) ** 2; if (q < d) { d = q; b = i; } }); return b; };
+export const loopAt = (x, z, dir, m) => LP[((loopNear(x, z) + Math.round(dir * m / loopLen * 160)) % 160 + 160) % 160];
+// อยู่ข้างหรือหลังถ้ำ: จุดที่ต้องผ่านเพื่ออ้อมกลับมาด้านหน้า
+export const around = (x, z) => { const [a, b] = toCave(x, z), s = a < 0 ? -1 : 1; if (inside(x, z) || b > 2.4 || abs(a) > 6 || b < -6) return []; return [[3.5, -3.5], [4.1, -.2], [3.95, 2.9]].filter(q => q[1] > b + .4).map(q => fromCave(s * q[0], q[1])); };
 
 const hash = (x, y, z) => { const s = sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
 const noise = (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), f = v => v * v * (3 - 2 * v), u = f(x - X), v = f(y - Y), w = f(z - Z), L = (a, b, t) => a + (b - a) * t; return L(L(L(hash(X, Y, Z), hash(X + 1, Y, Z), u), L(hash(X, Y + 1, Z), hash(X + 1, Y + 1, Z), u), v), L(L(hash(X, Y, Z + 1), hash(X + 1, Y, Z + 1), u), L(hash(X, Y + 1, Z + 1), hash(X + 1, Y + 1, Z + 1), u), v), w); };
@@ -42,7 +50,7 @@ export function createHome({ g, hideable, TX, M, cutRock, stoneM, tuft, PLANT, v
   for (let i = 0; i < 16; i++) { const x = rr(-2, 2), z = rr(-1.6, 1.7), y = top(x, z); stick(tuft[i % 2](), x, y - .1, z, rr(.5, .95)); if (i % 2) stick(PLANT[[0, 3, 2, 4][(i >> 1) % 4]](), x + .2, y - .08, z, rr(.35, .75)); }
   for (const [x, z, s, k] of [[2.6, 2.5, .8, 0], [-2.6, 2.45, .85, 0], [3.1, 2.2, .9, 2], [-3.2, 2.0, .95, 1], [1.95, 2.95, .4, 3], [-1.95, 2.9, .4, 3]]) stick(PLANT[k](), x, -.02, z, s);
   for (const [x, L] of [[-1.55, 1.7], [-1.15, .9], [-.5, .5], [.75, .55], [1.3, 1.15], [1.65, 2]]) { const y = top(x, 1.85); cave.add(vine([new THREE.Vector3(x, y + .1, 1.7), new THREE.Vector3(x * 1.01, y - .05, 2.3), new THREE.Vector3(x + rr(-.1, .1), y - L * .55, 2.36), new THREE.Vector3(x + rr(-.12, .12), y - L, 2.32)], .018, 11)()); }
-  cave.position.set(CAVE.x, 0, CAVE.z); cave.rotation.y = CAVE.yaw; cave.userData.s = 1; cave.userData.big = 1; cave.userData.cave = 1; g.add(cave); hideable.push(cave);
+  cave.position.set(CAVE.x, 0, CAVE.z); cave.rotation.y = CAVE.yaw; cave.scale.setScalar(CAVE.k); cave.userData.s = CAVE.k; cave.userData.big = 1; cave.userData.cave = 1; g.add(cave); hideable.push(cave);
 
   // กองหญ้า: เส้นหญ้าโค้งซ้อนกันเป็นกองจริง
   const pile = new THREE.Group(), dome = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12, 0, TAU, 0, PI / 2), M('#3a3118', { roughness: 1 })); dome.scale.set(FEED.r * .92, FEED.h * .8, FEED.r * .92); dome.receiveShadow = true; pile.add(dome);

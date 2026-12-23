@@ -1,7 +1,7 @@
 // บึงด้านขวาของคอก: ก้นบึงลาดลง ผิวน้ำสะท้อนป่า ระลอกคลื่น หยดน้ำกระเซ็น
 import * as THREE from 'three';
 const { sin, cos, PI, exp, min, max, hypot, atan2, abs, random, pow } = Math, sm = (a, b, v) => { const k = min(1, max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
-export const LK = { x: 9.06, z: -5.5, R: 5.2, wl: -.55 }; const LL = hypot(LK.x, LK.z); export const AX = { x: LK.x / LL, z: LK.z / LL };
+export const LK = { x: 11.46, z: -6.955, R: 6.3, wl: -.55 }; const LL = hypot(LK.x, LK.z); export const AX = { x: LK.x / LL, z: LK.z / LL };
 const rim = a => LK.R * (1 + .07 * sin(3 * a + 1) + .05 * sin(5 * a + 2));
 export const shoreQ = (x, z) => { const dx = x - LK.x, dz = z - LK.z; return hypot(dx, dz) / rim(atan2(dz, dx)); };
 export const along = (x, z) => x * AX.x + z * AX.z;
@@ -9,10 +9,10 @@ export const along = (x, z) => x * AX.x + z * AX.z;
 export const lakePt = (q, da = 0) => { const a = atan2(-AX.z, -AX.x) + da, r = q * rim(a); return new THREE.Vector3(LK.x + cos(a) * r, 0, LK.z + sin(a) * r); };
 const BED = [[0, -2.85], [.3, -2.5], [.55, -1.75], [.8, -1.0], [1, -.55], [1.25, -.2], [1.5, .06]];
 const bed = q => { for (let i = 1; i < BED.length; i++) if (q < BED[i][0]) { const [a, y] = BED[i - 1], [b, w] = BED[i], k = (q - a) / (b - a), p = i > 1 ? (w - BED[i - 2][1]) / (b - BED[i - 2][0]) : 0, n = i < BED.length - 1 ? (BED[i + 1][1] - y) / (BED[i + 1][0] - a) : 0, h = b - a, k2 = k * k, k3 = k2 * k; return (2 * k3 - 3 * k2 + 1) * y + (k3 - 2 * k2 + k) * h * p + (3 * k2 - 2 * k3) * w + (k3 - k2) * h * n; } return .06; };
-export const onPath = (x, z) => { const t = along(x, z), s = abs(x * AX.z - z * AX.x); return sm(3, 4, t) * (1 - sm(2.2, 3.4, s)) * (t < 10 ? 1 : 0); };
+export const onPath = (x, z) => { const t = along(x, z), s = abs(x * AX.z - z * AX.x); return sm(4, 5.2, t) * (1 - sm(2.6, 3.9, s)) * (t < 13 ? 1 : 0); };
 export const lakeGround = (x, z, h) => { const q = shoreQ(x, z), f = max(onPath(x, z), 1 - sm(1.5, 1.78, q)); return q < 1.5 ? bed(q) : h * (1 - f) + .06 * f; };
-export const keepLake = (x, z) => { const t = along(x, z), s = abs(x * AX.z - z * AX.x); return shoreQ(x, z) < 1.34 || (s < 3.3 && t > 2.2 && t < 9); };
-export const nearLake = (x, z) => along(x, z) > 3.4 && shoreQ(x, z) < 2;
+export const keepLake = (x, z) => { const t = along(x, z), s = abs(x * AX.z - z * AX.x); return shoreQ(x, z) < 1.34 || (s < 3.9 && t > 3.6 && t < 11.5); };
+export const nearLake = (x, z) => { const q = shoreQ(x, z); return q < 1.36 || (q < 2 && along(x, z) > 4.3 && abs(x * AX.z - z * AX.x) < 3.9); };
 // ระดับพื้นที่น้องยืน (0 = บนบก)
 export const footY = (x, z) => { const q = shoreQ(x, z); return q < 1.5 ? bed(q) - .06 : 0; };
 

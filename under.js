@@ -1,6 +1,6 @@
 // ใต้น้ำ: พื้นทรายปนโคลน ลายแสงระยิบ สาหร่าย ปลาเป็นฝูง ฟองอากาศ (ฉากแยก สลับตอนดำลงไป)
 import * as THREE from 'three';
-import { LK } from './lake.js?v=1798017907';
+import { LK } from './lake.js?v=1798042098';
 const { sin, cos, PI, exp, min, max, hypot, atan2, abs, random, sqrt, pow } = Math;
 export const TOP = 6.6;
 export const CAU = `uniform float uCa,uCt; varying vec3 vCw;
@@ -17,7 +17,7 @@ export const wet = m => { const old = m.onBeforeCompile; m.onBeforeCompile = (s,
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + CAU).replace('#include <opaque_fragment>', `if(uCa>.01){ float up=dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz); outgoingLight+=diffuseColor.rgb*vec3(.85,1.,.86)*cau(vCw.xz*.19+vCw.y*.03)*uCa*(.18+.82*smoothstep(-.1,.8,up))*2.3; }\n#include <opaque_fragment>`); }; return m; };
 
 export function createUnder({ scene, TX, M, cutRock, formed, ray, rnd }) {
-  const rr = (a, b) => a + (b - a) * rnd(), g = new THREE.Group(), O = new THREE.Object3D(), T = { value: 0 }; g.position.set(LK.x, 0, LK.z); g.visible = false; scene.add(g);
+  const rr = (a, b) => a + (b - a) * rnd(), g = new THREE.Group(), O = new THREE.Object3D(), T = { value: 0 }, SH = { value: new THREE.Vector4(0, 0, 0, 9) }; g.position.set(LK.x, 0, LK.z); g.visible = false; scene.add(g);
   const floorY = (x, z) => { const q = hypot(x, z); return .22 * sin(x * .5 + 1) * sin(z * .45) + .1 * sin(x * 1.3 + z * .7) + 1.6 * pow(max(0, (q - 8) / 9), 1.5); };
   // ผนังน้ำ
   g.add(new THREE.Mesh(new THREE.SphereGeometry(40, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 d; void main(){ float y=normalize(d).y; vec3 c=mix(vec3(.010,.052,.055),vec3(.030,.135,.128),smoothstep(-.35,.12,y)); c=mix(c,vec3(.16,.42,.34),smoothstep(.1,.75,y)); gl_FragColor=vec4(c,1.);
@@ -29,8 +29,8 @@ export function createUnder({ scene, TX, M, cutRock, formed, ray, rnd }) {
       { vec2 w=vCw.xz; float l=dot(diffuseColor.rgb,vec3(.33)); float rp=sin(w.x*5.+sin(w.y*1.7)*1.6+sin(w.x*.8)*2.)*.5+.5; vec3 sand=mix(vec3(.20,.175,.115),vec3(.40,.355,.24),smoothstep(.02,.32,l))*(.72+.4*rp); float k=smoothstep(-.35,.5,sin(w.x*.41+1.)*sin(w.y*.37)+.35*sin(w.x*1.1-w.y*.9)); diffuseColor.rgb=mix(diffuseColor.rgb*1.3,sand,.45+.5*k); }`); };
     const q = new THREE.Mesh(p, m); q.receiveShadow = true; g.add(q); }
   // ผิวน้ำมองจากข้างล่าง
-  { const s = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, uniforms: { t: T }, vertexShader: 'varying vec2 p; varying float r; void main(){ p=position.xy; vec4 v=modelViewMatrix*vec4(position,1.); r=length(v.xyz); gl_Position=projectionMatrix*v; }', fragmentShader: `varying vec2 p; varying float r; uniform float t; float h(vec2 q){return fract(sin(dot(q,vec2(12.9,78.2)))*43758.5);} float vn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
-    void main(){ float a=vn(p*.8+t*.25)+.6*vn(p*1.9-t*.32), b=1.-abs(2.*fract(a*1.6)-1.); vec3 c=mix(vec3(.05,.22,.20),vec3(.55,.86,.70),pow(b,3.)*.8+.12); gl_FragColor=vec4(c,exp(-r*.085)*.95);
+  { const s = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, uniforms: { t: T, sh: SH }, vertexShader: 'varying vec2 p; varying float r; void main(){ p=position.xy; vec4 v=modelViewMatrix*vec4(position,1.); r=length(v.xyz); gl_Position=projectionMatrix*v; }', fragmentShader: `varying vec2 p; varying float r; uniform float t; uniform vec4 sh; float h(vec2 q){return fract(sin(dot(q,vec2(12.9,78.2)))*43758.5);} float vn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+    void main(){ float a=vn(p*.8+t*.25)+.6*vn(p*1.9-t*.32), b=1.-abs(2.*fract(a*1.6)-1.); vec3 c=mix(vec3(.05,.22,.20),vec3(.55,.86,.70),pow(b,3.)*.8+.12); { float d=distance(p,sh.xy), s=sh.w; c*=1.-sh.z*.72*smoothstep(5.5,.6,d); float w=0.; for(int i=0;i<3;i++){ float q=s-float(i)*.32; if(q>0.) w+=exp(-pow((d-q*1.5)*4.2,2.))*exp(-q*1.1); } c+=vec3(.55,.9,.75)*w*sh.z*.8; } gl_FragColor=vec4(c,exp(-r*.085)*.95);
     #include <colorspace_fragment>
     }` })); s.rotation.x = -PI / 2; s.position.y = TOP; g.add(s); }
   // หินกับขอนไม้จม
@@ -60,6 +60,7 @@ export function createUnder({ scene, TX, M, cutRock, formed, ray, rnd }) {
   const beams = []; for (let i = 0; i < 11; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(rr(.7, 1.9), 9), new THREE.MeshBasicMaterial({ map: ray, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, color: '#a8f0d2' })); m.position.set(rr(-7, 7), 3.6, rr(-7, 7)); m.rotation.order = 'YXZ'; g.add(m); beams.push([m, rr(0, 9)]); }
   const api = { g, floorY, bubble(p, n = 1, s = 1) { for (let i = 0; i < n; i++) { const b = BB[bi++ % nB]; b.p.set(p.x - LK.x + rr(-.08, .08) * s, p.y + rr(-.05, .05), p.z - LK.z + rr(-.08, .08) * s); b.s = (.03 + random() * .075) * s; b.v = .75 + random() * .6; } },
     nearFish(p) { let b = null, q = 9; for (const s of schools) for (const f of s.F) { const d = E.copy(f.p).add(g.position).distanceTo(p); if (d < q && d > .5) { q = d; b = f.p; } } return b && b.clone().add(g.position); },
+    shade(p, k, s) { SH.value.set(p.x, -p.z, k, s); },
     show(v) { g.visible = v; caustic.uCa.value = v ? 1 : 0; },
     update(t, dt, cam, hero) {
       T.value = caustic.uCt.value = t; D.copy(hero).sub(g.position); D.y += .9;
@@ -71,7 +72,7 @@ export function createUnder({ scene, TX, M, cutRock, formed, ray, rnd }) {
       if ((vt -= dt) < 0) { vt = .16 + random() * .3; const [x, z] = vents[random() * 4 | 0]; api.bubble(E.set(x + LK.x, floorY(x, z) + .1, z + LK.z), 1, .8); }
       BB.forEach((b, i) => { if (b.p.y < TOP) { b.p.y += b.v * dt; b.p.x += sin(t * 3 + b.q) * .16 * dt; b.p.z += cos(t * 2.6 + b.q) * .16 * dt; } O.position.copy(b.p); O.quaternion.copy(cam.quaternion); O.scale.setScalar(b.p.y < TOP ? b.s * (1 + .12 * sin(t * 9 + b.q)) : 1e-5); O.updateMatrix(); bg.setMatrixAt(i, O.matrix); }); bg.instanceMatrix.needsUpdate = true;
       snow.position.set(.4 * sin(t * .13), .3 * sin(t * .1), .4 * cos(t * .11));
-      for (const [m, p] of beams) { m.rotation.set(0, atan2(cam.position.x - LK.x - m.position.x, cam.position.z - LK.z - m.position.z), .26 + .04 * sin(t * .3 + p)); const d = hypot(cam.position.x - LK.x - m.position.x, cam.position.z - LK.z - m.position.z); m.material.opacity = .3 * (.55 + .45 * sin(t * .5 + p)) * min(1, max(0, (d - 3) / 3)) * (hero ? .18 + .82 * min(1, max(0, (d - hypot(cam.position.x - hero.x, cam.position.z - hero.z) + .6) / 1.6)) : 1); }
+      for (const [m, p] of beams) { m.rotation.set(0, atan2(cam.position.x - LK.x - m.position.x, cam.position.z - LK.z - m.position.z), .26 + .04 * sin(t * .3 + p)); const d = hypot(cam.position.x - LK.x - m.position.x, cam.position.z - LK.z - m.position.z); m.material.opacity = .3 * (1 - .6 * SH.value.z) * (.55 + .45 * sin(t * .5 + p)) * min(1, max(0, (d - 3) / 3)) * (hero ? .18 + .82 * min(1, max(0, (d - hypot(cam.position.x - hero.x, cam.position.z - hero.z) + .6) / 1.6)) : 1); }
     } };
   return api;
 }

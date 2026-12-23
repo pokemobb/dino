@@ -20,7 +20,7 @@ export function createLens(R) {
     }`);
   const sc = new THREE.Scene(), cm = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), out), sz = new THREE.Vector2(); quad.frustumCulled = false; sc.add(quad);
   const pass = (m, t) => { quad.material = m; R.setRenderTarget(t); R.render(sc, cm); };
-  return { U, render(scene, cam, focus, night) { R.getDrawingBufferSize(sz); if (full.width !== sz.x || full.height !== sz.y) { full.setSize(sz.x, sz.y); half.setSize(sz.x >> 1, sz.y >> 1); half2.setSize(sz.x >> 1, sz.y >> 1); }
-    U.foc.value = focus; U.asp.value = sz.x / sz.y; U.night.value = night; U.nf.value.set(cam.near, cam.far); U.R0.value = .026;
+  return { U, render(scene, cam, focus, night, soft = 1) { R.getDrawingBufferSize(sz); if (full.width !== sz.x || full.height !== sz.y) { full.setSize(sz.x, sz.y); half.setSize(sz.x >> 1, sz.y >> 1); half2.setSize(sz.x >> 1, sz.y >> 1); }
+    U.foc.value = focus; U.asp.value = sz.x / sz.y; U.night.value = night; U.nf.value.set(cam.near, cam.far); U.R0.value = .026 * soft;
     R.setRenderTarget(full); R.render(scene, cam); pass(down, half); pass(blur, half2); pass(out, null); } };
 }

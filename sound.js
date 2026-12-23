@@ -1,4 +1,4 @@
-import { toon, pat, TOONS } from './toon.js?v=1798017907';
+import { toon, pat, TOONS } from './toon.js?v=1798042098';
 // เสียงร้อง: จากชุดเสียงฟรี CC0 ของ OpenGameArt (baby-animals-sounds-pack, 80-cc0-creature-sfx, kitten-mew) รวมไว้ใน snd/voices.pcm (24 kHz โมโน 16 บิต)
 // เสียงดิน น้ำ ลม และบรรยากาศ: สังเคราะห์ด้วยโค้ด และใช้แทนเสียงร้องได้ถ้าโหลดไฟล์ไม่สำเร็จ
 const SR = 24000, { sin, cos, PI, exp, abs, min, max, pow, random, tanh, floor } = Math;
@@ -169,7 +169,7 @@ export function createSound() {
   const play = (k, { gain = 1, rate = 1, pan = 0, far = .16, dest } = {}) => {
     log.push(k); if (log.length > 400) log.shift(); if (!ctx || muted || ctx.state !== 'running' || document.hidden) return; const now = ctx.currentTime; if (now - (last[k] ?? -9) < .05) return; last[k] = now; if (VO[k] && gain > .35 && !FAR.has(k) && !STEPS.has(k)) { mus.gain.cancelScheduledValues(now); mus.gain.setTargetAtTime(MUS * still * .55, now, .08); mus.gain.setTargetAtTime(MUS * still, now + 1.1, .6); }
     const s = ctx.createBufferSource(), g = ctx.createGain(), w = ctx.createGain(); s.buffer = get(k); s.playbackRate.value = rate * rr(.95, 1.06); g.gain.value = gain; w.gain.value = far; let tail = g; if (pan && ctx.createStereoPanner) { tail = ctx.createStereoPanner(); tail.pan.value = pan; g.connect(tail); }
-    s.connect(g); tail.connect(dest || out); tail.connect(w).connect(wet); s.start();
+    s.connect(g); tail.connect(dest || out); tail.connect(w).connect(wet); s.start(); return s.buffer.duration / s.playbackRate.value;
   };
   const wake = () => { if (muted) return; if (!ctx) boot(); if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); if (tune && tune.paused) tune.play().catch(() => {}); };
   for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { passive: true, capture: true });

@@ -217,8 +217,31 @@ const STRIPES = [
   [700, 1001, 701, 1001, .018, .018], [713, 994, 713, 995, .012, .012], [626, 965, 627, 965, .028, .028], [625, 978, 625, 979, .014, .014],
 ];
 
+// ลิ้นเปียก: ปุ่มเล็ก ๆ ร่องกลาง ขอบซีด โคนมืด (aT = พิกัดหน่วยของลิ้น x ข้าง z หน้า)
+export function tongueMaterial() {
+  const m = new THREE.MeshStandardMaterial({ roughness: .4 });
+  m.onBeforeCompile = s => {
+    s.uniforms.uT = { value: skinTexture() };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aT; varying vec3 vT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT=aT;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vT; uniform sampler2D uT;
+      float tgH(vec3 v){ vec2 q=v.xz*vec2(.8,1.15); return texture2D(uT,q*1.6).r*.5+texture2D(uT,q*3.3+.3).r*.35-1.5*exp(-v.x*v.x*120.)*smoothstep(-1.,-.2,v.z)*(1.-smoothstep(.35,.9,v.z))*step(0.,v.y); }`)
+      .replace('#include <color_fragment>', `float tn=texture2D(uT,vT.xz*.42+.2).b,tp=texture2D(uT,vT.xz*vec2(.8,1.15)*1.6).g,tgv=exp(-vT.x*vT.x*70.)*smoothstep(-1.,-.2,vT.z)*(1.-smoothstep(.35,.9,vT.z))*step(0.,vT.y);
+      vec3 tc=mix(vec3(.17,.052,.045),vec3(.262,.098,.082),smoothstep(.25,.8,tn)); tc*=mix(.86,1.1,tp); tc=mix(tc,vec3(.28,.165,.13),.24*smoothstep(.45,.75,tn)*(1.-smoothstep(.45,.8,abs(vT.x)))*step(0.,vT.y)); tc=mix(tc,vec3(.29,.12,.105),.45*smoothstep(.6,.95,abs(vT.x))); tc*=1.-.42*tgv; tc*=mix(.16,1.,smoothstep(-.85,.25,vT.z)); tc*=mix(.6,1.,smoothstep(-.6,.2,vT.y)); diffuseColor.rgb=tc;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.4,.6,tp);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { float h0=tgH(vT); vec2 dH=(vec2(tgH(vT+dFdx(vT)),tgH(vT+dFdy(vT)))-h0)*.0034; vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float det=dot(sx,r1)*faceDirection; normal=normalize(abs(det)*normal-sign(det)*(dH.x*r1+dH.y*r2)); }`);
+  };
+  return m;
+}
+// ลิ้นแบน ปลายสอบมน ขอบยกนิด ๆ
+export function tongueShape(tip = .3, curl = .22) {
+  const g = new THREE.SphereGeometry(1, 48, 32), p = g.attributes.position; g.setAttribute('aT', new THREE.BufferAttribute(p.array.slice(), 3));
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = Math.max(z, 0); p.setXYZ(i, x * (1 - tip * k * k) * (1 + .03 * Math.sin(z * 9 + x * 2)), (y > 0 ? y * .62 : y * .8) - .32 * Math.exp(-x * x * 60) * Math.max(y, 0) + curl * x * x - .1 * k * k, z); }
+  g.computeVertexNormals(); return g;
+}
 export function makeSkinMaterial(colors = {}) {
-  const c = { base: '#b8642a', dark: '#542113', cream: '#cfae7c', mouth: '#5a1713', ...colors };
+  const c = { base: '#b8642a', dark: '#542113', cream: '#cfae7c', mouth: '#7a4a43', ...colors };
   const mat = new THREE.MeshStandardMaterial({ roughness: .7, metalness: 0 });
   // ช่องสีผิวใช้ค่าเดิมตลอด เปลี่ยนสีได้ทันทีโดยไม่ต้องสร้างผิวใหม่ (age = คราบสีไม่สม่ำเสมอ)
   const cols = mat.userData.cols = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, new THREE.Color(v)])); cols.age = new THREE.Color().setRGB(.36, .27, .13);
@@ -293,7 +316,8 @@ export function makeSkinMaterial(colors = {}) {
       vec3 cq=(p-vec3(0.,1.79,.7))/vec3(.42,.24,.57); float cav=1.-ss(1.02,1.06,length(cq));
       float cut2=max(ss(.6,.85,n.y)*(1.-ss(.03,.06,lipd)), ss(.6,.85,-n.y)*(1.-ss(.03,.06,abs(p.y-(1.91+.38*(p.z-.95)*(p.z-.95))))))*step(.6,p.z);
       cav=max(cav,cut2);
-      col=mix(col,mix(u_mouth*.45,u_mouth,ss(.35,.95,p.z)),cav*step(1.4,p.y));
+      // เนื้อในปาก: ลึกแล้วมืด มีสีไม่สม่ำเสมอ เพดานเป็นสัน เหงือกซีดใกล้ฟัน
+      { vec3 ms=mix(u_mouth*vec3(.24,.17,.17),u_mouth,ss(.35,1.05,p.z)); ms*=mix(.72,1.22,t3.b)*mix(.86,1.12,t1.b); float rid=abs(fract(p.z*8.+ax*ax*5.)-.5)*2.; ms*=1.-.34*ss(.55,1.,rid)*ss(.25,.7,-n.y); ms=mix(ms,vec3(.27,.15,.125)*mix(.75,1.15,t1.g),.55*(1.-ss(.02,.1,min(lipd,abs(p.y-(1.91+.38*(p.z-.95)*(p.z-.95))))))*ss(.7,1.,p.z)); col=mix(col,ms,cav*step(1.4,p.y)); }
       // ฝ่าเท้าครีม
       col=mix(col,u_cream,step(.5,limb)*ss(.6,.85,-n.y)*(1.-ss(.03,.06,p.y)));
       // รูจมูก โคนเล็บ ปลายนิ้ว
@@ -313,7 +337,7 @@ export function makeSkinMaterial(colors = {}) {
       float dust=tri(p*2.1+3.,tw).g*.6+t1.b*.4; vec3 gy=vec3(dot(col,vec3(.35,.5,.15))); col=mix(col,mix(col,gy*vec3(1.2,1.,.74),.36*(1.-.6*max(bel,jaw))),(1.-inM)*ss(.3,.75,dust)); col*=mix(1.,.93+.16*dust,1.-inM);
       float seam=(bel*.9)*ss(.4,.5,seg);
       diffuseColor.rgb=col;`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.72,.94,groove)+.16*(t3.b-.5),.24,inM);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.72,.94,groove)+.16*(t3.b-.5),.46,inM);')
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{ float mt=mix(.55,1.,inM); reflectedLight.directSpecular*=mt; reflectedLight.indirectSpecular*=mt; }')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.5)*(.07*fr+.025)*(1.-inM); }')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -416,6 +440,7 @@ function finMaterials(cols) {
 }
 
 /* ---------- ประกอบร่าง ---------- */
+const GEO = {};   // รูปทรงที่ปั้นแล้ว ใช้ร่วมกันได้
 export function createRex({ detail = .022, colors } = {}) {
   const group = new THREE.Group(), bones = {}, rest = {};
   for (const [n, par, p] of BONES) {
@@ -424,7 +449,7 @@ export function createRex({ detail = .022, colors } = {}) {
     (par ? bones[par] : group).add(b);
   }
   group.updateMatrixWorld(true);
-  const mesh = new THREE.SkinnedMesh(buildGeometry(detail), makeSkinMaterial(colors));
+  const mesh = new THREE.SkinnedMesh(GEO[detail] ||= buildGeometry(detail), makeSkinMaterial(colors));
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   group.add(mesh); mesh.bind(new THREE.Skeleton(BONES.map(b => bones[b[0]])));
   const fm = finMaterials(mesh.material.userData.cols), fin = new THREE.SkinnedMesh(buildFin(), fm.mat); fin.customDepthMaterial = fm.depth; fin.castShadow = fin.receiveShadow = true; fin.frustumCulled = false; group.add(fin); fin.bind(mesh.skeleton, mesh.bindMatrix);
@@ -452,10 +477,10 @@ export function createRex({ detail = .022, colors } = {}) {
     m.rotation.set(Math.PI / 2 + .14, 0, -t * .22); m.scale.set(1, 1, .92);
   }
   // ลิ้น
-  const tg = new THREE.SphereGeometry(1, 28, 18), tp = tg.attributes.position;
-  for (let i = 0; i < tp.count; i++) { const x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i); tp.setY(i, y - .35 * exp(-x * x * 60) * max(y, 0) + .3 * z * z * (z > 0 ? 1 : 0)); }
+  const tg = tongueShape(.3, .3), tp = tg.attributes.position;
+  for (let i = 0; i < tp.count; i++) { const x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i); tp.setY(i, y + .3 * z * z * (z > 0 ? 1 : 0)); }
   tg.computeVertexNormals();
-  const tongue = attach('jaw', new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ color: '#8f3a36', roughness: .34 })), 0, 1.7, .8);
+  const tongue = attach('jaw', new THREE.Mesh(tg, tongueMaterial()), 0, 1.7, .8);
   tongue.scale.set(.25, .085, .36); tongue.rotation.x = .38;
   // ตา
   const eyes = [1, -1].map(s => {
