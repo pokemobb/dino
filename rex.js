@@ -1,0 +1,393 @@
+// น้องทีเร็กซ์: ปั้นด้วยสมการระยะ (SDF) แล้วแปลงเป็นผิวเดียวไร้รอยต่อ มีกระดูกให้ขยับ
+// หน่วย: วัดจากภาพต้นแบบ 100px = 1, หันหน้าไปทาง +z, พื้นคือ y=0
+import * as THREE from 'three';
+
+const { hypot, min, max, exp, sqrt } = Math;
+const clamp = (v, a, b) => min(max(v, a), b);
+const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+/* ---------- กระดูก: [ชื่อ, แม่, จุดหมุน] ---------- */
+const BONES = [
+  ['hips', null, [0, .8, -.1]],
+  ['chest', 'hips', [0, .95, .02]],
+  ['neck', 'chest', [0, 1.28, .16]],
+  ['head', 'neck', [0, 1.62, .24]],
+  ['jaw', 'head', [0, 1.93, .46]],
+  ['tail1', 'hips', [0, .82, -.5]],
+  ['tail2', 'tail1', [0, .82, -.85]],
+  ['tail3', 'tail2', [0, .95, -1.2]],
+  ['thighL', 'hips', [.32, .82, -.12]], ['shinL', 'thighL', [.37, .42, -.12]], ['footL', 'shinL', [.39, .15, -.14]],
+  ['thighR', 'hips', [-.32, .82, -.12]], ['shinR', 'thighR', [-.37, .42, -.12]], ['footR', 'shinR', [-.39, .15, -.14]],
+  ['armL', 'chest', [.34, 1.2, .16]], ['foreL', 'armL', [.42, 1.0, .33]],
+  ['armR', 'chest', [-.34, 1.2, .16]], ['foreR', 'armR', [-.42, 1.0, .33]],
+];
+const BI = Object.fromEntries(BONES.map((b, i) => [b[0], i]));
+
+/* ---------- ชิ้นส่วนร่างกาย ---------- */
+const prims = [];
+const ell = (bone, c, r, k) => prims.push({ b: BI[bone], k, c, r });
+const cone = (bone, a, ra, b, rb, k) => prims.push({ b: BI[bone], k, a, ra, e: b, rb });
+ell('hips', [0, .73, -.03], [.45, .46, .45], .1);
+ell('chest', [0, .99, .13], [.4, .42, .45], .12);
+ell('hips', [0, .95, -.19], [.42, .4, .41], .12);
+cone('neck', [0, 1.72, .37], .255, [0, 1.25, .21], .335, .07);
+cone('tail1', [0, .785, -.5], .32, [0, .785, -.88], .23, .1);
+cone('tail2', [0, .785, -.88], .23, [0, .905, -1.2], .155, .05);
+cone('tail3', [0, .905, -1.2], .155, [0, 1.2, -1.535], .035, .05);
+for (const [s, L] of [[1, 'L'], [-1, 'R']]) {
+  ell('thigh' + L, [s * .385, .69, -.13], [.262, .42, .345], .05);
+  cone('shin' + L, [s * .4, .48, -.07], .2, [s * .4, .27, -.165], .15, .07);
+  cone('foot' + L, [s * .4, .25, -.18], .145, [s * .41, .12, -.06], .13, .06);
+  ell('foot' + L, [s * .42, .09, .03], [.185, .11, .22], .06);
+  for (const t of [-1, 0, 1]) ell('foot' + L, [s * .425 + t * .12, .075, .2 - Math.abs(t) * .035], [.073, .075, .08], .025);
+  cone('arm' + L, [s * .27, 1.17, .14], .15, [s * .37, 1.0, .33], .1, .08);
+  cone('fore' + L, [s * .37, 1.0, .33], .1, [s * .33, .99, .57], .073, .03);
+  for (const t of [-1, 1]) cone('fore' + L, [s * .33 + t * .035, .97, .6], .045, [s * .315 + t * .042, .85, .645], .03, .025);
+}
+// หัว: มองจากบนเป็นทรงอัลมอนด์ กว้างสุดตรงโหนกแก้ม
+ell('head', [0, 2.06, .385], [.5, .48, .43], .06);
+ell('head', [0, 2.31, .57], [.32, .25, .38], .1);
+ell('head', [0, 2.3, .86], [.25, .255, .34], .1);
+ell('head', [0, 2.2, 1.0], [.28, .265, .47], .12);
+ell('head', [0, 2.03, .69], [.56, .27, .8], .1);
+ell('head', [0, 2.16, 1.19], [.29, .24, .3], .1);
+ell('jaw', [0, 1.77, .64], [.605, .335, .69], .06);
+ell('jaw', [0, 1.64, .8], [.5, .22, .565], .06);
+for (const s of [1, -1]) {
+  ell('head', [s * .385, 1.95, .46], [.24, .22, .27], .1);
+  ell('head', [s * .13, 2.12, .9], [.2, .21, .46], .12);
+  ell('head', [s * .3, 2.34, .66], [.21, .29, .28], .06);
+  ell('head', [s * .17, 2.28, 1.37], [.09, .06, .07], .1);
+}
+/* ---------- ปาก ---------- */
+const lipU = z => 1.91 + .38 * (z - .95) ** 2;
+const lipL = z => 1.96 - .585 * (z - .58);
+const CAV = { c: [0, 1.79, .7], r: [.42, .24, .57] };
+const EYE = { c: [.29, 2.26, .69], r: .27 };
+
+const dEll = (x, y, z, c, r) => {
+  const px = x - c[0], py = y - c[1], pz = z - c[2];
+  const k0 = hypot(px / r[0], py / r[1], pz / r[2]);
+  const k1 = hypot(px / (r[0] * r[0]), py / (r[1] * r[1]), pz / (r[2] * r[2]));
+  return k1 < 1e-6 ? -min(r[0], r[1], r[2]) : k0 * (k0 - 1) / k1;
+};
+const dCone = (x, y, z, p) => {
+  const { a, e } = p, bx = e[0] - a[0], by = e[1] - a[1], bz = e[2] - a[2];
+  const t = clamp(((x - a[0]) * bx + (y - a[1]) * by + (z - a[2]) * bz) / (bx * bx + by * by + bz * bz), 0, 1);
+  return hypot(x - a[0] - bx * t, y - a[1] - by * t, z - a[2] - bz * t) - (p.ra + (p.rb - p.ra) * t);
+};
+const dPrim = (x, y, z, p) => p.c ? dEll(x, y, z, p.c, p.r) : dCone(x, y, z, p);
+const smin = (a, b, k) => { const h = max(k - Math.abs(a - b), 0) / k; return min(a, b) - h * h * k * .25; };
+const smax = (a, b, k) => -smin(-a, -b, k);
+
+function solid(x, y, z) {               // ยังไม่เจาะปาก
+  let d = 9;
+  for (const p of prims) { const q = dPrim(x, y, z, p); if (q - d < p.k) d = smin(d, q, p.k); }
+  return max(d, -y);
+}
+function sdf(x, y, z) {
+  let d = solid(x, y, z);
+  if (y > 1.4 && z > .1) {
+    const w = max((y - lipU(z)), (lipL(z) - y) * .87, .6 - z);
+    d = smax(d, -w, .035);
+    d = smax(d, -dEll(x, y, z, CAV.c, CAV.r), .03);
+    const ax = Math.abs(x);
+    d = smax(d, -dEll(ax, y, z, [.47, 2.26, .77], [.25, .235, .24]), .035);
+    d = smax(d, -dEll(ax, y, z, [.19, 2.245, 1.42], [.022, .036, .07]), .015);
+  }
+  return d;
+}
+const grad = (x, y, z, e = .008) => {
+  const g = [sdf(x + e, y, z) - sdf(x - e, y, z), sdf(x, y + e, z) - sdf(x, y - e, z), sdf(x, y, z + e) - sdf(x, y, z - e)];
+  const l = hypot(...g) || 1; return [g[0] / l, g[1] / l, g[2] / l, l / (2 * e)];
+};
+
+/* ---------- แปลงเป็นผิว (surface nets) ---------- */
+function polygonize(h) {
+  const lo = [-.8, -.06, -1.68], hi = [.8, 2.84, 1.68], B = 6;
+  const n = lo.map((l, i) => Math.ceil((hi[i] - l) / h / B) * B + 1);
+  lo[0] = -(n[0] - 1) / 2 * h;
+  const [nx, ny, nz] = n, mid = (nx - 1) / 2, id = (i, j, k) => i + nx * (j + ny * k);
+  const f = new Float32Array(nx * ny * nz).fill(1), R = h * B * .87 * 1.7;
+  for (let k = 0; k < nz; k += B) for (let j = 0; j < ny; j += B) for (let i = 0; i <= mid; i += B) {
+    const c = sdf(lo[0] + (i + B / 2) * h, lo[1] + (j + B / 2) * h, lo[2] + (k + B / 2) * h), near = Math.abs(c) < R;
+    for (let kk = k; kk < min(k + B, nz); kk++) for (let jj = j; jj < min(j + B, ny); jj++) for (let ii = i; ii < min(i + B, nx); ii++)
+      f[id(ii, jj, kk)] = near ? sdf(lo[0] + ii * h, lo[1] + jj * h, lo[2] + kk * h) : c;
+  }
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = mid + 1; i < nx; i++) f[id(i, j, k)] = f[id(nx - 1 - i, j, k)];
+  const vid = new Int32Array(f.length).fill(-1), pos = [], nor = [], idx = [];
+  const E = []; for (let a = 0; a < 8; a++) for (const b of [1, 2, 4]) if (!(a & b)) E.push([a, a | b]);
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const v = []; let m = 0;
+    for (let a = 0; a < 8; a++) { v[a] = f[id(i + (a & 1), j + (a >> 1 & 1), k + (a >> 2))]; if (v[a] < 0) m++; }
+    if (!m || m === 8) continue;
+    let x = 0, y = 0, z = 0, c = 0;
+    for (const [a, b] of E) if ((v[a] < 0) !== (v[b] < 0)) {
+      const t = v[a] / (v[a] - v[b]);
+      x += (a & 1) + t * ((b & 1) - (a & 1)); y += (a >> 1 & 1) + t * ((b >> 1 & 1) - (a >> 1 & 1)); z += (a >> 2) + t * ((b >> 2) - (a >> 2)); c++;
+    }
+    x = lo[0] + (i + x / c) * h; y = lo[1] + (j + y / c) * h; z = lo[2] + (k + z / c) * h;
+    const g = grad(x, y, z), d = clamp(sdf(x, y, z) / max(g[3], .5), -h * .5, h * .5);
+    x -= g[0] * d; y -= g[1] * d; z -= g[2] * d;
+    const g2 = grad(x, y, z);
+    vid[id(i, j, k)] = pos.length / 3; pos.push(x, y, z); nor.push(g2[0], g2[1], g2[2]);
+  }
+  const st = [1, nx, nx * ny];
+  for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+    const o = id(i, j, k), s = f[o] < 0;
+    for (let a = 0; a < 3; a++) {
+      if (s === (f[o + st[a]] < 0)) continue;
+      const u = st[(a + 1) % 3], w = st[(a + 2) % 3];
+      const q = [vid[o - u - w], vid[o - w], vid[o], vid[o - u]];
+      if (q.some(t => t < 0)) continue;
+      s ? idx.push(q[0], q[1], q[2], q[0], q[2], q[3]) : idx.push(q[0], q[2], q[1], q[0], q[3], q[2]);
+    }
+  }
+  return { pos, nor, idx };
+}
+
+const geoCache = {};
+const buildGeometry = h => geoCache[h] ||= makeGeometry(h);
+function makeGeometry(h) {
+  const { pos, nor, idx } = polygonize(h), N = pos.length / 3;
+  const si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), part = new Float32Array(N * 3);
+  for (let v = 0; v < N; v++) {
+    const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+    const ds = prims.map(p => dPrim(x, y, z, p)), m = min(...ds), w = new Float32Array(BONES.length);
+    ds.forEach((d, i) => { const b = prims[i].b, q = exp(-(d - m) / .045); if (q > w[b]) w[b] = q; });
+    // ขากรรไกร: แบ่งตามแนวปากให้เนียนตรงมุมปาก
+    const hd = w[BI.head] + w[BI.jaw];
+    const j = sstep(-.02, .13, lipU(z) + (lipL(z) - lipU(z)) * .5 - y) * sstep(.36, .66, z);
+    w[BI.jaw] = hd * j; w[BI.head] = hd * (1 - j);
+    const top = [...w].map((q, i) => [q, i]).sort((a, b) => b[0] - a[0]).slice(0, 4), S = top.reduce((a, t) => a + t[0], 0);
+    top.forEach(([q, i], t) => { si[v * 4 + t] = i; sw[v * 4 + t] = q / S; });
+    let limb = 0, all = 0; w.forEach((q, i) => { all += q; if (i >= BI.thighL) limb += q; });
+    part[v * 3] = limb / all; part[v * 3 + 1] = hd / all;
+    let oc = 0; for (const [d, k] of [[.05, 3.2], [.13, 1.7], [.28, .85]]) oc += k * max(0, d - sdf(x + nor[v * 3] * d, y + nor[v * 3 + 1] * d, z + nor[v * 3 + 2] * d)); part[v * 3 + 2] = clamp(1 - oc, 0, 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+  g.setAttribute('aPart', new THREE.BufferAttribute(part, 3));
+  g.setIndex(idx);
+  return g;
+}
+
+/* ---------- เท็กซ์เจอร์หนัง: R=ความนูนเกล็ด G=ค่าสุ่มรายเกล็ด B=ด่างละเอียด ---------- */
+let skinTex;
+export function skinTexture() {
+  if (skinTex) return skinTex;
+  const N = 512, C = 24, px = new Uint8Array(N * N * 4); let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const P = Array.from({ length: C * C }, (_, i) => [(i % C) + ((i / C | 0) % 2 ? .5 : 0) + (rnd() - .5) * .62, (i / C | 0) + (rnd() - .5) * .62 + .5, rnd(), .75 + rnd() * .5]);
+  const L = [8, 16, 32, 64, 128].map(n => ({ n, v: Float32Array.from({ length: n * n }, rnd) }));
+  const noise = (u, v) => { let s = 0, a = .5; for (const { n, v: g } of L) { const x = u * n, y = v * n, i = x | 0, j = y | 0, f = x - i, h = y - j, e = f * f * (3 - 2 * f), k = h * h * (3 - 2 * h), q = (I, J) => g[(I % n) + n * (J % n)]; s += a * ((q(i, j) * (1 - e) + q(i + 1, j) * e) * (1 - k) + (q(i, j + 1) * (1 - e) + q(i + 1, j + 1) * e) * k); a *= .5; } return s; };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = x / N * C, v = y / N * C, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, id = 0;
+    for (let J = -2; J <= 2; J++) for (let I = -2; I <= 2; I++) { const c = P[((i + I + C) % C) + C * ((j + J + C) % C)], bi = i + I, bj = j + J, mx = c[0] - ((i + I + C) % C) + bi, my = c[1] - ((j + J + C) % C) + bj, d = hypot(mx - u, my - v) / c[3]; if (d < a) { b = a; a = d; id = c[2]; } else if (d < b) b = d; }
+    const n = noise(x / N, y / N), g = sstep(.0, .3, b - a), dome = g * (.62 + .38 * (1 - min(1, a * a * 1.6))), o = (y * N + x) * 4;
+    px[o] = 255 * clamp(dome * .9 + (n - .5) * .3, 0, 1); px[o + 1] = 255 * id; px[o + 2] = 255 * clamp((n - .5) * 2.2 + .5, 0, 1); px[o + 3] = 255;
+  }
+  const t = skinTex = new THREE.DataTexture(px, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
+
+/* ---------- ลาย: วัดจากภาพด้านข้างโดยตรง [px,py ปลายแหลม, px,py สันหลัง, กว้างปลาย, กว้างสัน] ---------- */
+const Z = px => (750 - px) / 100, Y = py => (1206 - py) / 100;
+const STRIPES = [
+  [716, 976, 747, 950, .015, .1], [714, 988, 762, 990, .01, .125], [714, 1008, 762, 1026, .01, .1],
+  [724, 1046, 755, 1034, .015, .035], [722, 1058, 756, 1046, .02, .045],
+  [722, 1072, 748, 1050, .03, .06], [738, 1087, 768, 1052, .045, .1], [760, 1090, 790, 1062, .055, .1],
+  [778, 1096, 806, 1074, .05, .085], [803, 1105, 814, 1086, .035, .07],
+  [818, 1112, 823, 1090, .04, .065], [835, 1112, 839, 1094, .04, .06], [852, 1110, 855, 1092, .035, .055],
+  [866, 1106, 866, 1088, .03, .045], [879, 1100, 876, 1084, .025, .035], [890, 1095, 886, 1078, .02, .03],
+  [641, 968, 643, 945, .025, .085],
+  [761, 1098, 763, 1098, .035, .035], [781, 1103, 783, 1103, .025, .025], [708, 1003, 710, 1004, .03, .03],
+  [700, 1001, 701, 1001, .018, .018], [713, 994, 713, 995, .012, .012], [626, 965, 627, 965, .028, .028], [625, 978, 625, 979, .014, .014],
+];
+
+export function makeSkinMaterial(colors = {}) {
+  const c = { base: '#b8642a', dark: '#542113', cream: '#cfae7c', mouth: '#5a1713', ...colors };
+  const mat = new THREE.MeshStandardMaterial({ roughness: .7, metalness: 0 });
+  mat.onBeforeCompile = s => {
+    for (const k in c) s.uniforms['u_' + k] = { value: new THREE.Color(c[k]) };
+    s.uniforms.uDirt = mat.userData.dirt; s.uniforms.uBlush = mat.userData.blush; s.uniforms.uT = { value: skinTexture() };
+    s.uniforms.uS = { value: STRIPES.map(q => new THREE.Vector4(Z(q[0]), Y(q[1]), Z(q[2]), Y(q[3]))) };
+    s.uniforms.uW = { value: STRIPES.map(q => new THREE.Vector2(q[4], q[5])) };
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec3 aPart; varying vec3 vR; varying vec3 vRN; varying vec3 vP;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vR = position; vRN = normal; vP = aPart;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vR; varying vec3 vRN; varying vec3 vP; uniform sampler2D uT;
+      vec4 tri(vec3 q,vec3 w){return texture2D(uT,q.zy)*w.x+texture2D(uT,q.xz)*w.y+texture2D(uT,q.xy)*w.z;}
+      // ความสูงผิว: เกล็ดเล็กทั้งตัว เกล็ดใหญ่ที่หัว/สันหลัง รอยย่นตามคอและข้อ
+      float skinH(vec3 p,vec3 w,float big,float soft,float wr){
+        float a=tri(p*1.75,w).r*.55, b=tri(p*.8+.37,w).r*1.25; float n=tri(p*.55,w).b;
+        float k=abs(fract(p.y*8.5+p.z*2.+n*2.4)-.5)*2.; float f=abs(fract(p.y*21.+p.z*7.+n*4.)-.5)*2.;
+        return mix(a,b+a*.25,big)*soft-wr*(1.6*(1.-smoothstep(0.,.34,k))+.6*(1.-smoothstep(0.,.4,f))); }
+      uniform vec3 u_base,u_dark,u_cream,u_mouth;
+      uniform float uDirt; uniform float uBlush; uniform vec4 uS[${STRIPES.length}]; uniform vec2 uW[${STRIPES.length}];
+      float ss(float a,float b,float v){return smoothstep(a,b,v);}
+      float dots(vec2 p,vec2 c,vec2 r){return 1.-ss(.8,1.1,length((p-c)/r));}`)
+      .replace('#include <color_fragment>', `
+      vec3 p=vR; vec3 n=normalize(vRN); float ax=abs(p.x), limb=vP.x, head=vP.y;
+      vec3 tw=pow(abs(n),vec3(5.)); tw/=tw.x+tw.y+tw.z;
+      vec4 t1=tri(p*1.75,tw), t2=tri(p*.8+.37,tw), t3=tri(p*.33+.11,tw);
+      float big=max(ss(.35,.8,n.y)*(1.-limb)*(1.-ss(.2,.7,head)*.0), head*ss(1.98,2.3,p.y)); big*=.85;
+      float soft=1.;
+      vec4 cell=mix(t1,t2,big);
+      float edge=(t1.g-.5)*.035+(t3.b-.5)*.05;
+      vec3 col=u_base*mix(.78,1.2,t3.b)*mix(.82,1.16,cell.g);
+      col=mix(col,vec3(.36,.27,.13),ss(.5,.8,t3.b)*.28);
+      col=mix(col,col*vec3(.66,.6,.58),ss(.3,1.,n.y)*.6);
+      // ลายหลัง
+      float st=0.;
+      for(int i=0;i<${STRIPES.length};i++){
+        vec2 a=uS[i].xy,b=uS[i].zw-a,q=p.zy-a; float t=clamp(dot(q,b)/max(dot(b,b),1e-5),0.,1.);
+        float d=length(q-b*t)-mix(uW[i].x,uW[i].y,t)+edge; st=max(st,1.-ss(-.022,.018,d));
+      }
+      st=max(st,(1.-ss(.045,.06,ax+.02*sin(p.z*40.)))*ss(.3,.5,n.y)*(1.-ss(.0,.1,p.z)));
+      st*=1.-ss(.45,.6,limb);
+      // ลายบนหัวระหว่างตา + คิ้ว
+      float cy=fract((p.z+.03)*2.7); float hw=.045+.16*ss(0.,.75,cy)*(1.-ss(.86,1.,cy));
+      hw=mix(hw,max(0.,.62*(1.16-p.z)),ss(.98,1.,p.z)); float up=ss(2.3,2.34,p.y)*ss(.05,.1,p.z)*ss(.15,.35,n.y);
+      st=max(st,(1.-ss(hw,hw+.012,ax))*up);
+      st=max(st,ss(2.54,2.56,p.y)*ss(.24,.27,ax)*ss(.55,.75,sin(p.z*42.))*.6);
+      // จุดที่ต้นขา
+      if(limb>.4){ vec2 q=vec2(p.z,p.y);
+        float o=max(dots(q,vec2(.17,.62),vec2(.032,.022)),dots(q,vec2(.19,.55),vec2(.032,.022)));
+        o=max(o,max(dots(q,vec2(.12,.5),vec2(.032,.022)),dots(q,vec2(.1,.57),vec2(.03,.02))));
+        o=max(o,max(dots(q,vec2(.05,.52),vec2(.03,.02)),dots(q,vec2(.16,.68),vec2(.03,.018))));
+        st=max(st,o*.9*ss(.3,.34,ax)); }
+      col=mix(col,u_dark*mix(.75,1.3,cell.g),clamp(st,0.,1.)*mix(.68,.92,cell.g));
+      // ท้องและใต้หางสีครีม
+      float wB=mix(.27,.37,ss(1.35,.6,p.y));
+      float belly=(1.-ss(wB-.02,wB+.04,ax+edge*1.6))*ss(.14,.16,p.z-.25*ss(.5,.9,p.y))*(1.-ss(1.62,1.66,p.y));
+      float under=(1.-ss(-.5,-.46,n.y+.0*p.z))*(1.-ss(.2,.3,p.z))*(1.-ss(.1,.3,head));
+      float bel=max(belly,under)*(1.-ss(.4,.5,limb))*(1.-ss(.75,.85,head)*step(1.5,p.y)*0.);
+      float ly=p.y+ax*ax*.55*step(0.,p.z); float seg=abs(fract((p.z>-.1?ly:p.z)*6.2)-.5);
+      vec3 cr=u_cream*mix(.78,1.1,t3.b)*mix(.86,1.08,t1.g)*(1.-.45*ss(.44,.49,seg)); 
+      col=mix(col,cr,bel);
+      // คางครีม
+      float jaw=(1.-ss(.95,1.06,edge*1.5+length((p.zy-vec2(.86,1.68))/vec2(.5,.285))))*step(1.4,p.y);
+      jaw=max(jaw,step(.8,p.z)*step(p.y,1.88)*step(1.35,p.y));
+      jaw*=ss(.3,.5,head); col=mix(col,u_cream*mix(.72,1.06,t3.b)*mix(.86,1.08,t1.g),jaw);
+      float lipd=abs(p.y-(1.96-.585*(p.z-.58))); col=mix(col,u_base*.8,(1.-ss(.012,.024,lipd))*step(.62,p.z)*step(1.4,p.y)*.8);
+      // ในปาก
+      vec3 cq=(p-vec3(0.,1.79,.7))/vec3(.42,.24,.57); float cav=1.-ss(1.02,1.06,length(cq));
+      float cut2=max(ss(.6,.85,n.y)*(1.-ss(.03,.06,lipd)), ss(.6,.85,-n.y)*(1.-ss(.03,.06,abs(p.y-(1.91+.38*(p.z-.95)*(p.z-.95))))))*step(.6,p.z);
+      cav=max(cav,cut2);
+      col=mix(col,mix(u_mouth*.45,u_mouth,ss(.35,.95,p.z)),cav*step(1.4,p.y));
+      // ฝ่าเท้าครีม
+      col=mix(col,u_cream,step(.5,limb)*ss(.6,.85,-n.y)*(1.-ss(.03,.06,p.y)));
+      // รูจมูก โคนเล็บ ปลายนิ้ว
+      col=mix(col,vec3(.05,.01,.008),1.-ss(.036,.052,length((vec3(ax,p.yz)-vec3(.19,2.245,1.42))*vec3(1.6,1.05,.55))));
+      float cut=ss(.2,.215,p.z-.0*ax)*(1.-ss(.17,.19,p.y));
+      col=mix(col,u_dark*.42,cut*step(.5,limb));
+      col=mix(col,u_dark*.4,(1.-ss(.87,.88,p.y))*step(.56,p.z)*step(.7,p.y)*step(.5,limb));
+      col=mix(col,vec3(.9,.16,.1),uBlush*.6*(1.-ss(.3,1.,length((vec3(ax,p.yz)-vec3(.42,2.03,1.))/vec3(.2,.13,.3)))));
+      float mud=sin(p.x*7.+1.3*sin(p.y*5.))*sin(p.y*6.+1.7*sin(p.z*4.))*sin(p.z*6.5+p.x*3.);
+      col=mix(col,vec3(.16,.085,.04),ss(.62-uDirt*.5,.66-uDirt*.5,abs(mud)+.12*(1.-p.y*.5))*step(.01,uDirt)*.85*(1.-cav));
+      // ร่องเกล็ดเข้ม + เงาในซอกตัว
+      float inM=cav*step(1.4,p.y); float groove=1.-ss(.05,.5,cell.r); col*=1.-.42*groove*(1.-inM);
+      soft=mix(1.,.45,max(bel,jaw))*(1.-inM);
+      float wr=ss(1.2,1.34,p.y)*(1.-ss(1.62,1.78,p.y))*(1.-head*.4)*.9; wr=max(wr,limb*ss(.3,.42,p.y)*(1.-ss(.5,.62,p.y))*.8); wr=max(wr,limb*step(.8,p.y)*step(.1,p.z)*ss(.95,1.,p.y)*(1.-ss(1.06,1.14,p.y))*.8); wr*=1.-bel*.75; wr*=1.-inM;
+      float ao=vP.z; col*=mix(vec3(.3,.2,.17),vec3(1.),ss(0.,.95,ao));
+      float seam=(bel*.9)*ss(.4,.5,seg);
+      diffuseColor.rgb=col;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(.62,.86,groove),.24,inM);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec3 px=dFdx(vR),py=dFdy(vR); float h0=skinH(p,tw,big,soft,wr)-seam*2.;
+        vec2 dH=vec2(skinH(p+px,tw,big,soft,wr),skinH(p+py,tw,big,soft,wr))-h0-seam*2.; dH*=.0125;
+        vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float det=dot(sx,r1)*faceDirection;
+        normal=normalize(abs(det)*normal-sign(det)*(dH.x*r1+dH.y*r2)); }`);
+  };
+  mat.userData.dirt = { value: 0 }; mat.userData.blush = { value: 0 };
+  return mat;
+}
+
+function eyeMaterial(uni) {
+  const m = new THREE.MeshStandardMaterial({ roughness: .08 });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, uni);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=normalize(position);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vD; uniform vec3 uGaze; uniform float uLid; uniform vec3 uSkin; uniform vec3 uMood; vec3 lidSkin(float v,float h){float k=abs(fract(v*5.5+h*h*.35)-.5)*2.; return uSkin*(.62+.42*smoothstep(0.,.45,k))*(.9+.1*sin(h*60.)*sin(v*70.));}')
+      .replace('#include <color_fragment>', `
+      vec3 d=normalize(vD), g=normalize(uGaze); float a=acos(clamp(dot(d,g),-1.,1.));
+      vec3 c=mix(vec3(.80,.74,.64),vec3(.62,.36,.26),smoothstep(1.05,1.5,a));
+      vec3 e1=normalize(cross(vec3(0.,1.,0.),g)),e2=cross(g,e1); float an=atan(dot(d,e2),dot(d,e1));
+      float fib=.5+.5*sin(an*46.+3.*sin(an*13.))*sin(an*21.+a*9.); vec3 iris=mix(vec3(.42,.16,.03),vec3(.85,.46,.10),fib*smoothstep(.68,.5,a)); iris*=1.-.75*smoothstep(.56,.67,a); iris*=mix(.55,1.15,smoothstep(.35,-.45,d.y-g.y));
+      c=mix(iris,c,smoothstep(.66,.69,a)); c=mix(vec3(.01),c,smoothstep(.49,.53,a));
+      vec3 r=normalize(cross(vec3(0.,1.,0.),g)), u=cross(g,r); vec2 q=vec2(dot(d,r),dot(d,u));
+      float gl=1.-smoothstep(.9,1.1,length((q-vec2(.0,.2))/vec2(.09,.15)));
+      gl=max(gl,(1.-smoothstep(.8,1.2,length((q-vec2(.18,-.22))/.06)))*.7);
+      c=mix(c,vec3(1.3),gl*step(a,1.2));
+      float hx=dot(d,r); float lid=d.y-.16*d.z+uMood.x*(d.z-uMood.z*d.x)*.42+uMood.y*hx*hx*.75+max(0.,-uMood.x)*.2-uLid; c=mix(c,vec3(.12,.03,.01),smoothstep(-.07,-.05,lid)); c=mix(c,lidSkin(lid,hx),smoothstep(-.02,0.,lid)); float lowL=-.33-(uLid+.28)*3.5; c=mix(c,lidSkin(lid,hx),1.-smoothstep(lowL-.015,lowL+.005,lid+uLid));
+      diffuseColor.rgb=c;`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.75,max(step(0.,lid),step(lid+uLid,lowL)));');
+  };
+  return m;
+}
+
+/* ---------- ประกอบร่าง ---------- */
+export function createRex({ detail = .022, colors } = {}) {
+  const group = new THREE.Group(), bones = {}, rest = {};
+  for (const [n, par, p] of BONES) {
+    const b = bones[n] = new THREE.Bone(); b.name = n; rest[n] = p;
+    const q = par ? rest[par] : [0, 0, 0]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    (par ? bones[par] : group).add(b);
+  }
+  group.updateMatrixWorld(true);
+  const mesh = new THREE.SkinnedMesh(buildGeometry(detail), makeSkinMaterial(colors));
+  mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+  group.add(mesh); mesh.bind(new THREE.Skeleton(BONES.map(b => bones[b[0]])));
+
+  const attach = (bone, m, x, y, z) => { const r = rest[bone]; m.position.set(x - r[0], y - r[1], z - r[2]); m.castShadow = true; bones[bone].add(m); return m; };
+  const ivory = new THREE.MeshStandardMaterial({ color: '#e2cda0', roughness: .32 }), horn = new THREE.MeshStandardMaterial({ color: '#8d7758', roughness: .42 });
+  // ฟัน/เล็บ: กรวยปลายมน
+  const spike = (r, h) => new THREE.LatheGeometry([[.0, -.25], [.8, -.2], [1, 0], [.86, .3], [.58, .62], [.28, .88], [0, 1]].map(([a, b]) => new THREE.Vector2(a * r, b * h)), 12);
+  const T = [spike(.031, .082), spike(.025, .055)];
+  const lowTeeth = [], upTeeth = [];
+  const tooth = (bone, up, ang, big) => {
+    const sx = Math.sin(ang), cz = Math.cos(ang), lip = up ? lipU : lipL;
+    let r = 1.2, y = 0, x = 0, z = 0;
+    for (; r > .1; r -= .006) { x = sx * r; z = .7 + cz * r; y = lip(z); if (z < 1.7 && solid(x, y + (up ? .03 : -.03), z) < -.06) break; }
+    if (z < .68) return;
+    const m = new THREE.Mesh(T[big ? 0 : 1], ivory);
+    (up ? upTeeth : lowTeeth).push(m);
+    attach(bone, m, x, y + (up ? .012 : -.012), z);
+    m.rotation.set(up ? Math.PI : 0, 0, 0); m.rotation.z += (up ? 1 : -1) * sx * .12;
+  };
+  for (let i = -14; i <= 14; i++) { tooth('head', true, i * .135, i % 2 === 0); tooth('jaw', false, i * .135, i % 2 !== 0); }
+  const claw = spike(.068, .155);
+  for (const [s, L] of [[1, 'L'], [-1, 'R']]) for (const t of [-1, 0, 1]) {
+    const m = attach('foot' + L, new THREE.Mesh(claw, horn), s * .425 + t * .125, .066, .235 - Math.abs(t) * .035);
+    m.rotation.set(Math.PI / 2 + .14, 0, -t * .22); m.scale.set(1, 1, .92);
+  }
+  // ลิ้น
+  const tg = new THREE.SphereGeometry(1, 28, 18), tp = tg.attributes.position;
+  for (let i = 0; i < tp.count; i++) { const x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i); tp.setY(i, y - .35 * exp(-x * x * 60) * max(y, 0) + .3 * z * z * (z > 0 ? 1 : 0)); }
+  tg.computeVertexNormals();
+  const tongue = attach('jaw', new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ color: '#8f3a36', roughness: .3, bumpMap: skinTexture(), bumpScale: 1.5 })), 0, 1.7, .8);
+  tongue.scale.set(.25, .085, .36); tongue.rotation.x = .38;
+  // ตา
+  const eyes = [1, -1].map(s => {
+    const uni = { uGaze: { value: new THREE.Vector3(s * .48, .02, .87) }, uLid: { value: 1.2 }, uMood: { value: new THREE.Vector3(0, 0, s) }, uSkin: { value: new THREE.Color(colors?.base || '#a85a28') } };
+    const e = attach('head', new THREE.Mesh(new THREE.SphereGeometry(EYE.r, 40, 28), eyeMaterial(uni)), s * EYE.c[0], EYE.c[1], EYE.c[2]);
+    e.castShadow = false; return { mesh: e, uni, s };
+  });
+  const bt = skinTexture().clone(); bt.repeat.set(1.4, .5); bt.needsUpdate = true; const browMat = new THREE.MeshStandardMaterial({ color: colors?.base || '#a85a28', roughness: .72, bumpMap: bt, bumpScale: 3 });
+  const brows = [1, -1].map(s => { const c = new THREE.CatmullRomCurve3([[-.2, -.035, -.05], [-.07, .02, .02], [.07, .02, .02], [.2, -.035, -.05]].map(q => new THREE.Vector3(...q))); const m = new THREE.Mesh(new THREE.TubeGeometry(c, 20, .062, 12), browMat); for (const e of [-1, 1]) { const q = new THREE.Mesh(new THREE.SphereGeometry(.062, 12, 10), browMat); q.position.set(e * .2, -.035, -.05); m.add(q); } attach('head', m, s * .37, 2.46, .87); m.rotation.order = 'YXZ'; m.visible = false; return { m, s, y: m.position.y }; });
+  const restPos = Object.fromEntries(Object.entries(bones).map(([k, b]) => [k, b.position.clone()]));
+  return {
+    group, bones, mesh, eyes, tongue,
+    resetPose() { for (const k in bones) { bones[k].rotation.set(0, 0, 0); bones[k].position.copy(restPos[k]); bones[k].scale.setScalar(1); } },
+    dirt(v) { mesh.material.userData.dirt.value = v; },
+    // tilt: + โกรธ, - เศร้า; smile: ตายิ้มโค้ง ^
+    mood(tilt, smile) { for (const e of eyes) { e.uni.uMood.value.x = tilt; e.uni.uMood.value.y = smile; } const k = clamp(Math.abs(tilt) * 1.6, 0, 1); for (const b of brows) { b.m.visible = k > .03; b.m.scale.set(max(.01, k), max(.01, k * .72), max(.01, k * .5)); b.m.rotation.set(-.25, b.s * .55, b.s * .55 * tilt); b.m.position.y = b.y - .06 * max(tilt, 0) * k + .05 * max(-tilt, 0); } },
+    blush(v) { mesh.material.userData.blush.value = v; },
+    jaw(open, shut = 0) { bones.jaw.rotation.x = -.34 * (1 - open) - .13 * shut; const q = (.25 + .75 * clamp(open * 2, 0, 1)) * (1 - shut) + .01; for (const m of upTeeth) m.scale.y = 1.01 - shut; for (const m of lowTeeth) m.scale.y = q; },
+    look(x, y) { for (const e of eyes) e.uni.uGaze.value.set(e.s * .48 + x, .02 + y, .87); },
+    lid(open, wink = 0) { for (const e of eyes) e.uni.uLid.value = -.28 + open * (e.s > 0 ? 1 - wink : 1) * 1.45; },  // 0 หลับ, 1 ลืม
+  };
+}
