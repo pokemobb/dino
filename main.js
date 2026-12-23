@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createRex } from './rex.js?v=1797999278';
-import { createGarden } from './garden.js?v=1797999278';
-import { CAVE, FEED, toCave, fromCave } from './home.js?v=1797999278';
-import { createLens } from './post.js?v=1797999278';
-import { createSoft } from './soft.js?v=1797999278';
-import { LK, AX, shoreQ, along, lakePt, footY, nearLake } from './lake.js?v=1797999278';
-import { caustic, wet, TOP } from './under.js?v=1797999278';
-import { createJoints } from './fishjoint.js?v=1797999278';
-import { createButterfly } from './butterfly.js?v=1797999278';
-import { createSound } from './sound.js?v=1797999278';
+import { createRex } from './rex.js?v=1798001008';
+import { createGarden } from './garden.js?v=1798001008';
+import { CAVE, FEED, toCave, fromCave } from './home.js?v=1798001008';
+import { createLens } from './post.js?v=1798001008';
+import { createSoft } from './soft.js?v=1798001008';
+import { LK, AX, shoreQ, along, lakePt, footY, nearLake } from './lake.js?v=1798001008';
+import { caustic, wet, TOP } from './under.js?v=1798001008';
+import { createJoints } from './fishjoint.js?v=1798001008';
+import { createButterfly } from './butterfly.js?v=1798001008';
+import { createSound } from './sound.js?v=1798001008';
 
 const $ = s => document.querySelector(s), { sin, cos, min, max, PI, abs, exp } = Math;
 const clamp = (v, a, b) => min(max(v, a), b), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -28,6 +28,13 @@ function decay() {
 decay();
 
 /* ---------- ฉาก ---------- */
+// เงานุ่มแบบแดดลอดใบไม้: ใกล้จุดสัมผัสคม ยิ่งห่างยิ่งฟุ้ง
+{ const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragment', a = C[k].indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'), b = C[k].indexOf('#elif defined( SHADOWMAP_TYPE_VSM )'); if (a > 0 && b > a) C[k] = C[k].slice(0, a) + `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+  { float an = 6.2832 * fract( 52.9829 * fract( dot( gl_FragCoord.xy, vec2( .06711, .00584 ) ) ) ), zb = 0., nb = 0.;
+    for ( int i = 0; i < 6; i ++ ) { float t = an + float( i ) * 2.4, q = sqrt( ( float( i ) + .5 ) / 6. ) * .024, z = unpackRGBAToDepth( texture2D( shadowMap, shadowCoord.xy + q * vec2( cos( t ), sin( t ) ) ) ); if ( z < shadowCoord.z ) { zb += z; nb += 1.; } }
+    if ( nb > 0. ) { float w = clamp( ( shadowCoord.z - zb / nb ) * .5, .0028, .030 ), sm = 0.;
+      for ( int i = 0; i < 14; i ++ ) { float t = an + float( i ) * 2.4, q = sqrt( ( float( i ) + .5 ) / 14. ) * w; sm += texture2DCompare( shadowMap, shadowCoord.xy + q * vec2( cos( t ), sin( t ) ), shadowCoord.z - w * .04 ); } shadow = sm / 14.; } }
+` + C[k].slice(b); }
 const canvas = $('#c'), R = new THREE.WebGLRenderer({ canvas, antialias: true });
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, .1, 120);
@@ -135,12 +142,12 @@ const fx = (cls, txt, at) => { const e = document.createElement('span'); e.class
 
 /* ---------- พฤติกรรม ---------- */
 let face = false, aim = .5, sheet = false, st = 'idle', T = 0, wait = 2.5, goal = null, phase = 0, next = null;
-const DUR = { stern: 5.5, roar: 1.8, eat: 7.2, bath: 5, play: 5.2, drink: 4.6, look: 3.6, run: 6, jump: 1.7, land: 2.6, fall: 4.2, bite: 1.9, tail: 1.7, hurt: 2, dizzy: 4, wake: 4.2, beg: 5.2, sit: 5, laugh: 4, love: 4, cry: 4.5, sad: 4, wink: 1.6, hide: 7.4, curious: 3.6, surprise: 2.6, friend: 9, angry: 4, happy: 4, lonely: 5.5, sick: 7, yawn: 2.8, doze: 4.6, belly: 9, turn: 3, soak: 14, float: 16, leaf: 21, emerge: 1.5, shake: 1.9 };
+const DUR = { stern: 5.5, roar: 1.8, eat: 7.2, bath: 5, play: 5.2, drink: 4.6, look: 3.6, run: 6, jump: 1.7, land: 2.6, fall: 4.2, bite: 1.9, tail: 1.7, hurt: 2, dizzy: 4, wake: 4.2, beg: 5.2, sit: 5, laugh: 4, love: 4, cry: 4.5, sad: 4, wink: 1.6, hide: 7.4, curious: 3.6, surprise: 2.6, friend: 9, angry: 4, happy: 4, lonely: 5.5, sick: 7, yawn: 2.8, doze: 4.6, belly: 9, turn: 3, soak: 14, float: 16, leaf: 21, emerge: 1.5, shake: 1.9, fright: 1.15, cower: 12 };
 const CARE = ['eat', 'bath', 'play'], busy = () => CARE.includes(st);
 const POSES = [['look', 'มองรอบ ๆ'], ['walk', 'เดิน'], ['run', 'วิ่ง'], ['chase', 'ไล่ผีเสื้อ'], ['jump', 'กระโดด'], ['land', 'ลงพื้น'], ['fall', 'ล้ม'], ['turn', 'หมุนตัว'], ['roar', 'คำราม'], ['bite', 'งับ'], ['tail', 'ฟาดหาง'], ['hurt', 'เจ็บ'], ['dizzy', 'เวียนหัว'], ['sit', 'นั่ง'], ['laugh', 'หัวเราะ'], ['wink', 'ขยิบตา'], ['love', 'รักเลย'], ['happy', 'ดีใจ'], ['stern', 'เคร่งขรึม'], ['angry', 'โกรธ'], ['lonely', 'เหงา'], ['sick', 'ป่วย'], ['beg', 'หิว'], ['sad', 'งอน'], ['cry', 'ร้องไห้'], ['belly', 'เกาพุง'], ['hide', 'ซ่อนแอบ'], ['surprise', 'จ๊ะเอ๋'], ['soak', 'แช่น้ำ'], ['float', 'ลอยตัว'], ['leaf', 'นอนบนใบไม้'], ['dive', 'ดำน้ำ'], ['curious', 'สงสัย'], ['friend', 'เล่นกับเพื่อน'], ['drink', 'กินน้ำ'], ['eat', 'กินเนื้อ'], ['bath', 'อาบน้ำ'], ['play', 'เล่นบอล'], ['yawn', 'หาว'], ['doze', 'สัปหงก'], ['sleep', 'หลับ'], ['wake', 'ตื่นนอน']];
 const LINES = { beg: 'หิวแล้วอะ…', roar: 'โฮกกก!', bite: 'งั่ม!', hurt: 'โอ๊ย!', dizzy: 'โลกหมุน…', laugh: 'ฮ่า ๆ ๆ', love: 'รักที่สุดเลย', cry: 'ฮือ…', sad: 'งอนแล้ว', fall: 'หวา!', wake: 'หาว… ตื่นแล้ว', belly: 'เกาพุงหน่อย', drink: 'สดชื่น!', wink: 'วิ้ง!', hide: 'หาเราไม่เจอหรอก', curious: 'อันนี้อะไรน้า', surprise: 'จ๊ะเอ๋!', friend: 'เพื่อนมาแล้ว!', yawn: 'ฮ้าาาว', angry: 'ฮึ่ม! โมโหแล้วนะ', happy: 'เย้! ดีใจจัง', lonely: 'ไม่มีใครเล่นด้วยเลย…', sick: 'ไม่สบายอะ… ฮัดชิ่ว' };
 // อิริยาบถของแต่ละท่า: ยืน นั่ง คว่ำ หงาย (ไม่ระบุ = ยืน, any = ทำได้ทั้งยืนและนั่ง)
-const POST = { lonely: 'sit', sick: 'sit', yawn: 'sit', doze: 'sit', sit: 'sit', dizzy: 'sit', laugh: 'sit', love: 'sit', cry: 'sit', wake: 'sit', belly: 'supine', soak: 'prone', float: 'supine', sleep: 'prone', idle: 'any', look: 'any', wink: 'any', sad: 'any', hurt: 'any' };
+const POST = { fright: 'any', cower: 'sit', lonely: 'sit', sick: 'sit', yawn: 'sit', doze: 'sit', sit: 'sit', dizzy: 'sit', laugh: 'sit', love: 'sit', cry: 'sit', wake: 'sit', belly: 'supine', soak: 'prone', float: 'supine', sleep: 'prone', idle: 'any', look: 'any', wink: 'any', sad: 'any', hurt: 'any' };
 const MUST = ['jump', 'land', 'fall', 'tail', 'turn', 'bite', 'eat', 'bath', 'play', 'hide', 'surprise', 'friend', 'dive', 'swim', 'emerge', 'shake', 'leaf'];   // ท่าที่ต้องเล่นให้จบก่อนต่อท่าใหม่
 let queue = [], tour = false;
 // ผีเสื้อ
@@ -152,7 +159,7 @@ function perform(k) {
   queue = []; start(k); ui();
 }
 // ที่ประจำ: ปากถ้ำ ก้นถ้ำ ที่นอน และจุดยืนกิน
-const spot3 = (lz, lx = 0) => fromCave(lx, lz), MOUTH = spot3(3.1), DEEP = spot3(-1.05), BED = spot3(-.4), feedAt = new THREE.Vector3(FEED.x, 0, FEED.z);
+const spot3 = (lz, lx = 0) => fromCave(lx, lz), MOUTH = spot3(3.1), DEEP = spot3(-1.05), BED = spot3(-.4), NEST = spot3(.08), feedAt = new THREE.Vector3(FEED.x, 0, FEED.z);
 let route = [], after = null, pace = .95, dish = false, dishT = 9, loopN = 0, toBed = false;
 const far = (x, z) => Math.hypot(G.position.x - x, G.position.z - z), inCave = () => { const [a, b] = toCave(G.position.x, G.position.z); return abs(a) < 2.2 && b < 2.7; };
 const atBed = () => far(BED.x, BED.z) < .5 && abs(angTo(G.rotation.y, CAVE.yaw)) < .7, hungry = () => S.food < 35;
@@ -211,12 +218,14 @@ const CUES = {
   hide: [[.35, 'rustle'], [1.4, 'rustle', soft], [3.6, 'rustle', soft], [5.35, 'rustle', { gain: 1.2 }], [5.5, 'bark'], [6.3, 'laugh', { gain: .7 }]], friend: [[.7, 'chirp'], [1.5, 'pal'], [2.5, 'joy'], [3.5, 'pal'], [4.7, 'laugh'], [5.8, 'pal', { rate: 1.1 }], [6.7, 'joy'], ...every(2.4, 6.9, .9666, 'step', soft)],
   angry: [[.1, 'growl'], [.95, 'bark'], [1.75, 'snort'], [2.3, 'growl', { rate: 1.1 }], [3.2, 'snort'], ...every(.37, 3.4, .3696, 'thud', { gain: .33 })], happy: [[.25, 'joy'], [1.45, 'laugh', { gain: .8 }], [2.7, 'joy', { rate: 1.08 }], ...every(.604, 3.5, .604, 'step', soft)],
   lonely: [[.8, 'whine', { rate: .92 }], [2.95, 'sigh', { gain: 1.3 }], [3.9, 'whine', { gain: .6, rate: .85 }]], sick: [[1, 'sniff'], [2, 'whine', { gain: .5, rate: .8 }], [3.2, 'sniff'], [4.15, 'inhale'], [4.66, 'sneeze', { far: .35 }], [5.6, 'sniff']],
-  yawn: [[.3, 'yawn']], doze: [[.3, 'snore', soft], [2.6, 'snore', { gain: .7 }]], wake: [[.4, 'yawn'], [3, 'chirp']],
+  cower: [[.9, 'whine', { gain: .3 }], [4.6, 'whine', { gain: .22, rate: .92 }], [8.2, 'sniff'], [10.4, 'mrrp', soft]], yawn: [[.3, 'yawn']], doze: [[.3, 'snore', soft], [2.6, 'snore', { gain: .7 }]], wake: [[.4, 'yawn'], [3, 'chirp']],
 };
+snd.heard = () => { scare.wait = .6; }; snd.stir = () => { if (!S.sleep && !dv.on) scare.t = 3.2; };   // ได้ยินคำรามก็หนี ได้ยินเสียงบุกป่าก็ทำหน้าหวั่น ๆ
 let sSt = '', sT = 0, sPh = 0, sBr = 0, sIdle = 7;
 function sounds(dt, t) {
   if (st !== sSt || T < sT) { sSt = st; sT = -1; } for (const [q, k, o] of CUES[st] || []) if (q > sT && q <= T) snd.play(k, o); sT = T;
-  const p = Math.floor(phase / PI); if (p !== sPh) { sPh = p; if (gw < .4) ; else if (st === 'walk') snd.play('step', { gain: .55 }); else if (st === 'run') snd.play('step', { gain: 1, rate: .9 }); else if (st === 'turn') snd.play('step', { gain: .4 }); }
+  // เสียงฝีเท้าตอนเดินและวิ่งดังตอนเท้าแตะพื้นจริง ดู tread() ใน imprint
+  const p = Math.floor(phase / PI); if (p !== sPh) { sPh = p; if (gw < .4) ; else if (lvl < -.06 && !dv.on && dv.fl < .02 && vel > .2) { const L = p & 1 ? 'R' : 'L'; B['foot' + L].getWorldPosition(IP); tread(L); } else if (st === 'turn' && vel < .2) snd.play('step', { gain: .4 }); }
   if (st === 'sleep' && T > .5) { const b = sin(t * 1.4 + PI / 2) > 0 ? 1 : 0; if (b !== sBr) { sBr = b; snd.play(b ? 'snore' : 'exhale', { gain: b ? .75 : 1 }); } }
   if (st === 'idle') { sIdle -= dt; if (sIdle < 0) { sIdle = 7 + Math.random() * 9; snd.play(mood() < 30 ? pick(['whine', 'sigh']) : pick(['sniff', 'grunt', 'mrrp', 'purr']), { gain: .4 }); } }
   snd.ambient(dt, night); snd.under(dv.on);
@@ -233,6 +242,16 @@ function act(k) {
   else perform({ food: 'eat', clean: 'bath', joy: pick(['play', 'play', 'hide', 'friend']), energy: 'wake' }[k]); save(); ui();
 }
 
+// ได้ยินเสียงคำรามจากในป่า: สะดุ้ง วิ่งเข้าถ้ำ หมอบตัวสั่น แล้วค่อย ๆ โผล่ออกมา
+const scare = { k: 0, to: 0, t: 0, wait: 0, pend: 0 };
+const hideIn = () => { toBed = true; walkTo([DEEP.clone(), NEST.clone()], () => { go('cower'); face = true; say('กลัวจัง…'); ui(); }, 1.6); };
+function flee() { say('ไปหลบก่อน!', 2); if (inCave()) return hideIn(); walkTo([MOUTH.clone()], hideIn); go('run'); ui(); }
+function scared(dt) {
+  if (scare.wait > 0 && (scare.wait -= dt) <= 0) { scare.t = 2.4; if (!S.sleep && !dv.on) { snd.play('yelp', { gain: .4 }); if (tour || wet2()) say('เสียงอะไรน่ะ…'); else scare.pend = 10; } }
+  if (scare.pend > 0) { scare.pend -= dt; if (S.sleep || tour || wet2()) scare.pend = 0; else if (!MUST.includes(st)) { scare.pend = 0; if (chase.on) endChase(); route = []; goal = after = null; queue = []; toBed = false; face = false; go('fright'); say('เสียงอะไรน่ะ!', 1.6); ui(); } }
+  if (st === 'fright' && T > DUR.fright - .05) flee();
+  scare.t -= dt; const on = scare.t > 0 || st === 'fright' || st === 'cower' || after === hideIn || toBed && pace === 1.6; scare.k += ((on && !S.sleep ? 1 : 0) - scare.k) * (1 - exp(-dt * (on ? 9 : 1.6)));
+}
 function finish() {
   if (st === 'eat') { S.food = min(100, S.food + 35); S.clean = max(5, S.clean - 4); }
   if (st === 'bath') S.clean = 100;
@@ -315,6 +334,8 @@ function pose(t, dt) {
   // หายใจ: วิ่งแล้วหอบ พักแล้วค่อยช้าลง / ตามองเป็นจังหวะ แล้วหัวหันตาม
   puff += ((st === 'run' ? 1 : ['jump', 'land', 'happy', 'friend', 'play', 'angry'].includes(st) ? .6 : 0) - puff) * (1 - exp(-dt * (st === 'run' ? .5 : .22))); bph += dt * (1.7 + 5 * puff); const br = st === 'sleep' ? sin(t * 1.4) : sin(bph) * (1 + .5 * puff);
   if ((sac.t -= dt) < 0) { sac.t = .5 + Math.random() * 2.4; if (Math.random() < .3) bk.wait = min(bk.wait, .02); sac.x = (Math.random() - .5) * .62; sac.y = (Math.random() - .42) * .24; }
+  // หัวหันตามสายตาแบบมีน้ำหนัก: ตาไปก่อน หัวค่อยเร่งแล้วค่อยหยุด
+  for (const q of ['x', 'y']) { const v = 'v' + q, h = 'h' + q, w = 7.5; sac[v] = (sac[v] || 0) + (w * w * (sac[q] - (sac[h] || 0)) - 2 * w * (sac[v] || 0)) * dt; sac[h] = (sac[h] || 0) + sac[v] * dt; }
   if ((sway.t -= dt) < 0) { sway.t = 2.6 + Math.random() * 4; sway.to = (sway.to > 0 ? -1 : 1) * (.35 + Math.random() * .65); } sway.x += (sway.to - sway.x) * (1 - exp(-dt * 1.7));
   if ((fl.t -= dt) < 0) { fl.t = 1.6 + Math.random() * 4; fl.k = 0; fl.s = Math.random() < .5 ? -1 : 1; } fl.k += dt; const flick = fl.s * sin(fl.k * 9) * exp(-fl.k * 2.6) * 1.6; wag += ((['happy', 'love', 'friend', 'play', 'laugh', 'eat', 'wink', 'belly'].includes(st) ? 1 : 0) - wag) * (1 - exp(-dt * 3));
   let bx = 0, by = .006 * br - .02 * stand(); gwT = 0;
@@ -403,6 +424,8 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
   else if (st === 'friend') { const m = hump(1.6, 2, 7, 7.6, T), h = max(0, sin(T * 6.5)) * m; y = .24 * h; a('head', -.1 * m, .28 * on, .1 * sin(T * 3.2) * m); both('arm', -.8 * h - .2 * m, 0, .45 * h); a('armL', -.5 * hump(2, 2.4, 3.6, 4, T)); both('thigh', -.2 * h); both('shin', .3 * h); j = .4 + .5 * m; wk = hump(4.6, 4.8, 5.4, 5.6, T); if (T > 4) once('f', () => fx('h', '♥', headPt())); }
   else if (st === 'sleep') { a('head', .025 * sin(t * 1.4), .12, .05); l = 0; j = .16; sq = 1 + .025 * sin(t * 1.4); }
   else if (st === 'wake') { const yw = hump(.3, .9, 1.7, 2.3, T); a('neck', -.2 * yw); a('head', -.25 * yw); both('arm', -1.1 * yw, 0, .9 * yw); j = .2 + yw; l = W3.prone[0] > .5 ? 0 : 1 - .9 * yw; if (T > 2.9) once('h', () => { for (let i = 0; i < 3; i++) setTimeout(() => fx('h', '♥', headPt()), i * 140); }); }
+  else if (st === 'fright') { const k = hump(0, .12, .8, 1.15, T), h = sin(PI * clamp(T / .34, 0, 1)); y += .2 * h; a('hips', -.12 * k); a('neck', -.16 * k); a('head', -.1 * k, .45 * ease(.25, .5, T) * (1 - 2 * ease(.6, .9, T)) * k); both('arm', -.9 * k, 0, .35 * k); a('tail1', -.3 * k); both('thigh', -.25 * h); both('shin', .3 * h); j = .3 + .5 * k; if (T > .04) once('m', () => fx('m', '!', headPt())); }
+  else if (st === 'cower') { const k = on, pk = hump(7.4, 8.4, 10.6, 11.6, T), c = k * (1 - .75 * pk), tr = sin(T * 37) * (.6 + .4 * sin(T * 2.3)) * c; a('chest', .16 * c + .008 * tr, 0, .01 * tr); a('neck', .3 * c - .12 * pk, .22 * sin(T * .9) * pk); a('head', .1 * c - .04 * pk, .3 * sin(T * .9 + .4) * pk + .1 * sin(T * .7) * c, .07 * c + .006 * tr); both('arm', -.8 * k + .03 * tr, 0, -.2 * k); both('fore', -.5 * k); both('hand', .03 * tr); a('tail1', 0, .6 * c); a('tail2', 0, .5 * c); a('tail3', .03 * tr, .4 * c); y -= .04 * c; j = .1 + .05 * abs(tr) + .1 * pk; gx = .3 * sin(T * 1.9) * (.4 + pk); gy = .12 * c; calm = .3; }
   if (st === 'idle' && mood() < 30) { a('neck', .22); a('head', .2); both('arm', .2); gy = -.25; }
   if (st === 'eat') { const k = hump(.02, .35, .5, .95, T); a('chest', .2 * k); a('neck', .32 * k); a('head', .12 * k); both('arm', -.25 * k); }
   if (st === 'beg') { const k = hump(0, .5, 4.6, 5.2, T), dn = hump(.2, .9, 1.9, 2.5, T), up2 = hump(2.2, 2.9, 4.5, 5.1, T), yw = clamp(angTo(G.rotation.y, view.yaw), -1, 1) * up2, sn2 = dn * sin(T * 13); a('chest', .18 * dn, .15 * yw); a('neck', .1 * k + .38 * dn - .06 * up2, .4 * yw); a('head', .1 * k + .14 * dn + .02 * sn2, .42 * yw, .13 * up2 * sin(T * 1.6)); both('arm', .16 * k, 0, -.1 * k); a('tail1', .16 * k); a('tail2', .1 * k); l = 1 - .4 * k + .22 * up2; tilt = -.85 * k; shut = k * (1 - .35 * hump(2.6, 2.8, 3.4, 3.8, T)); j = .3 * (1 - k) + .08 * hump(2.6, 2.8, 3.4, 3.8, T); gx = .2 * yw; gy = -.22 * dn + .1 * up2; }
@@ -417,7 +440,7 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
   if (chase.on) { const o = { j, l, y, gx, gy, calm, grin, shut, tilt }; chasePose(a, both, o); ({ j, l, y, gx, gy, calm, grin, shut, tilt } = o); }
   // ชีวิตชีวา: หายใจ หางแกว่ง
   const still = calm * up * (1 - gw);
-  a('chest', (-.018 * br + .012 * nz(.7, 1)) * calm, .03 * nz(.45, 2) * calm); a('neck', (.012 * br + .03 * nz(.6, 3)) * calm, .22 * sac.x * calm, .03 * nz(.5, 4) * calm); a('head', (.03 * nz(.8, 5) - .3 * sac.y) * calm, .42 * sac.x * calm, .05 * nz(.55, 6) * calm);
+  a('chest', (-.018 * br + .012 * nz(.7, 1)) * calm, .03 * nz(.45, 2) * calm); a('neck', (.012 * br + .03 * nz(.6, 3)) * calm, .22 * sac.hx * calm, .03 * nz(.5, 4) * calm); a('head', (.03 * nz(.8, 5) - .3 * sac.hy) * calm, .42 * sac.hx * calm, .05 * nz(.55, 6) * calm);
   bx += .06 * sway.x * still; by -= .022 * still; a('hips', 0, .05 * sway.x * still, .05 * sway.x * still); a('chest', 0, -.05 * sway.x * still, -.06 * sway.x * still); a('head', 0, 0, .03 * sway.x * still);
   // ออกตัวโน้มหน้า หยุดแล้วเอนกลับ เลี้ยวแล้วหัวนำ
   a('hips', clamp(acc * .045, -.14, .14)); a('head', clamp(-acc * .03, -.1, .1)); const tr = clamp(yawV, -2.5, 2.5) * up; a('neck', 0, .13 * tr); a('head', 0, .13 * tr); a('chest', 0, .05 * tr, -.03 * tr);
@@ -435,6 +458,7 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
     c[1] += clamp(.85 * gj.lag(.035 * i, .035 * (i + 1)), -.13, .13) + (st === 'swim' ? gj.bend(UT(i - 1), UT(i), gj.ph, gj.work) + (dv.m === 'turn' ? clamp(1.1 * gj.lag(.05 * i, .05 * (i + 1)), -.17, .17) : 0) + (dv.m === 'play' ? 1.7 * gj.bend(UT(i - 1), UT(i), T * 5.2, 1) + .13 * sin(T * 5.2 + .4 - i * .12) : 0) : 0) + m * (1.25 * gj.bend(UT(i - 1), UT(i), phase - .3, 1) + .05 * e * sin(phase * 2 - i * .8)) + lazy * ((.02 + .05 * e) * sin(t * 1.25 - i * .5) + .16 * e * e * flick) + duk * (.05 + .1 * e) * sin(t * 11 - i * .6);
     c[0] += m * (.02 + .035 * e) * sin(phase * 2 - .6 - i * .55) + lazy * .025 * sin(t * .9 - i * .45); c[2] += m * .03 * cos(phase - i * .5);
   });
+  if (scare.k > .004) { const k = scare.k; l += (1.05 - l) * k; shut *= 1 - k; tilt += (-.9 - tilt) * k; grin += (-1 - grin) * k; if (st === 'run' || st === 'walk') { both('arm', -.45 * k); a('neck', .1 * k); a('head', 0, .22 * sin(t * 3.1) * k); } }
   // สันหลังกับคอแบ่งกันงอ
   for (const [p, q] of [['chest', 'spine'], ['neck', 'neck2']]) tgt[p] = tgt[q] = tgt[p].map(v => v * .5);
   // นิ้วเท้ากางตอนรับน้ำหนัก หุบตอนยก / นิ้วมือขยับทีละนิ้ว
@@ -565,6 +589,8 @@ function swimTo() { const f = Math.random() < .45 && garden.under.nearFish(dv.p)
 function watering(dt) {
   dv.thirst -= dt; if ((dv.uiT = (dv.uiT || 0) - dt) < 0) { dv.uiT = .3; if (dv.go && !['walk', 'dive'].includes(st) && !route.length && !queue.length && !dv.on) dv.go = false; const b = $('#swim'); if (b.dataset.w !== '' + wet2()) ui(); }
   const p = G.position; let want = 0;
+  // ใบไม้ลอย: โคลงเคลงตามน้ำ พาน้องลอยเป็นวงแล้วกลับที่เดิม (ต้องคิดก่อนวางตัวน้อง ไม่งั้นตัวช้ากว่าใบหนึ่งเฟรม คอกับหัวจะกระตุก)
+  { const rf = garden.lake.raft, on = st === 'leaf', E = DUR.leaf, u = on ? ease(1.6, E - 2, T) * 2 * PI : 0; dv.bv += (-26 * dv.bob - 2.2 * dv.bv) * dt; dv.bob += dv.bv * dt; rf.position.set(RAFT.x + .85 * (1 - cos(u)) * -AX.x * -.6 + .7 * sin(u) * AX.z, LK.wl + .015 + .16 * dv.bob + .012 * sin(clock * 1.3), RAFT.z + .85 * (1 - cos(u)) * AX.z * .6 - .7 * sin(u) * AX.x); if (dv.ra === undefined) dv.ra = raftA; if (on && T > .5 && T < E - 1.7) dv.ra += clamp(angTo(dv.ra, view.yaw - .55) * .7, -.5, .5) * dt; rf.rotation.set(.035 * sin(clock * .9) + .12 * dv.bob, dv.ra, .035 * sin(clock * 1.15 + 1), 'YXZ'); }
   if (st === 'dive') { if (T > 1.05) once('sp', () => { garden.lake.splash(p.x, p.z, 1.1); snd.play('splash', { gain: .9 }); }); want = T > 1.45 ? 1 : 0; if (T > 1.7 && dv.f > .985) { flip(true); dv.p.set(p.x, 5.1, p.z); dv.v.set(0, -.9, 0); dv.len = 42; dv.z = 0; dv.m = 'happy'; dv.mt = 2; dv.go = false; if (dv.quick) { dv.quick = false; dv.rise = true; } dv.mi = 0; dv.roll = dv.rv = 0; swimTo(); dv.to.y = 1.8; go('swim'); snd.play('blub'); garden.under.bubble(headW(), 22, 2.4); ui(); } }
   else if (st === 'swim') {
     dv.t += dt; dv.mt += dt; const D3 = { happy: 4, down: 4.2, glide: 4.2, hello: 3.4, roll: 5.2, dash: 2.6, straight: 4.4, turn: 2.3, play: 6.5 }; if (dv.mt > D3[dv.m] || (dv.up && !['happy', 'dash'].includes(dv.m)) || (dv.m === 'straight' && dv.mt > 1.5 && Math.hypot(dv.to.x - dv.p.x, dv.to.z - dv.p.z) < .8)) { const O2 = ['straight', 'turn', 'straight', 'play', 'down', 'hello', 'roll', 'dash', 'turn', 'glide', 'happy']; dv.m = dv.up ? 'happy' : O2[dv.mi++ % O2.length]; dv.mt = 0; hand = true; const rx = cos(view.yaw), rz = -sin(view.yaw);
@@ -589,8 +615,6 @@ function watering(dt) {
     else if (T > 1 && (dv.rip -= dt) < 0) { dv.rip = 1.5; garden.lake.ripple(rp2.x, rp2.z, .7); } }
   else if (st === 'shake') { if (T > .1) once('r', () => snd.play('rustle', { gain: .8 })); if (T > .15 && T < 1.4) for (let i = 0; i < 2; i++) { const b = B[['hips', 'chest', 'head', 'tail2'][Math.random() * 4 | 0]].getWorldPosition(V), a = Math.random() * 6.28, v = 1.6 + Math.random() * 1.8; garden.lake.drop(b.x + cos(a) * .4, b.y + .15, b.z + sin(a) * .4, cos(a) * v, .8 + Math.random() * 1.6, sin(a) * v, .012 + Math.random() * .018, .05); } }
   dv.f = clamp(dv.f + (want ? dt * 2.6 : -dt * 1.7), 0, 1); lens.U.uF.value = dv.f * dv.f * (3 - 2 * dv.f); lens.U.uW.value = dv.on ? 1 : 0; lens.U.uT.value = clock;
-  // ใบไม้ลอย: โคลงเคลงตามน้ำ พาน้องลอยเป็นวงแล้วกลับที่เดิม
-  { const rf = garden.lake.raft, on = st === 'leaf', E = DUR.leaf, u = on ? ease(1.6, E - 2, T) * 2 * PI : 0; dv.bv += (-26 * dv.bob - 2.2 * dv.bv) * dt; dv.bob += dv.bv * dt; rf.position.set(RAFT.x + .85 * (1 - cos(u)) * -AX.x * -.6 + .7 * sin(u) * AX.z, LK.wl + .015 + .16 * dv.bob + .012 * sin(clock * 1.3), RAFT.z + .85 * (1 - cos(u)) * AX.z * .6 - .7 * sin(u) * AX.x); if (dv.ra === undefined) dv.ra = raftA; if (on && T > .5 && T < E - 1.7) dv.ra += clamp(angTo(dv.ra, view.yaw - .55) * .7, -.5, .5) * dt; rf.rotation.set(.035 * sin(clock * .9) + .12 * dv.bob, dv.ra, .035 * sin(clock * 1.15 + 1), 'YXZ'); }
   { const onLeaf = st === 'leaf' && T > .02; dv.fl += clamp((st === 'float' && T > 0 || onLeaf && T < DUR.leaf - 1 ? 1 : 0) - dv.fl, -dt * 1.5, dt * (onLeaf ? 1.5 : .9)); if (st === 'float') dv.fy = LK.wl - .34 + .035 * sin(clock * 1.2); else if (st === 'leaf') dv.fy = garden.lake.raft.position.y + .04; }
   { const k = dv.fl * dv.fl * (3 - 2 * dv.fl), b = footY(p.x, p.z); lvl = dv.on ? dv.p.y : st === 'swim' ? lvl : b + (dv.fy - b) * k; } dv.w += ((!dv.on && atLake() ? 1 : 0) - dv.w) * (1 - exp(-dt * 1.4));
   const im = clamp((LK.wl - G.position.y) / .25, 0, 1), pr = W3.prone[0]; if (st === 'leaf' && T > 1) garden.lake.U.uB.value.set(garden.lake.raft.position.x, garden.lake.raft.position.z, 1.6, .25); else garden.lake.U.uB.value.set(p.x + sin(G.rotation.y) * .25 * (pr - W3.supine[0]), p.z + cos(G.rotation.y) * .25 * (pr - W3.supine[0]), .55 + .35 * max(pr, W3.supine[0]), im * .8);
@@ -598,13 +622,23 @@ function watering(dt) {
 
 /* ---------- กดดิน: ทุกส่วนที่แตะพื้นฝากรอยยุบไว้ตามน้ำหนัก ---------- */
 const BODY = [['hips', [0, .02, .0], [.45, .5, .46], .95], ['chest', [0, .05, .05], [.4, .42, .4], .8], ['head', [0, .3, .35], [.58, .5, .66], 1.05]], IP = new THREE.Vector3(), IF = new THREE.Vector3();
+let grrN = 4, trT = -9;
+// เท้าลงพื้น: บนดินหนักและแกรก ๆ ริมน้ำย่ำจ๋อม ๆ ยิ่งลึกเสียงยิ่งทุ้ม (คืนค่า true เมื่อเหยียบน้ำ)
+function tread(L) {
+  if (clock - trT < .17) return false; trT = clock;
+  const dep = LK.wl - footY(IP.x, IP.z), run = clamp((vel - .9) / 1.2, 0, 1), pan = L === 'L' ? -.14 : .14, g = .55 + .35 * run;
+  if (--grrN < 0) { grrN = 5 + Math.floor(Math.random() * 6); if (!run && mood() > 20) snd.play('grr', { gain: .2, far: .1 }); }
+  if (dep < .015) { snd.play('stomp', { gain: g * (dep > -.12 ? .6 : 1), rate: .97 + .1 * run, pan, far: .12 }); return false; }
+  const d = clamp(dep / .5, 0, 1); if (d < .75) snd.play('wade', { gain: (.45 + .3 * d) * (1 + .3 * run), rate: 1.12 - .22 * d, pan }); if (d > .4) snd.play('wadeDeep', { gain: .7 * d, rate: 1.1 - .15 * d, pan });
+  garden.lake.ripple(IP.x, IP.z, .7 + .5 * d); for (let i = 0; i < 7 + 6 * d; i++) garden.lake.drop(IP.x, LK.wl + .02, IP.z, (Math.random() - .5) * (1.6 + d), 1 + Math.random() * (1.3 + .6 * d), (Math.random() - .5) * (1.6 + d), .012 + Math.random() * .016); return true;
+}
 function imprint(dt) {
   if (dv.on) return;
   const ut = soft3.uniforms.uT.value, hide = st === 'hide'; let ui2 = 0;
   for (const L of ['L', 'R']) {
-    const b = B['foot' + L], e = b.matrixWorld.elements; IP.set(0, 0, .16).applyMatrix4(b.matrixWorld); B['toe' + L].getWorldPosition(IF); const fl = clamp(e[5], 0, 1), k = hide ? 0 : clamp(1 - (IF.y - rex.rest['toe' + L][1]) / .09, 0, 1) * ease(.5, .85, fl);
+    const b = B['foot' + L], e = b.matrixWorld.elements; IP.set(0, 0, .16).applyMatrix4(b.matrixWorld); B['toe' + L].getWorldPosition(IF); const fl = clamp(e[5], 0, 1), k = hide ? 0 : clamp(1 - (IF.y - min(0, footY(IF.x, IF.z)) - rex.rest['toe' + L][1]) / .09, 0, 1) * ease(.5, .85, fl);
     IP.x += e[8] * .02; IP.z += e[10] * .02; soft3.press(IP.x, IP.z, Math.atan2(e[8], e[10]), .78, .975, k, true); ut[ui2++].set(IP.x, IP.z, .34, .5 * k);
-    if (k > .75 && trod[L] < .4 && vel > .2 && shoreQ(IP.x, IP.z) < 1.02) { garden.lake.ripple(IP.x, IP.z, .8); snd.play('slosh', { gain: .45 }); for (let i = 0; i < 7; i++) garden.lake.drop(IP.x, LK.wl + .02, IP.z, (Math.random() - .5) * 1.6, 1 + Math.random() * 1.3, (Math.random() - .5) * 1.6, .012 + Math.random() * .016); } else if (k > .75 && trod[L] < .4 && vel > .3) { const w = wisps[wn++ % 8]; w.position.set(IP.x, .13, IP.z); w.userData.t = 0; w.userData.s = min(1.4, .5 + vel * .4); w.material.rotation = wn * 2.1; } if (k > .75 || k < .4) trod[L] = k;
+    if (k > .75 && trod[L] < .4 && vel > .2 && lvl > -.06 && tread(L)) ; else if (k > .75 && trod[L] < .4 && vel > .3) { const w = wisps[wn++ % 8]; w.position.set(IP.x, .13, IP.z); w.userData.t = 0; w.userData.s = min(1.4, .5 + vel * .4); w.material.rotation = wn * 2.1; } if (k > .75 || k < .4) trod[L] = k;
   }
   for (const [n, p, q, w] of BODY) { const e = B[n].matrixWorld.elements; IP.set(...p).applyMatrix4(B[n].matrixWorld); const low = IP.y - Math.hypot(e[1] * q[0], e[5] * q[1], e[9] * q[2]), k = hide ? 0 : clamp(1 - low / .13, 0, 1); soft3.press(IP.x, IP.z, G.rotation.y, w * 1.15, w * 1.25, k * .85); if (n === 'hips') ut[2].set(IP.x, IP.z, .95, .22 + .33 * k); }
   TAILS.forEach(([n, p, rad]) => { IP.set(...p).applyMatrix4(B[n].matrixWorld); const k = hide ? 0 : clamp(1 - (IP.y - rad - .02) / .07, 0, 1); soft3.press(IP.x, IP.z, 0, rad * 3.1, rad * 3.1, k * .7); });
@@ -677,7 +711,7 @@ let lvl = 0, topV = 0, last = performance.now(), sec = 0, zz = 0, nag = 6, clock
 const day = [new THREE.Color('#ffe6bd'), new THREE.Color('#8fa4ff')];
 function step(dt) {
   clock += dt; posture(dt); if (ready() || T > 0) T += dt; dustT += dt; const t = clock;
-  chasing(dt); watering(dt); tickle(dt); if (st in DUR && T > DUR[st]) finish();
+  chasing(dt); watering(dt); tickle(dt); scared(dt); if (st in DUR && T > DUR[st] && !(st === 'run' && after === hideIn)) finish();
   if (queue.length && ((st === 'sleep' && T > 4) || (st === 'walk' && T > 3.2 && !after && !route.length) || st === 'idle')) { start(queue.shift()); ui(); }
   if (st === 'idle' && !window.dino?.hold) { wait -= dt; if (dv.exit) { dv.exit = false; dv.thirst = 80 + Math.random() * 70; if (atLake()) walkTo([new THREE.Vector3(.9, 0, -1)]); } else if (dish && wait < 1.5) perform('eat'); else if (wait < 0 && dv.plan?.length && !tour && !inCave()) { const k = dv.plan.shift(); dv.exit = !dv.plan.length; perform(k); } else if (wait < 0 && dv.thirst < 0 && !inCave() && !tour && !dish && S.energy > 25) { dv.thirst = 75 + Math.random() * 60; dv.plan = [pick(['soak', 'float', 'leaf']), 'dive']; if (Math.random() < .5) dv.plan.reverse(); perform('drink'); } else if (wait < 0 && hungry() && S.food <= mood() + 8) { if (++loopN % 2) circle(); else perform('beg'); } else if (wait < 0 && atLake() && !tour && !hungry() && Math.random() < .35) perform(pick(['soak', 'dive', 'float', 'leaf', 'leaf', 'dive', 'drink', 'look', 'curious', 'sit', 'happy'])); else if (wait < 0 && chase.cool < 0 && mood() > 35 && !inCave() && !tour) perform('chase'); else if (wait < 0 && Math.random() < .5) { const low = mood() < 30; perform(low ? feeling() : pick(['look', 'sit', 'run', 'turn', 'drink', 'curious', 'yawn', 'stern', 'roar', 'tail', 'look', ...(S.joy > 75 ? ['laugh', 'wink', 'jump', 'belly', 'hide'] : [])])); }
     else if (wait < 0) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 2.6; const p = new THREE.Vector3(cos(a) * r, 0, sin(a) * r); if (p.distanceTo(feedAt) < 1.3) p.sub(feedAt).setLength(1.3).add(feedAt); toBed = false; walkTo([p]); } }
@@ -696,7 +730,7 @@ function step(dt) {
   const f = fwd(), ox = f.x * view.fw + cos(view.yaw) * 1.07 * view.pair, oz = f.z * view.fw - sin(view.yaw) * 1.07 * view.pair, dist = view.dist * (1 + .42 * view.pair + .13 * chase.w + (dv.on ? .16 : 0) - .24 * dv.z);
   if (inCave() || toBed) { const d = angTo(CAVE.yaw, view.yaw); view.yaw -= (d - clamp(d, -.42, .42)) * (1 - exp(-dt * 2.4)); view.pitch += (min(view.pitch, .3) - view.pitch) * (1 - exp(-dt * 2.4)); }
   { const w = st === 'belly' && T > .15 && T < DUR.belly - .7 ? 1 : 0; topV += (4.6 * (w - view.top) - 4.3 * topV) * dt; view.top = clamp(view.top + topV * dt, 0, 1); }
-  const tp = view.top * view.top * (3 - 2 * view.top), vy = view.yaw + angTo(view.yaw, G.rotation.y + .1) * tp, vp = view.pitch + .13 * dv.see * clamp(1.5 - view.pitch * 2, 0, 1) + dv.w * (.1 + .22 * dv.fl + (st === 'float' ? .2 * dv.fl : 0)) + (1.2 - view.pitch) * tp, vd = dist + (min(dist, 8.2) - dist) * tp, bfx = (bf.p.x - G.position.x) * .3 * chase.w, bfz = (bf.p.z - G.position.z) * .3 * chase.w, lkx = .42 * cos(view.yaw) * dv.see, lkz = -.42 * sin(view.yaw) * dv.see, tx = view.tx + ox + bfx + lkx + (G.position.x - f.x * .42 - view.tx - ox) * tp, tz = view.tz + oz + bfz + lkz + (G.position.z - f.z * .42 - view.tz - oz) * tp, ty = view.ty + (.45 - view.ty) * tp;
+  const tp = view.top * view.top * (3 - 2 * view.top), vy = view.yaw + angTo(view.yaw, G.rotation.y + .1) * tp, vp = view.pitch + .13 * dv.see * clamp(1.5 - view.pitch * 2, 0, 1) + dv.w * (.1 + .22 * dv.fl + (st === 'float' ? .2 * dv.fl : 0)) + (1.2 - view.pitch) * tp, vd = dist + (min(dist, 8.2) - dist) * tp, bfx = (bf.p.x - G.position.x) * .3 * chase.w, bfz = (bf.p.z - G.position.z) * .3 * chase.w, lkx = .42 * cos(view.yaw) * dv.see, lkz = -.42 * sin(view.yaw) * dv.see, tx0 = view.tx + ox + bfx + lkx + (G.position.x - f.x * .42 - view.tx - ox) * tp, tz0 = view.tz + oz + bfz + lkz + (G.position.z - f.z * .42 - view.tz - oz) * tp, ty = view.ty + (.45 - view.ty) * tp, sdx = Math.cos(vy), sdz = -Math.sin(vy), sd = (tx0 - G.position.x) * sdx + (tz0 - G.position.z) * sdz, sl = .055 * vd, sk = sl * Math.tanh(sd / sl) - sd, tx = tx0 + sdx * sk, tz = tz0 + sdz * sk; // น้องอยู่ในจอเสมอ
   const cp = cos(vp); lens.U.uN.value = dv.on ? 0 : max(dv.see, .6 * dv.w); cam.position.set(tx + sin(vy) * cp * vd, ty + sin(vp) * vd, tz + cos(vy) * cp * vd); if (dv.on) cam.position.y = clamp(cam.position.y, .7, TOP - .5); cam.lookAt(tx, ty, tz);
   night += ((st === 'sleep' && T > 0 ? 1 : 0) - night) * (1 - exp(-dt * 1.6)); garden.sky.night.value = night;
   sun.color.lerpColors(day[0], day[1], night); sun.intensity = 3.3 - night * 1.3; hemi.intensity = .62 + night * .1; rim.intensity = 1.7 - night * .9; fill.intensity = .75 - night * .55;
@@ -714,4 +748,4 @@ const draw = () => lens.render(scene, cam, cam.position.distanceTo(V.set(G.posit
 let slow = 0;   // เครื่องช้า: ลดความละเอียดภาพลงให้ยังลื่น
 R.setAnimationLoop(now => { const raw = now - last, dt = min(.05, raw / 1000); last = now; slow = raw > 21 && raw < 70 ? slow + 1 : max(0, slow - 2); if (slow > 90 && R.getPixelRatio() > 1.05) { slow = 0; R.setPixelRatio(max(1, R.getPixelRatio() * .82)); } step(dt); draw(); });
 addEventListener('pagehide', save); ui(); $('#load').classList.add('off'); setTimeout(() => say(`หวัดดี! เราชื่อ${S.name}`, 3), 500);
-if (location.hostname === 'localhost') window.dino = { B, startChase, gj, dv, garden, bf, chase, SNOUT, tk, soft3, fc, get route() { return route; }, inCave, feed, tap, get dish() { return dish; }, dbg: () => [gw, plant, vel, phase % 6.283, wtS()],  snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: draw, lens, get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };
+if (location.hostname === 'localhost') window.dino = { B, scare, startChase, gj, dv, garden, bf, chase, SNOUT, tk, soft3, fc, get route() { return route; }, inCave, feed, tap, get dish() { return dish; }, dbg: () => [gw, plant, vel, phase % 6.283, wtS()],  snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: draw, lens, get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };

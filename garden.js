@@ -1,11 +1,11 @@
 // ป่าปลายยุคครีเทเชียส (อ้างอิงพืชจากหมวดหินเฮลล์ครีก ถิ่นของทีเร็กซ์)
 // สนวงศ์ไซเปรส, แปะก๊วย, เพลนทรี (Platanites), ปาล์มใบพัด (Sabalites), หญ้าถอดปล้อง, เฟิร์น, Nilssoniocladus — ยังไม่มีทุ่งหญ้า
 import * as THREE from 'three';
-import { createHome, keep as keepCave } from './home.js?v=1797999278';
-import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1797999278';
-import { createUnder, wet } from './under.js?v=1797999278';
+import { createHome, keep as keepCave } from './home.js?v=1798001008';
+import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1798001008';
+import { createUnder, wet } from './under.js?v=1798001008';
 const keep = (x, z) => keepCave(x, z) || keepLake(x, z);
-import { skinTexture } from './rex.js?v=1797999278';
+import { skinTexture } from './rex.js?v=1798001008';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .95, envMapIntensity: .45, ...o });
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const rr = (a, b) => a + rnd() * (b - a), { sin, cos, PI, max, min, hypot } = Math, TAU = PI * 2;
@@ -143,18 +143,18 @@ const stoneM = [M('#a39d8e', { map: TX.stone0, bumpMap: TX.stone0, bumpScale: 5,
       vec4 k=texture2D(tK,vG/48.+.5); float n=smoothstep(.35,.65,texture2D(tK,vG/11.+.3).b*.6+.4*sin(vG.x*.9+sin(vG.y*.7)*1.3)*.5+.25);
       vec3 cs=two(tS,vG/2.3,n); cs=mix(vec3(lm(cs)),cs,1.15); float d1=vn(vG*1.3),d2=vn(vG*4.1+9.),d3=vn(vG*13.+3.),d4=vn(vG*37.),d5=vn(vG*90.); D=dent(vG); vec2 wp=vG+.05*vec2(vn(vG*17.),vn(vG*17.+40.))+.02*vec2(vn(vG*53.),vn(vG*53.+9.)); float loose=.12+D.g*.5; float cl1=clod(wp*7.,.03+.12*d1*d1+.25*D.g), cl2=clod(wp*18.+5.,loose+.16*d2*d2), cl3=clod(wp*41.,.30+.3*D.g); float dh=d2*.40+d3*.32+d4*.20+d5*.12+cl1*.26+cl2*.24+cl3*.12;
       dh=mix(dh,.34+.20*d3+.16*d4+.14*d5+.14*cl3,.7*smoothstep(.15,.8,D.r)); float dry=smoothstep(.2,.85,d1*.55+d2*.3+d3*.2);
-      vec3 dirt=mix(vec3(.066,.040,.025),vec3(.205,.134,.084),dry)*(.56+.62*smoothstep(.12,.98,dh)); dirt*=mix(vec3(.96,1.,1.04),vec3(1.10,1.,.88),d3); dirt*=1.-.58*smoothstep(.08,.85,D.r); dirt*=1.+.34*D.g*(1.-D.r); cs=mix(dirt,min(cs,vec3(.14))*1.2,.10*(1.-D.r)); vec3 cl=two(tL,vG/2.6,n)*1.18, cm=two(tM,vG/2.2,n)*vec3(.92,.86,.70);
+      vec3 dirt=mix(vec3(.036,.025,.018),vec3(.112,.078,.053),dry)*(.56+.62*smoothstep(.12,.98,dh)); dirt*=mix(vec3(.96,1.,1.04),vec3(1.10,1.,.88),d3); dirt*=1.-.58*smoothstep(.08,.85,D.r); dirt*=1.+.34*D.g*(1.-D.r); cs=mix(dirt,min(cs,vec3(.14))*1.2,.10*(1.-D.r)); vec3 cl=two(tL,vG/2.6,n)*1.18, cm=two(tM,vG/2.2,n)*vec3(.92,.86,.70);
       float hs=dh*.42,hl=lm(cl)+.12,hm=lm(cm)*1.4+.06;
       float wl=smoothstep(-.10,.10,k.b*(1.-k.r*.9)-.50+hl*.9-hs*.5), wm=smoothstep(-.10,.12,k.g-.52+hm*.7-hs*.2);
       vec3 c=mix(cs*vec3(1.12,1.02,.92),cl,wl); gH=mix(hs*.8,hl,wl); c=mix(c,cm,wm); gH=mix(gH,hm*1.2,wm);
-      float broad=texture2D(tK,vG/29.+.13).b*.5+texture2D(tK,vG/17.).g*.3; c*=.80+.42*broad; { float q=vn(vG*.75+vec2(uG*.015,0.))*.6+vn(vG*1.9-vec2(0.,uG*.02))*.4; c*=mix(.60,1.12,smoothstep(.32,.64,q)); } for(int i=0;i<3;i++){ float q=length(vG-uT[i].xy)/uT[i].z; c*=1.-uT[i].w*exp(-q*q*2.2); } gW=k.r*(1.-wl)*smoothstep(.45,.2,broad); c*=1.-.28*gW;
+      float broad=texture2D(tK,vG/29.+.13).b*.5+texture2D(tK,vG/17.).g*.3; c*=.80+.42*broad; { float q=vn(vG*.55+vec2(uG*.015,0.))*.72+vn(vG*1.3-vec2(0.,uG*.02))*.28; c*=mix(.72,1.04,smoothstep(.12,.88,q)); } for(int i=0;i<3;i++){ float q=length(vG-uT[i].xy)/uT[i].z; c*=1.-uT[i].w*exp(-q*q*2.2); } gW=k.r*(1.-wl)*smoothstep(.45,.2,broad); c*=1.-.28*gW;
       { float wt=1.-smoothstep(-.55,-.30,vH+.08*(d2-.5)); c=mix(c,c*vec3(.42,.40,.34),wt); c=mix(c,vec3(.050,.052,.026)*(.6+.8*d3),smoothstep(-.57,-1.15,vH)*.75); }
       diffuseColor.rgb*=c;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(1.,.93,smoothstep(.2,.9,D.r)); roughnessFactor=mix(roughnessFactor,.6,(1.-smoothstep(-.55,-.40,vH))*step(-.6,vH));')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      { vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition); float fade=1.-smoothstep(5.,16.,length(vViewPosition)); vec2 dh=clamp(vec2(dFdx(gH),dFdy(gH))*.052*fade,-.05,.05); vec3 r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2); normal=normalize(abs(dt)*normal-gr);
+      { vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition); float fade=1.-smoothstep(5.,16.,length(vViewPosition)); vec2 dh=clamp(vec2(dFdx(gH),dFdy(gH))*.040*fade,-.04,.04); vec3 r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2); normal=normalize(abs(dt)*normal-gr);
         // ความลาดของรอยยุบและลอนดินนุ่ม
-        float e=.011; vec2 gd=(texture2D(tU,vG*.1).rg*2.-1.)*.5; if(max(abs(vG.x),abs(vG.y))<4.3) gd+=vec2(sinkY(vG+vec2(e,0.))-sinkY(vG-vec2(e,0.)),sinkY(vG+vec2(0.,e))-sinkY(vG-vec2(0.,e)))/(2.*e); gd*=1.-smoothstep(9.,20.,length(vViewPosition)); normal=normalize(normal+(viewMatrix*vec4(-gd.x,0.,-gd.y,0.)).xyz*1.35); }`); };
+        float e=.011; vec2 gd=(texture2D(tU,vG*.1).rg*2.-1.)*.5; if(max(abs(vG.x),abs(vG.y))<4.3) gd+=vec2(sinkY(vG+vec2(e,0.))-sinkY(vG-vec2(e,0.)),sinkY(vG+vec2(0.,e))-sinkY(vG-vec2(0.,e)))/(2.*e); gd*=1.-smoothstep(9.,20.,length(vViewPosition)); normal=normalize(normal+(viewMatrix*vec4(-gd.x,0.,-gd.y,0.)).xyz*.95); }`); };
   // ตาข่ายพื้น: ถี่ในคอก (ราว 4 ซม.) ห่างออกไปข้างนอก
   const gg = new THREE.PlaneGeometry(2, 2, 220, 220); gg.rotateX(-PI / 2); { const p = gg.attributes.position, wide = v => { const a = Math.abs(v), k = .76; return Math.sign(v) * (a < k ? a / k * 4.3 : 4.3 + 19.7 * ((a - k) / (1 - k)) ** 1.7); }; for (let i = 0; i < p.count; i++) { p.setX(i, wide(p.getX(i))); p.setZ(i, wide(p.getZ(i))); } for (let i = 0; i < p.count; i++) p.setY(i, groundH(p.getX(i), p.getZ(i))); gg.computeVertexNormals(); }
   gg.setAttribute('aCut', new THREE.Float32BufferAttribute(new Float32Array(gg.attributes.position.count), 1));

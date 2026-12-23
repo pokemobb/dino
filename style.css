@@ -54,3 +54,5 @@ nav em{white-space:nowrap;font-style:normal;background:var(--cream);border-radiu
 .bare #name,.bare #snd{opacity:0;visibility:hidden;transform:translateY(-24px)}
 .bare #dockup,.bare nav{opacity:0;visibility:hidden;transform:translateY(40px)}
 .bare #eye{opacity:.4;box-shadow:none}.bare #eye:focus-visible{opacity:1}
+
+#credit{margin:0;font-size:12.5px;line-height:1.5}#credit a{color:var(--rust)}#load small{font-size:12.5px;margin-top:4px}

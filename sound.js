@@ -58,6 +58,14 @@ const MAKE = {
   snore: () => vox({ dur: 1.5, f: [[0, 27], [.5, 34], [1, 25]], env: [[0, 0], [.35, .8], [.75, 1], [1, 0]], rough: .3, breath: .9, F: [[260, 90, 1], [620, 140, .6], [1500, 300, .2]], drive: 1.5, peak: .42 }),
   exhale: () => gust({ dur: 1.5, fc: [[0, 700], [1, 380]], q: 1.2, env: [[0, 0], [.25, 1], [1, 0]], peak: .17 }),
   step: () => norm(add(hit(rr(88, 100), 48, .2, .8), crack(7, .13, 700, 2600, .16), .01), .5),
+  // ฝีเท้าสัตว์ใหญ่: น้ำหนักตัวกระแทกดิน (เติมเสียงกลางให้ลำโพงมือถือได้ยิน) แล้วกรวดกับเล็บครูดดังแกรก ๆ
+  stomp: () => { const w = rr(.9, 1.12), body = add(hit(74 * w, 34, .4, 1), hit(168 * w, 74, .17, .62)); for (let i = 0; i < body.length; i++) body[i] = tanh(body[i] * 2.1);
+    return norm(chain([0, body, .9], [.012, crack(24, .16, 380, 1700, .5)], [.05, gust({ dur: rr(.2, .27), fc: [[0, 1250], [.4, 800], [1, 380]], q: 1.5, env: [[0, 0], [.18, 1], [.5, .55], [1, 0]], peak: .62, grain: 210 })], [.13, crack(12, .24, 700, 2600, .22)]), .85); },
+  // ลุยน้ำ: เท้าจุ่มดังจ๋อม น้ำแหวกออก แล้วหยดตามหลัง
+  wade: () => { let b = chain([0, hit(rr(180, 215), 78, .16, .6)], [.01, gust({ dur: .2, fc: [[0, 2600], [.3, 1500], [1, 700]], q: .8, env: [[0, 0], [.08, 1], [1, 0]], peak: .55 })], [.06, gust({ dur: rr(.55, .7), fc: [[0, 480], [.35, 1150], [1, 420]], q: 1.1, env: [[0, 0], [.25, 1], [.6, .5], [1, 0]], peak: .6, grain: 45 })]); for (let i = 0; i < 6; i++) { const f = rr(480, 1150); b = add(b, tone(rr(.04, .08), [[0, f], [1, f * 1.6]], [[0, 0], [.12, 1], [1, 0]], rr(.06, .17)), rr(.16, .6)); } return norm(b, .8); },
+  wadeDeep: () => { let b = chain([0, hit(rr(120, 145), 50, .3, .8)], [.03, gust({ dur: rr(.85, 1.05), fc: [[0, 300], [.3, 820], [.65, 560], [1, 260]], q: 1, env: [[0, 0], [.22, 1], [.6, .6], [1, 0]], peak: .8, grain: 26 })]); for (let i = 0; i < 5; i++) { const f = rr(220, 480); b = add(b, tone(rr(.07, .13), [[0, f], [1, f * 1.8]], [[0, 0], [.2, 1], [1, 0]], rr(.1, .24)), rr(.14, .75)); } return norm(b, .82); },
+  // ลมหายใจครางต่ำในคอระหว่างเดิน
+  grr: () => vox({ dur: rr(.6, .8), f: [[0, 40], [.35, 52], [1, 36]], env: [[0, 0], [.25, 1], [.65, .7], [1, 0]], open: [[0, .7], [.5, .85], [1, .65]], rough: .3, sub: .5, breath: .5, F: BIG, drive: 2.2, peak: .5 }),
   thud: () => norm(add(hit(92, 38, .5, 1), crack(16, .3, 500, 2200, .3), .01), .9),
   snap: () => norm(chain([0, crack(4, .05, 1800, 4200, .8)], [.004, hit(240, 90, .1, .8)]), .75),
   chomp: () => norm(chain([0, crack(20, .24, 900, 3600, .8)], [0, hit(190, 85, .13, .6)], [.05, gust({ dur: .2, fc: [[0, 500], [.5, 1300], [1, 420]], q: 2.2, env: [[0, 0], [.3, 1], [1, 0]], peak: .4 })]), .75),
@@ -103,33 +111,58 @@ const VO = {
   burp: () => any(() => rs('burp_01', 1.35, 1.2, .5), () => rs('burp_02', 1.45, 1.3, .5)),
   blub: () => any(() => rs('burble_02', .8, .9, .5), () => rs('burble_01', .9, 1, .45)),
 };
+// ไดโนเสาร์ตัวใหญ่ที่อยู่ลึกในป่า: เสียงแหลมหายไปตามระยะทาง แล้วสะท้อนกลับมาจากหุบเขา
+const PK = o => { let m = 1e-6; for (const v of o) m = max(m, abs(v)); return m; };
+const distant = (b, fc, ec) => { const k = 1 - exp(-2 * PI * fc / SR), o = new Float32Array(b.length + SR * 2.2 | 0); let x = 0, y = 0; for (let i = 0; i < b.length; i++) { x += (b[i] - x) * k; y += (x - y) * k; o[i] = y; } let q = 0; const d1 = SR * .46 | 0, d2 = SR * .83 | 0; for (let i = d1; i < o.length; i++) { q += ((o[i - d1] * ec + (i >= d2 ? o[i - d2] * ec * .6 : 0)) - q) * .16; o[i] += q; } const pk = PK(o); return norm(o.map(v => tanh(v * 2.6 / pk)), .85); };
+MAKE.farRoar = () => distant(vox({ dur: 3.4, f: [[0, 62], [.16, 118], [.42, 104], [.75, 70], [1, 40]], env: [[0, 0], [.1, .7], [.28, 1], [.65, .8], [1, 0]], open: [[0, .55], [.22, 1.15], [.6, 1], [1, .5]], rough: .22, sub: .55, breath: .6, F: BIG, drive: 2.8, peak: .8 }), 2700, .4);
+MAKE.farCall = () => distant(vox({ dur: 3.8, f: [[0, 88], [.25, 150], [.55, 138], [1, 66]], env: [[0, 0], [.25, 1], [.7, .75], [1, 0]], open: [[0, .6], [.35, 1], [1, .55]], rough: .07, sub: .3, breath: .25, F: [[260, 70, 1], [560, 100, .6], [1100, 180, .2]], drive: 1.8, vib: .02, vr: 5, peak: .8 }), 2300, .5);
+MAKE.farGrowl = () => distant(vox({ dur: 2.8, f: [[0, 44], [.3, 58], [.8, 50], [1, 36]], env: [[0, 0], [.25, .9], [.7, 1], [1, 0]], open: [[0, .7], [.5, 1], [1, .7]], rough: .3, sub: .5, breath: .4, F: BIG, drive: 2.4, peak: .8 }), 2200, .25);
+// เสียงสิงโตจริง: 'G12-47-Lions Roaring' โดย craigsmith (freesound.org/s/437980) CC0 ตัดมา 6 ช่วงไว้ใน snd/lion.pcm / ยืดให้ช้าและทุ้มเหมือนตัวใหญ่กว่า
+let LION = null; const LI = [[0,52800],[52800,52800],[105600,80400],[186000,86400],[272400,32400],[304800,31201]];
+const lion = (i, k0, k1) => { const [a, L] = LI[i], o = []; let p = 0; while (p < L - 1) { const q = p | 0, f = p - q; o.push((LION[a + q] * (1 - f) + LION[a + q + 1] * f) / 32768); p += mixf(k0, k1, p / L); } return Float32Array.from(o); };
+const lions = (ids, k0, k1, fc, ec) => () => distant(lion(ids[floor(random() * ids.length)], k0, k1), fc, ec);
+const LV = { farRoar: lions([0, 1, 2], .84, .76, 3800, .32), farCall: lions([3], .88, .8, 3200, .36), farGrowl: lions([4, 5], .7, .62, 3400, .3) };
+// ตัวใหญ่เดินบุกป่า: ฝีเท้าหนักห่าง ๆ ใบไม้ลู่ กิ่งหัก / ต้นไม้ล้ม: ลำต้นลั่น ฉีก แล้วฟาดพื้น
+const footfall = g => { const b = add(hit(82 * rr(.9, 1.1), 36, .55, 1), hit(190, 80, .16, .5)); return add(b.map(v => tanh(v * 2) * g), crack(floor(rr(6, 12)), .4, 500, 2600, .4 * g), .03); };
+const brush = (d, g) => gust({ dur: d, fc: [[0, 1500], [.4, 2900], [1, 1300]], q: .7, env: [[0, 0], [.35, 1], [.6, .6], [1, 0]], peak: g, grain: 170 });
+const snap = g => add(crack(4, .07, 500, 1800, g), hit(420 * rr(.8, 1.2), 150, .09, g * .7));
+MAKE.farWalk = () => { const p = []; let t = .05; const n = 4 + floor(random() * 2); for (let i = 0; i < n; i++) { const g = .55 + .45 * sin(PI * (i + .7) / n); p.push([t, footfall(g)], [t + .12, brush(rr(.7, 1), .3 * g)]); if (random() < .6) p.push([t + rr(.15, .5), snap(rr(.4, .8))]); t += rr(.92, 1.12); } return distant(chain(...p), 3600, .22); };
+MAKE.farTree = () => { const p = [[0, footfall(.6)], [.15, brush(1, .25)], [.9, footfall(.8)], [1, snap(.7)]]; let t = 1.15; for (let i = 0; i < 9; i++) { p.push([t, snap(.25 + i * .07)]); t += rr(.05, .2) * (1.25 - i * .08); }   // ลำต้นลั่นถี่ขึ้นเรื่อย ๆ
+  p.push([1.3, vox({ dur: 1.3, f: [[0, 58], [.5, 84], [1, 128]], env: [[0, 0], [.3, .7], [.9, 1], [1, 0]], rough: .5, sub: .3, breath: .3, F: [[480, 90, 1], [1150, 160, .6]], drive: 2, peak: .3 })], [t, snap(1)], [t + .05, crack(34, .5, 400, 2600, .8)], [t + .1, brush(1.3, .5)], [t + 1.05, add(hit(70, 30, .8, 1).map(v => tanh(v * 2.2)), crack(60, .9, 350, 3000, .75), .01)], [t + 1.1, brush(1.6, .55)], [t + 1.6, crack(12, 1, 700, 3000, .3)]);
+  return distant(chain(...p), 3900, .28); };
+const FAR = new Set(['farRoar', 'farCall', 'farGrowl', 'farWalk', 'farTree']);
+// เสียงทุ้มต่ำคลออยู่ใต้ป่า ความถี่ลงรอบพอดี 16 วินาที จึงวนได้ไม่มีรอยต่อ
+const drone = () => { const D = 16, n = SR * D, o = new Float32Array(n); for (const [f, g, m, p] of [[55, 1, 1, 0], [58.25, .8, 2, 1], [82.5, .5, 1, 2.4], [110.0625, .42, 3, .6], [116.5, .3, 2, 3.6], [164.875, .16, 3, 5]]) for (let i = 0; i < n; i++) { const t = i / SR; o[i] += g * sin(2 * PI * f * t) * (.55 + .45 * sin(2 * PI * m * t / D + p)); } let k = 0; for (const v of o) k = max(k, abs(v)); return o.map(v => v * .5 / k); };
+const STEPS = new Set(['stomp', 'wade', 'wadeDeep']);
 MAKE.burp = () => MAKE.grunt();
 const loopify = (b, x) => { const n = floor(x * SR), L = b.length - n, r = b.slice(0, L); for (let i = 0; i < n; i++) { const k = i / n; r[i] = b[i] * Math.sqrt(k) + b[L + i] * Math.sqrt(1 - k); } return r; };
 const wind = () => { const n = SR * 13, o = new Float32Array(n); let lo = 0, bp = 0; for (let i = 0; i < n; i++) { const t = i / SR, f = 300 + 170 * sin(t * .97) + 90 * sin(t * 2.3 + 1), w = 2 * sin(PI * f / SR), x = random() * 2 - 1; lo += w * bp; bp += w * (x - lo - bp / 1.1); o[i] = bp * (.6 + .28 * sin(t * .7 + 2) + .12 * sin(t * 1.9)); } return norm(loopify(o, 2), .5); };
 const bugs = () => { const n = SR * 8, o = new Float32Array(n); for (const [f, r, d, g] of [[4300, 21, 1.9, 1], [5100, 31, 2.7, .6], [3300, 14, 4, .5]]) for (let i = 0; i < n; i++) { const t = i / SR, c = (t % d) / d; o[i] += g * sin(2 * PI * f * t) * pow(max(0, sin(PI * r * t)), 4) * max(0, sin(PI * min(1, c * 1.9))); } return norm(o, .4); };
 
 export function createSound() {
-  const MUS = .34; let tune = null, mus, mf, deep = false;
+  const MUS = .75, AIR = 6500; let tune = null, still = 1, prowl = rr(22, 36), hush = 0, bust = rr(9, 16), mus, mf, deep = false;
   let ctx = null, out, wet, amb, bugG, muted = false, idle = rr(4, 9), last = {}; const bank = {}, log = [];
   const ready = fetch(new URL('snd/voices.pcm', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { PCM = new Int16Array(b); for (const k in VO) delete bank[k]; return true; }).catch(e => { console.warn('voices', e); return false; });
+  fetch(new URL('snd/lion.pcm', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => { LION = new Int16Array(b); for (const k in LV) { VO[k] = LV[k]; delete bank[k]; } }).catch(e => console.warn('lion', e));
   const toBuf = d => { const b = ctx.createBuffer(1, d.length, SR); b.copyToChannel(d, 0); return b; };
   // แต่ละเสียงมี 2 แบบ สลับสุ่มกันไม่ให้ซ้ำหู
-  const get = k => { const v = bank[k] ||= []; if (v.length < (PCM && VO[k] ? 5 : 2) && (v.length === 0 || random() < .6)) v.push(toBuf((PCM && VO[k] || MAKE[k])())); return v[floor(random() * v.length)]; };
+  const get = k => { const v = bank[k] ||= []; if (v.length < (FAR.has(k) ? 1 : PCM && VO[k] || STEPS.has(k) ? 5 : 2) && (v.length === 0 || random() < .6)) v.push(toBuf((PCM && VO[k] || MAKE[k])())); return v[floor(random() * v.length)]; };
   function boot() {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.connect(ctx.destination); out = ctx.createGain(); out.gain.value = muted ? 0 : .9; out.connect(lim);
     // เสียงก้องในป่า
     const n = floor(ctx.sampleRate * 1.9), ir = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { const k = i / n; l += ((random() * 2 - 1) - l) * (.55 - .45 * k); d[i] = l * pow(1 - k, 3.2) * (i < 500 ? i / 500 : 1); } }
     const rev = ctx.createConvolver(); rev.buffer = ir; wet = ctx.createGain(); wet.gain.value = 1; wet.connect(rev); rev.connect(out);
-    amb = ctx.createGain(); amb.gain.value = 0; amb.connect(out); amb.gain.linearRampToValueAtTime(1, ctx.currentTime + 4); bugG = ctx.createGain(); bugG.gain.value = .02; bugG.connect(amb);
+    amb = ctx.createGain(); amb.gain.value = 0; amb.connect(out); amb.gain.linearRampToValueAtTime(1, ctx.currentTime + 4); bugG = ctx.createGain(); bugG.gain.value = 0; bugG.connect(amb);
     const loop = (d, g, to) => { const s = ctx.createBufferSource(), q = ctx.createGain(); s.buffer = toBuf(d); s.loop = true; q.gain.value = g; s.connect(q).connect(to); s.start(); };
-    setTimeout(() => loop(wind(), .2, amb), 60); setTimeout(() => loop(bugs(), 1, bugG), 260);
-    // เพลงธีม: เปิดเป็นสตรีม วนไปเรื่อย ๆ เบาลงเองเมื่อน้องร้อง และอู้ลงเมื่ออยู่ใต้น้ำ (ไม่มีไฟล์ก็เล่นต่อได้ตามปกติ)
-    tune = new Audio(new URL('snd/theme.m4a', import.meta.url)); tune.loop = true; tune.preload = 'auto'; mus = ctx.createGain(); mus.gain.value = 0; mf = ctx.createBiquadFilter(); mf.type = 'lowpass'; mf.frequency.value = 16000; ctx.createMediaElementSource(tune).connect(mf).connect(mus).connect(out); if (!muted) tune.play().catch(() => {}); mus.gain.setTargetAtTime(MUS, ctx.currentTime + .5, 2);
+    setTimeout(() => loop(wind(), .2, amb), 60); setTimeout(() => loop(bugs(), 1, bugG), 260); setTimeout(() => loop(drone(), .13, amb), 420);
+    // เสียงป่ากลางคืนจริง: 'Amazon Jungle - Night' by RTB45 (freesound.org/s/473570) CC-BY 4.0 (ตัดต้นท้ายและย่อไฟล์)
+    // พื้นหลัง: เปิดเป็นสตรีม วนไปเรื่อย ๆ เบาลงเองเมื่อน้องร้อง และอู้ลงเมื่ออยู่ใต้น้ำ (ไม่มีไฟล์ก็เล่นต่อได้ตามปกติ)
+    tune = new Audio(new URL('snd/jungle.m4a', import.meta.url)); tune.loop = true; tune.preload = 'auto'; mus = ctx.createGain(); mus.gain.value = 0; mf = ctx.createBiquadFilter(); mf.type = 'lowpass'; mf.frequency.value = AIR; const hs = ctx.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 2300; hs.gain.value = -11; ctx.createMediaElementSource(tune).connect(mf).connect(hs).connect(mus).connect(out); if (!muted) tune.play().catch(() => {}); mus.gain.setTargetAtTime(MUS, ctx.currentTime + .5, 2);
     // เตรียมเสียงล่วงหน้าทีละเสียง ไม่ให้ภาพสะดุด
     const ks = Object.keys(MAKE); const warm = () => { const k = ks.shift(); if (!k) return; if (!bank[k]) get(k); setTimeout(warm, 45); }; setTimeout(warm, 500);
   }
   const play = (k, { gain = 1, rate = 1, pan = 0, far = .16, dest } = {}) => {
-    log.push(k); if (log.length > 400) log.shift(); if (!ctx || muted || ctx.state !== 'running' || document.hidden) return; const now = ctx.currentTime; if (now - (last[k] ?? -9) < .05) return; last[k] = now; if (VO[k] && gain > .35) { mus.gain.cancelScheduledValues(now); mus.gain.setTargetAtTime(MUS * .55, now, .08); mus.gain.setTargetAtTime(MUS, now + 1.1, .6); }
+    log.push(k); if (log.length > 400) log.shift(); if (!ctx || muted || ctx.state !== 'running' || document.hidden) return; const now = ctx.currentTime; if (now - (last[k] ?? -9) < .05) return; last[k] = now; if (VO[k] && gain > .35 && !FAR.has(k)) { mus.gain.cancelScheduledValues(now); mus.gain.setTargetAtTime(MUS * still * .55, now, .08); mus.gain.setTargetAtTime(MUS * still, now + 1.1, .6); }
     const s = ctx.createBufferSource(), g = ctx.createGain(), w = ctx.createGain(); s.buffer = get(k); s.playbackRate.value = rate * rr(.95, 1.06); g.gain.value = gain; w.gain.value = far; let tail = g; if (pan && ctx.createStereoPanner) { tail = ctx.createStereoPanner(); tail.pan.value = pan; g.connect(tail); }
     s.connect(g); tail.connect(dest || out); tail.connect(w).connect(wet); s.start();
   };
@@ -139,8 +172,16 @@ export function createSound() {
   return {
     play, log, MAKE, VO, ready, SR, get state() { return ctx ? ctx.state : 'none'; }, tapOut() { const a = ctx.createAnalyser(); a.fftSize = 2048; out.connect(a); return a; },
     mute(v) { muted = v; if (ctx) { out.gain.setTargetAtTime(v ? 0 : .9, ctx.currentTime, .04); if (v) tune?.pause(); else { ctx.resume().catch(() => {}); tune?.play().catch(() => {}); } } },
-    get tune() { return tune; }, under(v) { if (!ctx || v === deep) return; deep = v; mf.frequency.setTargetAtTime(v ? 650 : 16000, ctx.currentTime, .35); },
+    get tune() { return tune; }, prowlIn(s) { prowl = s; }, bustIn(s) { bust = s; }, get quiet() { return still; }, under(v) { if (!ctx || v === deep) return; deep = v; mf.frequency.setTargetAtTime(v ? 650 : AIR, ctx.currentTime, .35); },
     // เสียงป่า: กลางคืนแมลงดังขึ้น นาน ๆ ทีมีเสียงร้องไกล ๆ
-    ambient(dt, night) { if (!ctx || muted) return; bugG.gain.value = .018 + .07 * night; idle -= dt; if (idle < 0) { idle = rr(9, 21); const k = ['cryA', 'cryB', 'rumble', 'twig', 'cryB', 'rustle'][floor(random() * 6)], p = rr(-.8, .8); play(k, { gain: { cryA: .1, cryB: .2, rumble: .4, twig: .22, rustle: .16 }[k], rate: rr(.8, 1.1), pan: p, far: .9 }); } },
+    ambient(dt, night) { if (!ctx || muted) return; bugG.gain.value = tune && !tune.error ? 0 : .018 + .07 * night; // แมลงสังเคราะห์ใช้เฉพาะตอนโหลดเสียงป่าจริงไม่ได้
+      idle -= dt; if (idle < 0) { idle = rr(16, 34); const k = ['rumble', 'twig', 'twig', 'rustle'][floor(random() * 4)], p = rr(-.8, .8); play(k, { gain: { rumble: .4, twig: .2, rustle: .14 }[k], rate: rr(.7, .95), pan: p, far: .9 }); }
+      // เสียงคำรามไกล ๆ: แมลงเงียบลงก่อนราว 3 วินาที แล้วจึงคำราม ป่าค่อย ๆ กลับมาส่งเสียงทีหลัง
+      const calm = (v, tc) => { still = v; mus.gain.cancelScheduledValues(ctx.currentTime); mus.gain.setTargetAtTime(MUS * v, ctx.currentTime, tc); amb.gain.cancelScheduledValues(ctx.currentTime); amb.gain.setTargetAtTime(.25 + .75 * v, ctx.currentTime, tc); };
+      // บุกป่า: เดินผ่านไปหรือต้นไม้หัก เว้นช่วงที่ป่ากำลังเงียบรอคำราม
+      if (!deep && !hush) { bust -= dt; if (bust < 0) { bust = rr(26, 60); prowl = max(prowl, 8.5); idle = max(idle, 6); const k = random() < .6 ? 'farWalk' : 'farTree'; play(k, { gain: { farWalk: .6, farTree: .7 }[k], rate: rr(.9, 1.05), pan: rr(-.65, .65), far: .6 }); this.stir?.(k); setTimeout(() => { delete bank[k]; get(k); }, 11000); } }
+      if (deep && !hush) return; prowl -= dt; if (!hush && prowl < 3.2) { hush = 1; calm(.12, .7); idle = max(idle, 9); }
+      if (hush === 1 && prowl < 0) { hush = 2; const k = ['farRoar', 'farRoar', 'farCall', 'farGrowl'][floor(random() * 4)]; play(k, { gain: { farRoar: .95, farCall: .75, farGrowl: 1 }[k], rate: rr(.88, 1.06), pan: rr(-.55, .55), far: .7 }); this.heard?.(k); setTimeout(() => { delete bank[k]; get(k); }, 9000); }
+      if (hush === 2 && prowl < -5) { hush = 0; prowl = rr(60, 130); calm(1, 3); } },
   };
 }
