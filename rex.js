@@ -220,8 +220,10 @@ const STRIPES = [
 export function makeSkinMaterial(colors = {}) {
   const c = { base: '#b8642a', dark: '#542113', cream: '#cfae7c', mouth: '#5a1713', ...colors };
   const mat = new THREE.MeshStandardMaterial({ roughness: .7, metalness: 0 });
+  // ช่องสีผิวใช้ค่าเดิมตลอด เปลี่ยนสีได้ทันทีโดยไม่ต้องสร้างผิวใหม่ (age = คราบสีไม่สม่ำเสมอ)
+  const cols = mat.userData.cols = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, new THREE.Color(v)])); cols.age = new THREE.Color().setRGB(.36, .27, .13);
   mat.onBeforeCompile = s => {
-    for (const k in c) s.uniforms['u_' + k] = { value: new THREE.Color(c[k]) };
+    for (const k in cols) s.uniforms['u_' + k] = { value: cols[k] };
     s.uniforms.uDirt = mat.userData.dirt; s.uniforms.uGrin = mat.userData.grin; s.uniforms.uBlush = mat.userData.blush; s.uniforms.uT = { value: skinTexture() };
     s.uniforms.uS = { value: STRIPES.map(q => new THREE.Vector4(Z(q[0]), Y(q[1]), Z(q[2]), Y(q[3]))) };
     s.uniforms.uW = { value: STRIPES.map(q => new THREE.Vector2(q[4], q[5])) };
@@ -240,7 +242,7 @@ export function makeSkinMaterial(colors = {}) {
         float a=tri(p*2.7,w).r*.55, b=tri(p*1.25+.37,w).r*1.25; float n=tri(p*.55,w).b;
         float k=abs(fract(p.y*8.5+p.z*2.+n*2.4)-.5)*2.; float f=abs(fract(p.y*21.+p.z*7.+n*4.)-.5)*2.;
         return mix(a,b+a*.25,big)*soft-wr*(1.6*(1.-smoothstep(0.,.34,k))+.6*(1.-smoothstep(0.,.4,f))); }
-      uniform vec3 u_base,u_dark,u_cream,u_mouth;
+      uniform vec3 u_base,u_dark,u_cream,u_mouth,u_age;
       uniform float uDirt; uniform float uBlush; uniform vec4 uS[${STRIPES.length}]; uniform vec2 uW[${STRIPES.length}];
       float ss(float a,float b,float v){return smoothstep(a,b,v);}
       float dots(vec2 p,vec2 c,vec2 r){return 1.-ss(.8,1.1,length((p-c)/r));}`)
@@ -253,7 +255,7 @@ export function makeSkinMaterial(colors = {}) {
       vec4 cell=mix(t1,t2,big);
       float edge=(t1.g-.5)*.035+(t3.b-.5)*.05;
       vec3 col=u_base*mix(.78,1.2,t3.b)*mix(.82,1.16,cell.g);
-      col=mix(col,vec3(.36,.27,.13),ss(.5,.8,t3.b)*.28);
+      col=mix(col,u_age,ss(.5,.8,t3.b)*.28);
       col=mix(col,col*vec3(.66,.6,.58),ss(.3,1.,n.y)*.6);
       // ลายหลัง
       float st=0.;
@@ -330,7 +332,7 @@ function eyeMaterial(uni) {
     Object.assign(s.uniforms, uni);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vD,vE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=normalize(position); vE=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vD,vE; uniform vec3 uGaze,uSkin,uMood; uniform float uLid,uPupil; float wetK;
+      varying vec3 vD,vE; uniform vec3 uGaze,uSkin,uMood; uniform vec4 uIris; uniform float uLid,uPupil; float wetK;
       float eh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
       float en(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eh(i),eh(i+vec2(1.,0.)),f.x),mix(eh(i+vec2(0.,1.)),eh(i+vec2(1.,1.)),f.x),f.y);}
       // ลายวงรอบม่านตา ไม่มีรอยต่อ
@@ -347,7 +349,8 @@ function eyeMaterial(uni) {
       vec3 scl=mix(vec3(.40,.29,.19),vec3(.15,.07,.045),smoothstep(.92,1.32,a0)); float vein=smoothstep(.80,.97,1.-abs(en(vec2(an*5.,a0*3.)+en(vec2(an*11.,a0*9.))*1.3)*2.-1.)); scl=mix(scl,vec3(.42,.12,.08),vein*.38);
       float f1=ring(an,26.,a*1.3),f2=ring(an,60.,a*2.1+4.),f3=ring(an,11.,a*3.+9.); float fib=f1*.5+f2*.32+f3*.18;
       vec3 iris=mix(vec3(.86,.50,.10),vec3(.50,.20,.035),smoothstep(.05,.8,t)); iris=mix(iris,vec3(.46,.38,.10),.45*smoothstep(.5,.75,f3)*smoothstep(.2,.7,t));
-      iris*=.38+1.15*fib; iris+=vec3(.42,.26,.06)*smoothstep(.10,.0,abs(t-.26-.09*(f3-.5)))*fib; iris*=1.-.55*smoothstep(.62,.80,f1)*smoothstep(.3,.5,t);
+      iris=mix(iris,uIris.rgb*mix(1.25,.5,smoothstep(.05,.8,t)),uIris.a);
+      iris*=.38+1.15*fib; iris+=mix(vec3(.42,.26,.06),uIris.rgb*.45,uIris.a)*smoothstep(.10,.0,abs(t-.26-.09*(f3-.5)))*fib; iris*=1.-.55*smoothstep(.62,.80,f1)*smoothstep(.3,.5,t);
       iris*=1.-.93*smoothstep(.62,1.,t); iris*=smoothstep(-.02,.14,t)*.6+.4;
       // แสงลอดกระจกตาไปสว่างฝั่งตรงข้าม
       float lowr=smoothstep(.25,-.5,dot(dd,e2)); iris*=.42+.72*lowr; iris=mix(vec3(dot(iris,vec3(.3,.6,.1))),iris,.9);
@@ -369,6 +372,49 @@ function eyeMaterial(uni) {
   return m;
 }
 
+/* ---------- ครีบหลัง: แผ่นหนังมีก้านครีบ ไล่จากต้นคอถึงปลายหาง ขยับตามกระดูกชุดเดียวกับตัว ---------- */
+let finGeo;
+function buildFin() {
+  if (finGeo) return finGeo;
+  // แนวกลางตัว [y, z, ทิศออกไปทางหลัง y, z] แล้วยิงหาผิวจริง
+  const K = [[1.5, .28, .12, -1], [1.36, .23, .2, -1], [1.18, .13, .42, -1], [1.02, 0, .75, -.85], [.93, -.18, 1, -.55], [.84, -.36, 1, -.26], [.785, -.55, 1, -.06], [.785, -.88, 1, .16], [.905, -1.2, .86, .5], [1.05, -1.365, .75, .66], [1.2, -1.535, .75, .66]];
+  const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t), at = t => { const i = min(K.length - 2, t | 0), f = t - i, q = j => K[clamp(j, 0, K.length - 1)]; return [0, 1, 2, 3].map(c => cr(q(i - 1)[c], q(i)[c], q(i + 1)[c], q(i + 2)[c], f)); };
+  let P = Array.from({ length: 161 }, (_, i) => { const [y, z, a, b] = at(i / 160 * (K.length - 1)), l = hypot(a, b), oy = a / l, oz = b / l; let r = 0; while (r < .8 && solid(0, y + oy * r, z + oz * r) < 0) r += .004; return [y + oy * r, z + oz * r]; });
+  for (let n = 0; n < 14; n++) P = P.map((p, i) => i && i < P.length - 1 ? [0, 1].map(c => (P[i - 1][c] + p[c] * 2 + P[i + 1][c]) / 4) : p);
+  const L = [0]; for (let i = 1; i < P.length; i++) L[i] = L[i - 1] + hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); const len = L[L.length - 1];
+  const NS = 260, NV = 9, RAY = 21, pos = [], base = [], fin = [], uv = [], si = [], sw = [], idx = []; let j = 0;
+  const on = s => { while (j < L.length - 2 && L[j + 1] < s) j++; const f = (s - L[j]) / (L[j + 1] - L[j]); return [0, 1].map(c => P[j][c] + (P[j + 1][c] - P[j][c]) * f); };
+  for (let i = 0; i <= NS; i++) {
+    const u = i / NS, [y, z] = on(u * len), [y2, z2] = P[min(P.length - 1, j + 2)], [y1, z1] = P[max(0, j - 1)], tl = hypot(y2 - y1, z2 - z1), ty = (y2 - y1) / tl, tz = (z2 - z1) / tl, oy = -tz, oz = ty;   // แนวสันหลัง กับทิศตั้งฉากออกจากตัว
+    const env = sstep(-.03, .27, u) * sstep(0, .05, u) * (1 - .78 * sstep(.36, .82, u)) * (1 - sstep(.88, 1, u)), ph = u * RAY, f = ph - Math.floor(ph), ray = exp(-((min(f, 1 - f) / .13) ** 2)), web = Math.sin(Math.PI * f), h = .42 * env * (1 - .32 * web ** .8) + .004;
+    const w = new Float32Array(BONES.length), ds = prims.map(p => dPrim(0, y, z, p)), m = min(...ds); ds.forEach((d, k) => { const b = prims[k].b, q = exp(-(d - m) / .045); if (q > w[b]) w[b] = q; });
+    const top = [...w].map((q, k) => [q, k]).sort((a, b) => b[0] - a[0]).slice(0, 4), S = top.reduce((a, t) => a + t[0], 0);
+    for (const sd of [1, -1]) for (let v = 0; v <= NV; v++) {
+      const q = v / NV, r = -.035 + (h + .035) * q, sweep = .34 * h * q * q, th = v === NV ? 0 : (.034 * (1 - q) ** 1.3 + .005 + .011 * ray * (1 - q * .75)) * (.35 + .65 * min(1, env * 2.5));
+      pos.push(sd * th, y + oy * r + ty * sweep, z + oz * r + tz * sweep); base.push(sd * th * .6, y - oy * .03, z - oz * .03); fin.push(u, q, ray); uv.push((z + oz * r) * 2.7, (y + oy * r) * 2.7); for (const [a, k] of top) { si.push(k); sw.push(a / S); }
+    }
+    if (i) { const W = 2 * (NV + 1), a = (i - 1) * W, b = i * W; for (let v = 0; v < NV; v++) for (const [o, flip] of [[0, 0], [NV + 1, 1]]) { const A = a + o + v, B = b + o + v, C = B + 1, D = A + 1; flip ? idx.push(A, B, C, A, C, D) : idx.push(A, C, B, A, D, C); } }
+  }
+  const g = finGeo = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aBase', new THREE.Float32BufferAttribute(base, 3)); g.setAttribute('aFin', new THREE.Float32BufferAttribute(fin, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function finMaterials(cols) {
+  const fold = { value: 1 }, bend = s => { s.uniforms.uFold = fold; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aBase; attribute vec3 aFin; uniform float uFold; varying vec3 vF; varying vec3 vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed=mix(aBase,position,uFold); vF=aFin; vR=position;'); };
+  const mat = new THREE.MeshStandardMaterial({ roughness: .74, bumpMap: skinTexture(), bumpScale: 1.6 }), depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depth.onBeforeCompile = bend;
+  mat.onBeforeCompile = s => {
+    bend(s); for (const k of ['base', 'dark', 'cream']) s.uniforms['u_' + k] = { value: cols[k] }; s.uniforms.uT = { value: skinTexture() };
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uT; uniform vec3 u_base,u_dark,u_cream; varying vec3 vF; varying vec3 vR; float fTh;')
+      .replace('#include <color_fragment>', `
+      vec4 a=texture2D(uT,vR.zy*2.7), b=texture2D(uT,vR.zy*.33+.11); float v=vF.y, ray=vF.z;
+      vec3 web=mix(u_base*1.05,u_base*.55+u_dark*.75,smoothstep(.15,.85,v+(b.b-.5)*.35)); web=mix(web,mix(u_base,u_cream,.55)*1.05,.4*(1.-ray)*smoothstep(.1,.4,v)*(1.-smoothstep(.45,.85,v)));
+      vec3 c=mix(web,u_dark*1.15,ray*.62*smoothstep(.02,.3,v)); c=mix(c,u_dark*.7,smoothstep(.86,1.,v)*.7);
+      c*=mix(.76,1.18,b.b)*mix(.8,1.14,a.g); c*=1.-.24*(1.-smoothstep(.05,.5,a.r)); c*=mix(.5,1.,smoothstep(.06,.4,v)); fTh=(1.-ray)*smoothstep(.2,.7,v);
+      diffuseColor.rgb=c;`)
+      // แสงลอดแผ่นหนังบาง ๆ
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float fr=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.); totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.8,.6)*fTh*(.10+.10*fr); }');
+  };
+  return { mat, depth, fold };
+}
+
 /* ---------- ประกอบร่าง ---------- */
 export function createRex({ detail = .022, colors } = {}) {
   const group = new THREE.Group(), bones = {}, rest = {};
@@ -381,6 +427,7 @@ export function createRex({ detail = .022, colors } = {}) {
   const mesh = new THREE.SkinnedMesh(buildGeometry(detail), makeSkinMaterial(colors));
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   group.add(mesh); mesh.bind(new THREE.Skeleton(BONES.map(b => bones[b[0]])));
+  const fm = finMaterials(mesh.material.userData.cols), fin = new THREE.SkinnedMesh(buildFin(), fm.mat); fin.customDepthMaterial = fm.depth; fin.castShadow = fin.receiveShadow = true; fin.frustumCulled = false; group.add(fin); fin.bind(mesh.skeleton, mesh.bindMatrix);
 
   const attach = (bone, m, x, y, z) => { const r = rest[bone]; m.position.set(x - r[0], y - r[1], z - r[2]); m.castShadow = true; bones[bone].add(m); return m; };
   const ivory = new THREE.MeshStandardMaterial({ color: '#e2cda0', roughness: .32 }), horn = new THREE.MeshStandardMaterial({ color: '#8d7758', roughness: .42 });
@@ -412,7 +459,7 @@ export function createRex({ detail = .022, colors } = {}) {
   tongue.scale.set(.25, .085, .36); tongue.rotation.x = .38;
   // ตา
   const eyes = [1, -1].map(s => {
-    const uni = { uGaze: { value: new THREE.Vector3(s * .48, .02, .87) }, uLid: { value: 1.2 }, uPupil: { value: .42 }, uMood: { value: new THREE.Vector3(0, 0, s) }, uSkin: { value: new THREE.Color(colors?.base || '#a85a28') } };
+    const uni = { uGaze: { value: new THREE.Vector3(s * .48, .02, .87) }, uLid: { value: 1.2 }, uPupil: { value: .42 }, uMood: { value: new THREE.Vector3(0, 0, s) }, uSkin: { value: new THREE.Color(colors?.base || '#a85a28') }, uIris: { value: new THREE.Vector4(0, 0, 0, 0) } };
     const e = attach('head', new THREE.Mesh(new THREE.SphereGeometry(EYE.r, 56, 40), eyeMaterial(uni)), s * EYE.c[0], EYE.c[1], EYE.c[2]);
     e.castShadow = false; return { mesh: e, uni, s };
   });
@@ -420,6 +467,12 @@ export function createRex({ detail = .022, colors } = {}) {
   return {
     group, bones, mesh, eyes, tongue, rest, restPos, tail: TAIL,
     resetPose() { for (const k in bones) { bones[k].rotation.set(0, 0, 0); bones[k].position.copy(restPos[k]); bones[k].scale.setScalar(1); } },
+    fin, fold: fm.fold,   // ครีบ: 1 = กางปกติ, 0 = แนบตัว
+    // เปลี่ยนสีน้อง: base ตัว, dark ลาย, cream ท้อง, eye ตา (ไม่ใส่ eye = ตาสีทองเดิม)
+    dye({ base = '#b8642a', dark = '#542113', cream = '#cfae7c', eye } = {}) {
+      const c = mesh.material.userData.cols, own = base === '#b8642a'; c.base.set(base); c.dark.set(dark); c.cream.set(cream); if (own) c.age.setRGB(.36, .27, .13); else c.age.copy(c.base).lerp(c.cream, .3).multiplyScalar(.8);
+      for (const e of eyes) { if (own) e.uni.uSkin.value.set('#a85a28'); else e.uni.uSkin.value.copy(c.base); const q = new THREE.Color(eye || '#000'); e.uni.uIris.value.set(q.r, q.g, q.b, eye ? 1 : 0); }
+    },
     dirt(v) { mesh.material.userData.dirt.value = v; },
     // tilt: + โกรธ, - เศร้า; smile: ตายิ้มโค้ง ^
     mood(tilt, smile) { for (const e of eyes) { e.uni.uMood.value.x = tilt; e.uni.uMood.value.y = smile; } },

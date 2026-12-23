@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createRex } from './rex.js?v=1798006859';
-import { createGarden } from './garden.js?v=1798006859';
-import { CAVE, FEED, toCave, fromCave } from './home.js?v=1798006859';
-import { createLens } from './post.js?v=1798006859';
-import { createSoft } from './soft.js?v=1798006859';
-import { LK, AX, shoreQ, along, lakePt, footY, nearLake } from './lake.js?v=1798006859';
-import { caustic, wet, TOP } from './under.js?v=1798006859';
-import { createJoints } from './fishjoint.js?v=1798006859';
-import { createButterfly } from './butterfly.js?v=1798006859';
-import { createSound } from './sound.js?v=1798006859';
+import { createRex } from './rex.js?v=1798008703';
+import { createGarden } from './garden.js?v=1798008703';
+import { CAVE, FEED, toCave, fromCave } from './home.js?v=1798008703';
+import { createLens } from './post.js?v=1798008703';
+import { createSoft } from './soft.js?v=1798008703';
+import { LK, AX, shoreQ, along, lakePt, footY, nearLake } from './lake.js?v=1798008703';
+import { caustic, wet, TOP } from './under.js?v=1798008703';
+import { createJoints } from './fishjoint.js?v=1798008703';
+import { createButterfly } from './butterfly.js?v=1798008703';
+import { createSound } from './sound.js?v=1798008703';
 
 const $ = s => document.querySelector(s), { sin, cos, min, max, PI, abs, exp } = Math;
 const clamp = (v, a, b) => min(max(v, a), b), pick = a => a[Math.floor(Math.random() * a.length)];
@@ -135,7 +135,13 @@ $('#swim').onclick = () => {
   if (st === 'swim') dv.rise = true; else if (st === 'dive') dv.quick = true; else if (st === 'soak' || st === 'float') T = max(T, DUR[st] - .12); else if (st === 'leaf') T = max(T, DUR.leaf - 1.9); else if (st !== 'emerge') { route = []; goal = null; const w = inWater(); walkTo([w ? LAND.clone() : new THREE.Vector3(.9, 0, -1)], w ? () => start('shake') : null, 1.1); }
   ui();
 };
-$('#name').onclick = () => { $('#rename').hidden = false; $('#nm').value = S.name; };
+// สีของน้อง: ชุดสำเร็จ 12 สี หรือผสมเองทีละส่วน จำไว้ในเครื่อง
+const DYES = [['ส้ม', '#b8642a', '#542113', '#cfae7c'], ['แดง', '#9c3526', '#31100f', '#cf9f74', '#d8a02c'], ['ชมพู', '#c07482', '#6a2b3c', '#e2c6b0', '#5f8f9a'], ['ม่วง', '#76568f', '#33203f', '#cdb6b4', '#8fae3a'], ['ฟ้า', '#3f7391', '#16303f', '#c9c3ae', '#d9a63a'], ['มิ้นต์', '#5f9f86', '#1f4a45', '#d6cfae', '#c98a2a'], ['เขียว', '#5f7f35', '#26381a', '#cbb983', '#c98a2a'], ['ทราย', '#c0963f', '#5a3a17', '#ddc893', '#6f8f3a'], ['น้ำตาล', '#6a412a', '#27140c', '#b9936a', '#c98a2a'], ['เทา', '#77756e', '#2e2d2c', '#c2b9a5', '#c98a2a'], ['ดำ', '#3a3b42', '#111217', '#8a8478', '#d03a22'], ['ขาว', '#c9bfae', '#8a7a68', '#e0d6c4', '#b8564c']];
+const EYE0 = '#c07a1c', dye = () => { const [b, d, c, e] = S.skin || DYES[0].slice(1); rex.dye({ base: b, dark: d, cream: c, eye: e }); for (const [k, v] of [['mb', b], ['md', d], ['mc', c], ['me', e || EYE0]]) $('#' + k).value = v; [...$('#sw').children].forEach((o, i) => o.setAttribute('aria-pressed', DYES[i].slice(1).join() === [b, d, c, e].filter(Boolean).join())); };
+for (const [n, b, d, c, e] of DYES) { const o = document.createElement('button'), i = document.createElement('i'); i.style.cssText = `--b:${b};--d:${d};--c:${c}`; o.append(i, n); o.onclick = () => { S.skin = e ? [b, d, c, e] : [b, d, c]; dye(); save(); snd.play('t_wink', { gain: .7 }); }; $('#sw').append(o); }
+['mb', 'md', 'mc', 'me'].forEach((k, i) => { const o = $('#' + k); o.oninput = () => { const q = [...(S.skin || DYES[0].slice(1))]; q[i] = o.value; S.skin = q; dye(); }; o.onchange = save; });
+const openDye = v => { $('#dye').hidden = !v; $('#dyeb').setAttribute('aria-expanded', v); $('nav').classList.toggle('away', v); }; $('#dyeshut').onclick = () => openDye(false); $('#dyeb').onclick = () => { openSheet(false); $('#rename').hidden = true; openDye($('#dye').hidden); snd.play('tap'); if (!$('#dye').hidden && S.sleep) { start('wake'); ui(); } }; dye();
+$('#name').onclick = () => { openDye(false); $('#rename').hidden = false; $('#nm').value = S.name; };
 $('#rename').onsubmit = e => { e.preventDefault(); S.name = $('#nm').value.trim() || S.name; $('#rename').hidden = true; save(); ui(); };
 let sayT = 0; const say = (t, s = 2.4) => { $('#bubble').textContent = t; $('#bubble').hidden = false; sayT = s; };
 const fx = (cls, txt, at) => { const e = document.createElement('span'); e.className = cls; e.textContent = txt; e.style.left = at.x + (Math.random() - .5) * 60 + 'px'; e.style.top = at.y + 'px'; e.style.setProperty('--dx', (Math.random() - .3) * 70 + 'px'); $('#fx').append(e); setTimeout(() => e.remove(), 1700); };
@@ -170,7 +176,14 @@ function walkTo(pts, then = null, v = .95) { const e = pts[pts.length - 1], far2
 // วางอาหารบนกองหญ้า แล้วน้องเดินมากิน (หลับอยู่ก็ตื่นก่อน)
 function feed() {
   if (st === 'eat' || dish) return; if (S.food > 97) return say('อิ่มแล้วว'); dish = true; dishT = 0; snd.play('rustle'); setTimeout(() => snd.play('thud', { gain: .35 }), 380);
-  if (S.sleep) { tour = false; start('wake'); queue = ['eat']; } else perform('eat'); ui();
+  if (S.sleep) { tour = false; start('wake'); queue = ['eat']; } else if (hay < .6 && st === 'idle' && far(FEED.x, FEED.z) > 1.1 && far(FEED.x, FEED.z) < 1.5) wait = 2.3; else perform('eat'); ui();
+}
+// กองหญ้าโผล่เฉพาะตอนหิวหรือมีอาหาร กินอิ่มแล้วยุบหาย (ไม่โผล่ทับตัวน้อง)
+let hay = hungry() ? 1 : 0, hayHold = 0; const pile = garden.home.pile;
+function hayStack(dt) {
+  const eatish = dish || st === 'eat' || st === 'beg', want = hungry() || eatish; hayHold = want ? 2.2 : hayHold - dt; const up = want || hayHold > 0, q = far(FEED.x, FEED.z);
+  if (up && hay < 1 && (hay > 0 || (['idle', 'walk', 'eat', 'beg', 'sleep'].includes(st) && q > (eatish ? 1.02 : 1.2)))) { if (!hay) { snd.play('rustle', { gain: .7 }); if (!eatish && !S.sleep && $('#start').hidden) say(LINES.beg); } hay = min(1, hay + dt * 1.9); } else if (!up && hay > 0) hay = max(0, hay - dt * 1.1);
+  pile.visible = hay > 0; const e = hay * hay * (3 - 2 * hay), k = e + .09 * sin(PI * hay) * hay; pile.scale.set(.55 + .45 * e, max(.001, k), .55 + .45 * e); if (dish && hay < .6) dishT = 0;
 }
 function circle() { const a = Math.atan2(G.position.x - FEED.x, G.position.z - FEED.z), d = loopN % 4 < 2 ? 1 : -1; walkTo(Array.from({ length: 10 }, (_, i) => new THREE.Vector3(FEED.x + sin(a + d * (i + .6) * .7) * 1.62, 0, FEED.z + cos(a + d * (i + .6) * .7) * 1.62)), null, .72); }
 function start(k) {
@@ -183,9 +196,9 @@ function start(k) {
   if (k === 'dive') { S.sleep = false; return walkTo([...(atLake() ? [] : [LAND.clone()]), lakePt(.42)], () => { go('dive'); dv.f = 0; ui(); }, atLake() ? .85 : 1.5); }
   if (k !== 'walk' && k !== 'shake' && inWater()) { S.sleep = false; return walkTo([LAND.clone()], () => start(k), 1); }
   if (k === 'chase' && atLake()) return walkTo([new THREE.Vector3(.9, 0, -1)], () => start(k), 1.4);
-  if ((k === 'eat' || k === 'beg') && far(FEED.x, FEED.z) > 1.5) { S.sleep = false; if (k === 'eat' && !dish) { dish = true; dishT = 0; } const a = view.yaw - .45; return walkTo([new THREE.Vector3(FEED.x - sin(a) * 1.24, 0, FEED.z - cos(a) * 1.24)], () => start(k), k === 'eat' ? 1.5 : .8); }
-  if (k === 'belly' && !inCave()) { const a = view.yaw - .2, near = q => Math.hypot(G.position.x + sin(a) * q - FEED.x, G.position.z + cos(a) * q - FEED.z); if (near(-1.3) < 1.45 || near(.75) < 1.15) { S.sleep = false; return walkTo([new THREE.Vector3(1, 0, -1)], () => start(k), 1.15); } }
-  if (['drink', 'curious', 'hide', 'surprise', 'friend', 'fall', 'tail', 'turn', 'sick', 'lonely', 'bath'].includes(k) && !inCave() && far(FEED.x, FEED.z) < 2.3) { S.sleep = false; return walkTo([new THREE.Vector3(1, 0, -1)], () => start(k), 1.15); }
+  if ((k === 'eat' || k === 'beg') && (far(FEED.x, FEED.z) > 1.5 || far(FEED.x, FEED.z) < 1.02)) { S.sleep = false; if (k === 'eat' && !dish) { dish = true; dishT = 0; } const a = view.yaw - .45; return walkTo([new THREE.Vector3(FEED.x - sin(a) * 1.24, 0, FEED.z - cos(a) * 1.24)], () => start(k), k === 'eat' ? 1.5 : .8); }
+  if (k === 'belly' && hay && !inCave()) { const a = view.yaw - .2, near = q => Math.hypot(G.position.x + sin(a) * q - FEED.x, G.position.z + cos(a) * q - FEED.z); if (near(-1.3) < 1.45 || near(.75) < 1.15) { S.sleep = false; return walkTo([new THREE.Vector3(1, 0, -1)], () => start(k), 1.15); } }
+  if (['drink', 'curious', 'hide', 'surprise', 'friend', 'fall', 'tail', 'turn', 'sick', 'lonely', 'bath'].includes(k) && hay && !inCave() && far(FEED.x, FEED.z) < 2.3) { S.sleep = false; return walkTo([new THREE.Vector3(1, 0, -1)], () => start(k), 1.15); }
   if (inCave() && !['sleep', 'doze', 'wake', 'yawn'].includes(k)) { S.sleep = false; return walkTo([new THREE.Vector3(.9, 0, -1)], k === 'walk' ? null : () => start(k)); }
   if (k === 'chase') return startChase();
   const need = { eat: 'food', bath: 'clean', play: 'joy' }[k];
@@ -243,7 +256,7 @@ function sounds(dt, t) {
   if (st === 'idle') { sIdle -= dt; if (sIdle < 0) { sIdle = 7 + Math.random() * 9; snd.play(mood() < 30 ? 't_lonely' : pick(['sniff', 't_hm', 't_aha', 't_look']), { gain: .45 }); } }
   snd.ambient(dt, night); snd.under(dv.on);
 }
-{ const b = $('#eye'), ph = $('#phone'); b.onclick = () => { const v = ph.classList.toggle('bare'); if (v && sheet) openSheet(false); b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'แสดงเมนู' : 'ซ่อนเมนู'); snd.play('tap'); }; }
+{ const b = $('#eye'), ph = $('#phone'); b.onclick = () => { const v = ph.classList.toggle('bare'); if (v) { if (sheet) openSheet(false); openDye(false); } b.setAttribute('aria-pressed', v); b.setAttribute('aria-label', v ? 'แสดงเมนู' : 'ซ่อนเมนู'); snd.play('tap'); }; }
 { const b = $('#snd'), show = () => { b.classList.toggle('off', !!S.mute); b.setAttribute('aria-pressed', !S.mute); b.setAttribute('aria-label', S.mute ? 'เปิดเสียง' : 'ปิดเสียง'); snd.mute(!!S.mute); }; b.onclick = () => { S.mute = !S.mute; show(); save(); snd.play('tap'); }; show(); }
 $('nav').addEventListener('click', () => snd.play('tap')); $('#sheet').addEventListener('click', () => snd.play('tap'));
 // เต็มจอ: Android ใช้คำสั่งเต็มจอได้เลย / iPhone ต้องเพิ่มไปหน้าจอโฮม / เปิดใน LINE ให้ออกไปเบราว์เซอร์จริง
@@ -315,7 +328,7 @@ const ray = new THREE.Raycaster(), hits = [['head', 0, .45, .45, .75], ['hips', 
 function tap(e) {
   const r = canvas.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / W * 2 - 1, y: 1 - (e.clientY - r.top) / H * 2 }, cam);
   if (dv.on) { if (st !== 'swim' || dv.up) return; const n = cam.getWorldDirection(new THREE.Vector3()), q = ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, V.copy(dv.p).setY(dv.p.y + .8)), new THREE.Vector3()); if (q) { const c = new THREE.Vector3(LK.x, 0, LK.z); q.y = clamp(q.y - .8, .7, 4.7); const y = q.y; q.setY(0).sub(c).clampLength(0, 5).add(c).setY(y); dv.to.copy(q); dv.t = 0; dv.len = max(dv.len, T + 9); garden.under.bubble(headW(), 4); snd.play('blub', { gain: .5 }); } return; }
-  if (ray.ray.distanceToPoint(V.set(FEED.x, .3, FEED.z)) < .62) return feed();
+  if (hay > .3 && ray.ray.distanceToPoint(V.set(FEED.x, .3, FEED.z)) < .62) return feed();
   if (st === 'belly') return;
   if (hits.some(([b, x, y, z, q]) => ray.ray.distanceToPoint(B[b].localToWorld(V.set(x, y, z))) < q)) {
     if (S.sleep) return say('คร่อก… ฟี้…');
@@ -692,8 +705,9 @@ function friend() {
 }
 const Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), E1 = new THREE.Euler();
 function props(t, dtp) {
+  hayStack(dtp);
   const f = fwd();
-  dishT += dtp; if (st === 'eat' && T > .05) dish = false; const eating = st === 'eat' && T > .02 && T < DUR.eat - .15; meat.visible = eating || dish;
+  dishT += dtp; if (st === 'eat' && T > .05) dish = false; const eating = st === 'eat' && T > .02 && T < DUR.eat - .15; meat.visible = eating || (dish && hay >= .6);
   if (meat.visible && !eating) { const q = min(1, dishT / .42), b = dishT > .42 ? .1 * abs(sin((dishT - .42) * 11)) * exp(-(dishT - .42) * 6) : 0; meat.position.set(FEED.x, FEED.h + .27 + 1.7 * (1 - q * q) + b, FEED.z); meat.rotation.set(.1, .7, .08); meat.scale.setScalar(.82 * min(1, .2 + q)); flesh.scale.setScalar(1); flesh.visible = true; }
   if (eating) {
     // กึ่งกลางสองมือ แล้วยื่นเข้าปากตอนกัด จบด้วยชูกระดูกมือเดียว
@@ -749,12 +763,14 @@ function step(dt) {
   let wantV = 0; if ((st === 'walk' || st === 'run') && goal) { const run = st === 'run';
     flat.copy(goal).sub(G.position).setY(0); const d = flat.length();
     if (d < (run ? .5 : route.length ? .4 : .12)) { goal = route.shift() || null; if (goal) ; else if (after) { const f = after; after = null; f(); } else { if (!run) go('idle'); wait = hungry() ? .9 : 6 + Math.random() * 7; face = !hungry() && Math.random() < .7; } }
-    else { let hd = Math.atan2(flat.x, flat.z); { const cx = FEED.x - G.position.x, cz = FEED.z - G.position.z, cd = Math.hypot(cx, cz), al = (cx * flat.x + cz * flat.z) / d, sd = (cx * flat.z - cz * flat.x) / d; if (al > 0 && al < d && abs(sd) < 1.12 && cd < 2.6) hd = Math.atan2(cx, cz) - (sd >= 0 ? 1 : -1) * Math.asin(min(1, 1.2 / cd)); } const da = angTo(G.rotation.y, hd); G.rotation.y += clamp(da, -(run ? 4.5 : 2.6) * dt * stand(), (run ? 4.5 : 2.6) * dt * stand()); const v = stand() ** 2 * (run ? 2.5 : pace) * max(0, cos(da)) ** 2 * (route.length ? 1 : min(1, d * 2 + .3 + run)); wantV = v; }
+    else { let hd = Math.atan2(flat.x, flat.z); { const cx = FEED.x - G.position.x, cz = FEED.z - G.position.z, cd = Math.hypot(cx, cz), al = (cx * flat.x + cz * flat.z) / d, sd = (cx * flat.z - cz * flat.x) / d; if (hay && al > 0 && al < d && abs(sd) < 1.12 && cd < 2.6) hd = Math.atan2(cx, cz) - (sd >= 0 ? 1 : -1) * Math.asin(min(1, 1.2 / cd)); } const da = angTo(G.rotation.y, hd); G.rotation.y += clamp(da, -(run ? 4.5 : 2.6) * dt * stand(), (run ? 4.5 : 2.6) * dt * stand()); const v = stand() ** 2 * (run ? 2.5 : pace) * max(0, cos(da)) ** 2 * (route.length ? 1 : min(1, d * 2 + .3 + run)); wantV = v; }
   } else if (face && st !== 'tail' && st !== 'turn') { const da = angTo(G.rotation.y, inCave() ? CAVE.yaw : st === 'drink' ? Math.atan2(LK.x - G.position.x, LK.z - G.position.z) : st === 'eat' || st === 'beg' ? Math.atan2(FEED.x - G.position.x, FEED.z - G.position.z) : view.yaw - aim); G.rotation.y += clamp(da * 4, -2.4, 2.4) * dt; if (abs(da) < .02) face = false; }
-  { const v0 = vel; vel += (wantV - vel) * (1 - exp(-dt * (wantV > vel ? 4.5 : 8))); if (vel < .004) vel = 0; acc += ((vel - v0) / dt - acc) * (1 - exp(-dt * 10)); const f = fwd(); G.position.x += f.x * vel * dt; G.position.z += f.z * vel * dt; { const q = far(FEED.x, FEED.z); if (q < 1.14 && q > .01) { const k = min(1, dt * 9) * (1.14 - q) / q; G.position.x += (G.position.x - FEED.x) * k; G.position.z += (G.position.z - FEED.z) * k; } } prV = 4.4 + 3.6 * min(vel, 1) + 2.6 * max(0, vel - 1); if (st !== 'turn' && (gwT || gw > .05)) phase += dt * prV; }
+  { const v0 = vel; vel += (wantV - vel) * (1 - exp(-dt * (wantV > vel ? 4.5 : 8))); if (vel < .004) vel = 0; acc += ((vel - v0) / dt - acc) * (1 - exp(-dt * 10)); const f = fwd(); G.position.x += f.x * vel * dt; G.position.z += f.z * vel * dt; { const q = far(FEED.x, FEED.z); if (hay && q < 1.14 && q > .01) { const k = min(1, dt * 9) * (1.14 - q) / q; G.position.x += (G.position.x - FEED.x) * k; G.position.z += (G.position.z - FEED.z) * k; } } prV = 4.4 + 3.6 * min(vel, 1) + 2.6 * max(0, vel - 1); if (st !== 'turn' && (gwT || gw > .05)) phase += dt * prV; }
   const y1 = G.rotation.y; yawV += (angTo(yaw0, y1) / dt - yawV) * (1 - exp(-dt * 9)); gj.step(dt, angTo(yaw0, y1), dv.on ? max(dv.v.length(), { hello: .9, roll: .8 }[dv.m] || 0) : vel, dv.on && dv.m === 'glide' ? .35 : 1); yaw0 = y1; if (st === 'tail') yawV *= .8; pose(t, dt); legs(dt); follow(dt); rest(); G.updateMatrixWorld(true); bf.update(dt, t); imprint(dt); props(t, dt);
+  // ครีบหลังบอกอารมณ์: กางตอนดุหรือดีใจ ลู่ตอนเศร้าหรือหลับ แนบตัวตอนนอนหงาย
+  { const q = clamp(W3.supine[0] * 1.6, 0, 1), up = ['roar', 'angry', 'stern', 'surprise', 'fright'].includes(st) ? 1.2 + .03 * sin(clock * 23) : ['happy', 'play', 'love', 'wink'].includes(st) ? 1.1 + .04 * sin(clock * 6) : ['sad', 'lonely', 'cry', 'sick', 'cower', 'sleep', 'doze'].includes(st) || hungry() ? .62 : 1 + .025 * sin(clock * 1.7); rex.fold.value += ((up + (.08 - up) * q) - rex.fold.value) * (1 - exp(-dt * (q > .1 ? 9 : 5))); }
   rex.dirt(st === 'bath' ? clamp(1 - S.clean / 100, 0, 1) * clamp(1 - T / 3.5, 0, 1) : S.clean < 60 ? (60 - S.clean) / 60 : 0);
-  const e = 1 - exp(-dt * (dv.on ? 6 : atLake() ? 4.5 : 3)); chase.w += ((chase.on && chase.ph !== 'perch' ? 1 : 0) - chase.w) * (1 - exp(-dt * 1.8)); { view.lean += ((inCave() || toBed || S.sleep || chase.on || toBed ? 0 : .34 * (1 - ease(1.2, 3.8, along(G.position.x, G.position.z)))) - view.lean) * (1 - exp(-dt * 1.5)); view.tx += (G.position.x + (FEED.x - G.position.x) * view.lean - view.tx) * e; view.tz += (G.position.z + (FEED.z - G.position.z) * view.lean - view.tz) * e; } view.ty += (1.25 + max(0, py) * .55 + (dv.on ? dv.p.y - .15 : max(lvl, -1) * .75) - view.ty) * (1 - exp(-dt * 7));
+  const e = 1 - exp(-dt * (dv.on ? 6 : atLake() ? 4.5 : 3)); chase.w += ((chase.on && chase.ph !== 'perch' ? 1 : 0) - chase.w) * (1 - exp(-dt * 1.8)); { view.lean += ((inCave() || toBed || S.sleep || chase.on || toBed ? 0 : .34 * hay * (1 - ease(1.2, 3.8, along(G.position.x, G.position.z)))) - view.lean) * (1 - exp(-dt * 1.5)); view.tx += (G.position.x + (FEED.x - G.position.x) * view.lean - view.tx) * e; view.tz += (G.position.z + (FEED.z - G.position.z) * view.lean - view.tz) * e; } view.ty += (1.25 + max(0, py) * .55 + (dv.on ? dv.p.y - .15 : max(lvl, -1) * .75) - view.ty) * (1 - exp(-dt * 7));
   const e2 = 1 - exp(-dt * 2.6), fw = (st === 'soak' ? 1.15 : .75) * W3.prone[0] - (st === 'float' ? .75 : 0) + (st === 'drink' ? .9 : st === 'swim' ? (dv.m === 'hello' ? .2 : dv.m === 'roll' ? .3 : dv.m === 'play' ? .1 : dv.m === 'turn' ? .3 : .8) : 0), pair = st === 'friend' && T < 8 ? 1 : 0; view.fw += (fw - view.fw) * e2; view.pair += (pair - view.pair) * e2;
   { const q = clamp((-sin(view.yaw) * AX.x - cos(view.yaw) * AX.z - .62) / .3, 0, 1) * (dv.on || atLake() || inCave() || toBed || S.sleep || view.top > .1 ? 0 : 1); dv.see += (q - dv.see) * (1 - exp(-dt * 3)); }   // หันกล้องไปทางบึง: ยกมุมขึ้น เลื่อนน้องไปข้าง ๆ ฉากหลังชัดขึ้น
   const f = fwd(), ox = f.x * view.fw + cos(view.yaw) * 1.07 * view.pair, oz = f.z * view.fw - sin(view.yaw) * 1.07 * view.pair, dist = view.dist * (1 + .42 * view.pair + .13 * chase.w + (dv.on ? .16 : 0) - .24 * dv.z);
@@ -776,6 +792,6 @@ function step(dt) {
 }
 const draw = () => lens.render(scene, cam, cam.position.distanceTo(V.set(G.position.x, G.position.y + 1.2, G.position.z)), night);
 let slow = 0;   // เครื่องช้า: ลดความละเอียดภาพลงให้ยังลื่น
-R.setAnimationLoop(now => { const raw = now - last, dt = min(.05, raw / 1000); last = now; slow = raw > 21 && raw < 70 ? slow + 1 : max(0, slow - 2); if (slow > 90 && R.getPixelRatio() > 1.05) { slow = 0; R.setPixelRatio(max(1, R.getPixelRatio() * .82)); } step(dt); draw(); });
+R.setAnimationLoop(now => { const raw = now - last, dt = clamp(raw / 1000, .004, .05); last = now; slow = raw > 21 && raw < 70 ? slow + 1 : max(0, slow - 2); if (slow > 90 && R.getPixelRatio() > 1.05) { slow = 0; R.setPixelRatio(max(1, R.getPixelRatio() * .82)); } step(dt); draw(); });
 addEventListener('pagehide', save); ui(); $('#load').classList.add('off'); intro(!S.seen);
-if (location.hostname === 'localhost') window.dino = { B, nap, scare, startChase, gj, dv, garden, bf, chase, SNOUT, tk, soft3, fc, get route() { return route; }, inCave, feed, tap, get dish() { return dish; }, dbg: () => [gw, plant, vel, phase % 6.283, wtS()],  snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: draw, lens, get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };
+if (location.hostname === 'localhost') window.dino = { rex, get hay() { return hay; }, B, nap, scare, startChase, gj, dv, garden, bf, chase, SNOUT, tk, soft3, fc, get route() { return route; }, inCave, feed, tap, get dish() { return dish; }, dbg: () => [gw, plant, vel, phase % 6.283, wtS()],  snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: draw, lens, get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };

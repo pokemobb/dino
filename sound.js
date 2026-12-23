@@ -1,4 +1,4 @@
-import { toon, pat, TOONS } from './toon.js?v=1798006859';
+import { toon, pat, TOONS } from './toon.js?v=1798008703';
 // เสียงร้อง: จากชุดเสียงฟรี CC0 ของ OpenGameArt (baby-animals-sounds-pack, 80-cc0-creature-sfx, kitten-mew) รวมไว้ใน snd/voices.pcm (24 kHz โมโน 16 บิต)
 // เสียงดิน น้ำ ลม และบรรยากาศ: สังเคราะห์ด้วยโค้ด และใช้แทนเสียงร้องได้ถ้าโหลดไฟล์ไม่สำเร็จ
 const SR = 24000, { sin, cos, PI, exp, abs, min, max, pow, random, tanh, floor } = Math;
