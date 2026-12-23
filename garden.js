@@ -1,7 +1,11 @@
 // ป่าปลายยุคครีเทเชียส (อ้างอิงพืชจากหมวดหินเฮลล์ครีก ถิ่นของทีเร็กซ์)
 // สนวงศ์ไซเปรส, แปะก๊วย, เพลนทรี (Platanites), ปาล์มใบพัด (Sabalites), หญ้าถอดปล้อง, เฟิร์น, Nilssoniocladus — ยังไม่มีทุ่งหญ้า
 import * as THREE from 'three';
-import { skinTexture } from './rex.js';
+import { createHome, keep as keepCave } from './home.js?v=1797999278';
+import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1797999278';
+import { createUnder, wet } from './under.js?v=1797999278';
+const keep = (x, z) => keepCave(x, z) || keepLake(x, z);
+import { skinTexture } from './rex.js?v=1797999278';
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .95, envMapIntensity: .45, ...o });
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const rr = (a, b) => a + rnd() * (b - a), { sin, cos, PI, max, min, hypot } = Math, TAU = PI * 2;
@@ -40,17 +44,40 @@ class Bag { constructor() { this.p = []; this.n = []; this.u = []; this.c = []; 
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); return g; } }
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-export function createGarden(scene) {
+/* ---------- ของจากโปรเจกต์ตู้ปลา: หิน ขอนไม้ พืช ผิวดิน (อบเป็นภาพไว้ใน tex/) ---------- */
+const NAMES = ['soil', 'litter', 'mossy', 'stone0', 'stone1', 'leafs', 'fern', 'sprite', 'pinna', 'trident', 'bart', 'mossb', 'moss', 'rock1', 'rock2', 'rock3', 'rock4', 'rock5', 'log1', 'log2', 'log3', 'stump1', 'stump2', 'fish_koi', 'fish_barb', 'fish_rainbow', 'fish_gourami', 'fish_danio', 'fish_cory'];
+const TX = {}, loadAll = () => Promise.all(NAMES.map(async n => { const im = new Image(); im.src = new URL(`./tex/${n}.webp`, import.meta.url).href; await im.decode(); const t = TX[n] = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 6; t.needsUpdate = true; }));
+const sm = (a, b, v) => { const k = min(1, max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
+// พื้นเป็นเนินนอกคอก ข้างในราบให้น้องเดิน
+export const groundH = (x, z) => lakeGround(x, z, landH(x, z));
+const landH = (x, z) => { const q = hypot(x, z), m = sm(5.1, 8, q) * (1 - sm(17, 22, q)) * sm(1.9, 3.6, hypot(x + 7.2, z + 2.2)) * sm(3.3, 4.8, hypot(x + 2.3, z + 5.49)); return .08 * (1 - sm(4.9, 6.2, q)) * (.86 + .14 * sin(x * 2.3 + 1) * sin(z * 2.7)) * (1 - .0 * m) + m * (.16 + .24 * sin(x * .55 + 1) * sin(z * .5 + .4) + .13 * sin(x * 1.25 + z * .4) * cos(z * 1.1 + 2)); };
+// ปั้นภาพให้นูนเป็นก้อนจริงสองด้าน ตามเงาขอบของภาพ
+const relief = (n, w, depth, gw = 44) => { const im = TX[n].image, gh = max(8, Math.round(gw * im.height / im.width)), h = w * im.height / im.width, W = gw + 1, H = gh + 1, c = paint(W, H, x => x.drawImage(im, 0, 0, W, H)), px = c.getContext('2d').getImageData(0, 0, W, H).data, lum = [], d = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) { d[i] = px[i * 4 + 3] > 190 ? 99 : 0; lum[i] = (px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2]) / 765; }
+  for (let k = 0; k < 14; k++) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const o = j * W + i, g = (a, b) => a < 0 || b < 0 || a >= W ? 0 : b >= H ? 99 : d[b * W + a]; d[o] = min(d[o], min(g(i - 1, j), g(i + 1, j), g(i, j - 1), g(i, j + 1)) + 1); }
+  const P = [], U = [], I = []; for (const f of [1, -1]) { const o = P.length / 3; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const q = min(1, d[j * W + i] / (gw * .2)), z = Math.sqrt(1 - (1 - q) ** 2) * (.72 + .7 * lum[j * W + i]); P.push((i / gw - .5) * w, (1 - j / gh) * h, f * z * depth); U.push(i / gw, 1 - j / gh); if (i && j) { const a = o + j * W + i, b = a - 1, c2 = a - W, e = c2 - 1; f > 0 ? I.push(e, b, c2, c2, b, a) : I.push(e, c2, b, c2, a, b); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; };
+// หินเหลี่ยมมุมจริง: ก้อนที่ถูกตัดด้วยระนาบ ขอบสึกมน ผิวจากหินตู้ปลา
+const cutRock = (flat, det = 9) => { const L = Array.from({ length: 11 }, () => { const a = rr(0, TAU), y = rr(-.7, 1); return [new THREE.Vector3(cos(a) * Math.sqrt(1 - y * y), y, sin(a) * Math.sqrt(1 - y * y)), rr(.62, 1)]; }), s0 = rr(0, 9), R = v => { let m = 1.25; for (const [n, q] of L) { const k = n.dot(v); if (k > .05) { const e = q / k, h = max(.1 - Math.abs(m - e), 0) / .1; m = min(m, e) - h * h * .025; } } return m * (1 + .025 * sin(v.x * 9 + s0) * sin(v.z * 8) + .012 * sin(v.y * 23 + s0) * sin(v.x * 21 + v.z * 17)); };
+  const g = new THREE.IcosahedronGeometry(1, det), p = g.attributes.position, nn = g.attributes.normal, uv = g.attributes.uv, a = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), A = v => v.clone().normalize().multiplyScalar(R(v.clone().normalize())), Q = [];
+  for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i).normalize(); const o = A(a); t1.set(a.z + .01, .013, -a.x).normalize().multiplyScalar(.012); t2.crossVectors(a, t1); const n = A(a.clone().add(t1)).sub(o).cross(A(a.clone().add(t2)).sub(o)).normalize(); if (n.dot(a) < 0) n.negate(); Q.push(o.multiply(VA.set(1, flat, .85)).clone()); n.multiply(VA.set(1, 1 / flat, 1 / .85)).normalize(); nn.setXYZ(i, n.x, n.y, n.z); }
+  for (let i = 0; i < p.count; i += 3) { t1.subVectors(Q[i + 1], Q[i]).cross(t2.subVectors(Q[i + 2], Q[i])); const x = Math.abs(t1.x), y = Math.abs(t1.y), z = Math.abs(t1.z); for (let k = 0; k < 3; k++) { const q = Q[i + k]; p.setXYZ(i + k, q.x, q.y, q.z); y > x && y > z ? uv.setXY(i + k, q.x * .5, q.z * .5) : x > z ? uv.setXY(i + k, q.z * .5, q.y * .5) : uv.setXY(i + k, q.x * .5, q.y * .5); } } return g; };
+
+export async function createGarden(scene, soft) {
+  await loadAll(); for (const n of ['soil', 'litter', 'mossy', 'stone0', 'stone1']) TX[n].wrapS = TX[n].wrapT = THREE.RepeatWrapping;
   const g = new THREE.Group(); scene.add(g);
-  const FOG = [new THREE.Color('#6a776f'), new THREE.Color('#0d1420')]; scene.fog = new THREE.FogExp2(FOG[0].clone(), .058);
-  const wind = { value: 0 }, hideable = [], anim = [];
-  const leafMat = (k, amp = .05) => { const m = M('#ffffff', { map: leafTex(ART[k]()), alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .78 }); m.onBeforeCompile = s => { s.uniforms.uW = wind; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uW;').replace('#include <begin_vertex>', `#include <begin_vertex>\n float wq=uW*1.1+position.x*1.7+position.z*2.1+modelMatrix[3].x; transformed.xz+=vec2(sin(wq),cos(wq*.83))*${amp.toFixed(3)}*uv.y; transformed.y+=sin(wq*1.3)*${(amp * .6).toFixed(3)}*uv.y;`)
+  const FOG = [new THREE.Color('#4a6450'), new THREE.Color('#0d1420')]; scene.fog = new THREE.FogExp2(FOG[0].clone(), .05);
+  const wind = { value: 0 }, hideable = [], anim = [], rays = [], glow = [], day = { value: 1 };
+  const leafMat = (k, amp = .05, map) => { const m = M('#ffffff', { map: map || leafTex(ART[k]()), alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .78 }); m.emissive.set('#5f7a26'); m.emissiveMap = m.map; glow.push(m); m.onBeforeCompile = s => { s.uniforms.uW = wind; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uW;').replace('#include <begin_vertex>', `#include <begin_vertex>\n float wq=uW*1.1+position.x*1.7+position.z*2.1+modelMatrix[3].x; transformed.xz+=vec2(sin(wq),cos(wq*.83))*${amp.toFixed(3)}*uv.y; transformed.y+=sin(wq*1.3)*${(amp * .6).toFixed(3)}*uv.y;`)
       // ใบสองด้านรับแสงเท่ากัน ไม่กลับด้านมืด
       s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal*=faceDirection; geometryNormal=normal;'.replace(' geometryNormal=normal;', '')); }; return m; };
   const LM = {}; for (const k in ART) LM[k] = leafMat(k, k === 'fern' ? .035 : .055);
   const bark = M('#8d8272', { map: barkTex(), vertexColors: true }); bark.bumpMap = bark.map; bark.bumpScale = 9;
+  bark.onBeforeCompile = s => { s.uniforms.tM = { value: TX.mossy }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp,vWn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz; vWn=normalize(mat3(modelMatrix)*normal);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp,vWn; uniform sampler2D tM;').replace('#include <map_fragment>', `#include <map_fragment>
+      vec3 mo=texture2D(tM,vec2(atan(vWn.z,vWn.x)*.5+vWp.x*.2,vWp.y*.55)).rgb; float mq=dot(mo,vec3(.33))*2.2, mk=smoothstep(.42,.72,mq*.55+.55*smoothstep(2.8,-.2,vWp.y)+.5*max(vWn.y,0.)+.22*sin(vWp.y*1.7+vWp.x*2.)+.02); diffuseColor.rgb=mix(diffuseColor.rgb,mo*vec3(1.05,1.,.8),mk);`); };
   const mesh = (geo, mat, x = 0, y = 0, z = 0, par = g, shadow = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; par.add(m); return m; };
-  const put = (o, x, z, s = 1, ry = rr(0, TAU)) => { o.position.set(x, 0, z); o.scale.setScalar(s); o.rotation.y = ry; o.userData.s = s; g.add(o); hideable.push(o); return o; };
+  const put = (o, x, z, s = 1, ry = rr(0, TAU)) => { o.position.set(x, groundH(x, z), z); o.scale.setScalar(s); o.rotation.y = ry; o.userData.s = s; if (keep(x, z)) return o; g.add(o); hideable.push(o); return o; }; put.list = hideable;
   const kind = (wood, leaf, k) => { const a = wood && wood.geo(), b = leaf && leaf.geo(); return () => { const o = new THREE.Group(); if (a) mesh(a, bark, 0, 0, 0, o); if (b) mesh(b, LM[k], 0, 0, 0, o); return o; }; };
 
   /* ---------- พรรณไม้ ---------- */
@@ -61,8 +88,23 @@ export function createGarden(scene) {
   const horsetail = () => { const w = new Bag(), o = []; for (let i = 0; i < 15; i++) { const x = rr(-.35, .35), z = rr(-.35, .35), h = rr(.5, 1.25), t = rr(-.1, .1); w.tube([v3(x, -.02, z), v3(x + t * .4, h * .5, z), v3(x + t, h, z + t)], .017, .007, 5); for (let y = .16; y < h * .9; y += .12) for (let j = 0; j < 9; j++) { const a = j / 9 * TAU, L = .17 * (1.1 - y / h); w.tube([v3(x + t * y / h, y, z), v3(x + cos(a) * L * .7, y + .05, z + sin(a) * L * .7), v3(x + cos(a) * L, y + .1, z + sin(a) * L)], .004, .002, 3); } } const q = w.geo(), m = M('#5c7038', { roughness: .8 }); return () => { const o = new THREE.Group(); mesh(q, m, 0, 0, 0, o); return o; }; };
   const snag = () => { const w = new Bag(); w.tube([v3(0, -.1, 0), v3(.1, 1.6, 0), v3(-.15, 3.2, .1), v3(.1, 4.6, 0)], .27, .05, 10, .9, .62); for (let i = 0; i < 9; i++) { const a = i * 2.4, y = 1.5 + i * .33, L = rr(.7, 1.5); w.tube([v3(0, y, 0), v3(cos(a) * L * .5, y + .3, sin(a) * L * .5), v3(cos(a + .4) * L, y + rr(.1, .7), sin(a + .4) * L)], .06, .008, 5, 0, .6); } return kind(w, null); };
   const log = () => { const w = new Bag(); w.tube([v3(-1.5, .2, 0), v3(0, .24, .1), v3(1.5, .18, -.05)], .25, .19, 12, .3, .8); w.tube([v3(.4, .3, 0), v3(.55, .75, .2), v3(.5, 1, .35)], .06, .015, 6, 0, .7); return kind(w, null); };
-  const rock = () => { const p = new THREE.IcosahedronGeometry(.5, 5), a = p.attributes.position; for (let i = 0; i < a.count; i++) { const X = a.getX(i), Y = a.getY(i), Z = a.getZ(i), k = 1 + .16 * sin(X * 7 + 1) * sin(Z * 6) + .1 * sin(Y * 9 + X * 4) + .03 * sin(X * 25) * sin(Z * 23 + Y * 19); a.setXYZ(i, X * k * 1.25, Y * k * .8, Z * k); } p.computeVertexNormals(); const m = M('#6d6a60', { map: bark.map, bumpMap: bark.map, bumpScale: 6 }); return () => { const o = new THREE.Group(); mesh(p, m, 0, .16, 0, o); return o; }; };
-  const TREES = [conifer(9, .22), conifer(7.4, .16), broad(5.4, 'plane'), conifer(10.5, .34), broad(5, 'ginkgo'), palm(3.1)], fernA = rosette('fern', 15, 1.15, .31), fernB = rosette('fern', 11, .8, .33), cyc = rosette('cycad', 20, 1.25, .27, .38), horse = horsetail(), stone = rock(), dead = snag();
+const stoneM = [M('#a39d8e', { map: TX.stone0, bumpMap: TX.stone0, bumpScale: 5, roughness: .82 }), M('#b5aca2', { map: TX.stone1, bumpMap: TX.stone1, bumpScale: 6, roughness: .9 })], cuts = [cutRock(.62), cutRock(.5), cutRock(.75), cutRock(.45)]; let ci = 0;
+  const rock = () => { const o = new THREE.Group(), k = ci++; const m = mesh(cuts[k % 4], stoneM[k % 5 === 4 ? 1 : 0], 0, .12, 0, o); m.scale.setScalar(.55); m.rotation.set(rr(-.15, .15), rr(0, TAU), rr(-.15, .15)); return o; };
+  // ก้อนนูนจากภาพ: หันหน้าเข้าหาคอก
+  const reliefs = {}, formed = (n, w, depth, tint = '#d6d2c4') => { const g0 = reliefs[n] ||= [relief(n, w, depth), M(tint, { map: TX[n], alphaTest: .72, roughness: .88, envMapIntensity: .55 })]; const o = new THREE.Group(); mesh(g0[0], g0[1], 0, -.05 * w, 0, o); return o; };
+  const inward = (o, a, r, s, tw = 0) => put(o, cos(a) * r, sin(a) * r, s, PI * 1.5 - a + tw);
+  // พืชจากตู้ปลา: แผ่นไขว้กันสามแผ่น
+  const PLM = {}; for (const [n, c] of [['fern', '#eef0c4'], ['sprite', '#cfd89a'], ['pinna', '#d8dca8'], ['trident', '#cfdc9c'], ['bart', '#d2dfa4'], ['mossb', '#c4cc92'], ['moss', '#ccd09a']]) { PLM[n] = leafMat(n, n.startsWith('moss') ? .006 : .045, TX[n]); PLM[n].color.set(c); }
+  const bushy = (n, w, cards = 3) => { const im = TX[n].image, h = w * im.height / im.width, b = new Bag(); for (let i = 0; i < cards; i++) { const a = i / cards * PI + .2, q = rr(-.05, .05) * w; b.card(v3(q, -.03 * h, -q), v3(sin(a) * .06, 1, cos(a) * .06), w * rr(.9, 1.05), h, .05, rr(.85, 1.05), 4, a); } const geo = b.geo(); return () => { const o = new THREE.Group(); mesh(geo, PLM[n], 0, 0, 0, o); return o; }; };
+  const PLANT = [bushy('fern', 1.15), bushy('pinna', .95), bushy('bart', .85), bushy('sprite', 1.05), bushy('trident', .85)], tuft = [bushy('mossb', .8, 4), bushy('moss', .75, 4)]; Object.assign(LM, { tPinna: PLM.pinna, tBart: PLM.bart, tFern: PLM.fern, tTri: PLM.trident });
+  // เฟิร์นต้น ใบแผ่เป็นร่ม
+  const treeFern = h => { const w = new Bag(), l = new Bag(); w.tube([v3(0, -.1, 0), v3(.08, h * .5, .04), v3(0, h, 0)], .15, .1, 9, .5, .8); for (let i = 0; i < 22; i++) { const a = i * 2.4 + rr(-.15, .15), e = i < 15 ? rr(.25, .6) : rr(.75, 1.2), z = rr(1.7, 2.3) * (i < 15 ? 1 : .8); l.card(v3(0, h - .03, 0), v3(cos(a) * cos(e), sin(e), sin(a) * cos(e)), .62, z, rr(.6, .85), rr(.55, 1.05), 7, rr(-.15, .15)); } return kind(w, l, 'fern'); };
+  // ไม้ใหญ่ป่าดิบ: ลำต้นสูง โคนเป็นพูพอน มีรากเลื้อย
+  const giant = h => { const w = new Bag(), l = new Bag(); w.tube([v3(0, -.2, 0), v3(.06, h * .3, .05), v3(-.08, h * .65, 0), v3(.05, h, 0)], .52, .26, 16, 1.15); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + rr(-.2, .2), L = rr(1.1, 1.9); w.tube([v3(cos(a) * .3, rr(.7, 1.1), sin(a) * .3), v3(cos(a) * L * .55, .3, sin(a) * L * .55), v3(cos(a + .2) * L, -.02, sin(a + .2) * L), v3(cos(a + .35) * L * 1.3, -.12, sin(a + .35) * L * 1.3)], .16, .05, 7, 0, .9); }
+    for (let i = 0; i < 10; i++) { const a = i * 2.4, y = h * rr(.5, .95), L = rr(1.5, 2.6), e = v3(cos(a) * L, y + L * .35, sin(a) * L); w.tube([v3(0, y, 0), v3(e.x * .5, y + L * .1, e.z * .5), e], .12, .03, 6, 0, .8); for (let j = 0; j < 15; j++) { const u = rr(0, TAU), z = rr(.8, 1.3); l.card(v3(e.x + rr(-.7, .7), e.y + rr(-.4, .4), e.z + rr(-.7, .7)), v3(cos(u), rr(-.6, .3), sin(u)), z, z, .35, rr(.4, .95), 2, rr(-.6, .6)); } } return kind(w, l, 'tPinna'); };
+  // เถาวัลย์: เส้นห้อยย้อยมีใบเกาะ
+  const vine = (pts, r0 = .022, dens = 7) => { const w = new Bag(), l = new Bag(), cv = new THREE.CatmullRomCurve3(pts), L = cv.getLength(); w.tube(pts, r0, r0 * .7, 5, 0, .75); for (let i = 0; i < L * dens; i++) { const q = cv.getPoint(rnd()), a = rr(0, TAU), z = rr(.13, .27); l.card(q, v3(cos(a), rr(-1.1, -.2), sin(a)), z, z, .2, rr(.5, 1.05), 1, rr(-.4, .4)); } return kind(w, l, 'plane'); };
+  const TREES = [giant(9), broad(5.6, 'tPinna'), treeFern(2.5), conifer(10.5, .4), broad(5.2, 'plane'), palm(3.1), giant(10.5), treeFern(3.4), broad(4.8, 'tBart')], fernA = rosette('fern', 15, 1.15, .31), fernB = rosette('fern', 11, .8, .33), cyc = rosette('cycad', 20, 1.25, .27, .38), horse = horsetail(), stone = rock, dead = snag();
 
   /* ---------- ท้องฟ้าครึ้ม ---------- */
   const sky = { night: { value: 0 }, t: { value: 0 }, f0: { value: FOG[0] }, f1: { value: FOG[1] } };
@@ -78,32 +120,82 @@ export function createGarden(scene) {
         vec3 m=normalize(vec3(-.42,.46,-.78)); float g=max(dot(e,m),0.); b+=vec3(.55,.62,.66)*(smoothstep(.9985,.9992,g)*(.55+.45*q)+pow(g,90.)*.22+pow(g,12.)*.05);
         gl_FragColor=vec4(mix(a,b,night),1.);
         #include <colorspace_fragment>
-      }` })); g.add(dome);
+      }` })); const back = new THREE.Group(); g.add(back); back.add(dome);
 
   /* ---------- พื้นป่า: ดินชื้น มอส ใบไม้ร่วง ---------- */
-  const N = 1024, T = skinTexture().image.data, B = (u, v) => T[(((v | 0) & 511) * 512 + ((u | 0) & 511)) * 4 + 2] / 255;
-  const cv = paint(N, N, x => { const im = x.createImageData(N, N), D = im.data; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = B(i * .5, j * .5), b = B(i * 2 + 90, j * 2 + 31), c = B(i * 7, j * 7), r = hypot(i - 512, j - 512), k = min(1, max(0, (r - 95 + (a - .5) * 150 + (b - .5) * 60) / 45)), o = (j * N + i) * 4, q = .45 + .45 * b + .35 * c; D[o] = (96 * (1 - k) + 48 * k) * q; D[o + 1] = (80 * (1 - k) + 56 * k) * q; D[o + 2] = (60 * (1 - k) + 30 * k) * q; D[o + 3] = 255; } x.putImageData(im, 0, 0);
-    for (let i = 0; i < 9000; i++) { const a = rr(0, TAU), r = Math.sqrt(rnd()) * 500, d = r < 100 ? .35 : 1; if (rnd() > d) continue; x.globalAlpha = rr(.35, .85); blob(x, ['#6d5433', '#4f3b23', '#7c6a3c', '#3a2f1e', '#5a5d2e'][i % 5], 512 + cos(a) * r, 512 + sin(a) * r, rr(0, TAU), rr(2.5, 6), rr(1, 2.2)); } });
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const gd = new Uint8Array(512 * 512 * 4); for (let i = 0; i < 512 * 512; i++) { const X = i & 511, Y = i >> 9, k = B(X, Y) * .55 + B(X * 4 + 7, Y * 4) * .3 + B(X * 9, Y * 9 + 50) * .15; gd[i * 4] = gd[i * 4 + 1] = gd[i * 4 + 2] = k * 255; gd[i * 4 + 3] = 255; }
-  const gt = new THREE.DataTexture(gd, 512, 512); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.generateMipmaps = true; gt.minFilter = THREE.LinearMipmapLinearFilter; gt.magFilter = THREE.LinearFilter; gt.repeat.set(17, 17); gt.needsUpdate = true;
-  const ground = mesh(new THREE.CircleGeometry(24, 64), M('#ffffff', { map: tex, bumpMap: gt, bumpScale: 9, roughness: .96 }), 0, 0, 0, g, false); ground.rotation.x = -PI / 2;
-  const far = mesh(new THREE.RingGeometry(23.5, 70, 48), M('#2f3522'), 0, -.02, 0, g, false); far.rotation.x = -PI / 2;
+  const T = skinTexture().image.data, B = (u, v) => T[(((v | 0) & 511) * 512 + ((u | 0) & 511)) * 4 + 2] / 255;
+  // แผ่นบอกชั้นผิว: R ดินที่ถูกย่ำ, G มอส, B ใบไม้ทับถม
+  const mk = new Uint8Array(512 * 512 * 4); for (let j = 0; j < 512; j++) for (let i = 0; i < 512; i++) { const x = (i / 511 - .5) * 48, z = (j / 511 - .5) * 48, q = hypot(x, z), a = B(i * 2.1, j * 2.1), b = B(i * 5 + 40, j * 5 + 90), c = B(i * 1.3 + 200, j * 1.3 + 77), o = (j * 512 + i) * 4; mk[o] = 255 * (1 - sm(3.4, 5.6, q + (a - .5) * 3 + (b - .5) * 1.4)); mk[o + 1] = 255 * sm(.44, .66, c * .7 + b * .3) * sm(3.8, 6, q + (a - .5) * 2.5); mk[o + 2] = 255 * sm(1.8, 5.2, q + (b - .5) * 3.4) * (.55 + .45 * a); mk[o + 3] = 255; }
+  const mask = new THREE.DataTexture(mk, 512, 512); mask.magFilter = THREE.LinearFilter; mask.minFilter = THREE.LinearFilter; mask.needsUpdate = true;
+  const gm = M('#ffffff', { roughness: .9, envMapIntensity: .32 }); gm.onBeforeCompile = s => { Object.assign(s.uniforms, { tS: { value: TX.soil }, tL: { value: TX.litter }, tM: { value: TX.mossy }, tK: { value: mask }, uG: wind }, soft.uniforms);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCut; varying vec2 vG; varying float vH,vC;\n' + soft.glsl).replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=position.xz; vH=position.y; vC=aCut; transformed.y+=sinkY(position.xz);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      ${soft.glsl}
+      varying vec2 vG; varying float vH,vC; uniform vec4 uT[3]; vec2 D; uniform sampler2D tS,tL,tM,tK; uniform float uG; float gH,gW; float lm(vec3 c){return dot(c,vec3(.3,.5,.2));}
+      float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+      float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
+      // ก้อนดิน: เม็ดกลมขนาดต่างกันกระจายเป็นหย่อม
+      float clod(vec2 p,float keep){vec2 i=floor(p),f=fract(p);float m=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),q=i+g;float r=h2(q+3.1);if(r>keep)continue;vec2 o=vec2(h2(q),h2(q+7.7))*.7+.15;float s=.18+.34*h2(q+1.7);vec2 e=g+o-f;e.x*=.75+.5*h2(q+5.);m=max(m,sqrt(max(0.,1.-dot(e,e)/(s*s)))*s*2.);}return m;}
+      uniform sampler2D tU;
+      vec3 two(sampler2D t,vec2 p,float n){ vec2 q=mat2(.80,.60,-.60,.80)*p*.73+vec2(.37,.11); return mix(texture2D(t,p).rgb,texture2D(t,q).rgb,n); }`)
+      .replace('#include <map_fragment>', `
+      if(vC<.5&&abs(vG.x-(9.06))<7.3&&abs(vG.y-(-5.5))<7.3) discard;
+      vec4 k=texture2D(tK,vG/48.+.5); float n=smoothstep(.35,.65,texture2D(tK,vG/11.+.3).b*.6+.4*sin(vG.x*.9+sin(vG.y*.7)*1.3)*.5+.25);
+      vec3 cs=two(tS,vG/2.3,n); cs=mix(vec3(lm(cs)),cs,1.15); float d1=vn(vG*1.3),d2=vn(vG*4.1+9.),d3=vn(vG*13.+3.),d4=vn(vG*37.),d5=vn(vG*90.); D=dent(vG); vec2 wp=vG+.05*vec2(vn(vG*17.),vn(vG*17.+40.))+.02*vec2(vn(vG*53.),vn(vG*53.+9.)); float loose=.12+D.g*.5; float cl1=clod(wp*7.,.03+.12*d1*d1+.25*D.g), cl2=clod(wp*18.+5.,loose+.16*d2*d2), cl3=clod(wp*41.,.30+.3*D.g); float dh=d2*.40+d3*.32+d4*.20+d5*.12+cl1*.26+cl2*.24+cl3*.12;
+      dh=mix(dh,.34+.20*d3+.16*d4+.14*d5+.14*cl3,.7*smoothstep(.15,.8,D.r)); float dry=smoothstep(.2,.85,d1*.55+d2*.3+d3*.2);
+      vec3 dirt=mix(vec3(.066,.040,.025),vec3(.205,.134,.084),dry)*(.56+.62*smoothstep(.12,.98,dh)); dirt*=mix(vec3(.96,1.,1.04),vec3(1.10,1.,.88),d3); dirt*=1.-.58*smoothstep(.08,.85,D.r); dirt*=1.+.34*D.g*(1.-D.r); cs=mix(dirt,min(cs,vec3(.14))*1.2,.10*(1.-D.r)); vec3 cl=two(tL,vG/2.6,n)*1.18, cm=two(tM,vG/2.2,n)*vec3(.92,.86,.70);
+      float hs=dh*.42,hl=lm(cl)+.12,hm=lm(cm)*1.4+.06;
+      float wl=smoothstep(-.10,.10,k.b*(1.-k.r*.9)-.50+hl*.9-hs*.5), wm=smoothstep(-.10,.12,k.g-.52+hm*.7-hs*.2);
+      vec3 c=mix(cs*vec3(1.12,1.02,.92),cl,wl); gH=mix(hs*.8,hl,wl); c=mix(c,cm,wm); gH=mix(gH,hm*1.2,wm);
+      float broad=texture2D(tK,vG/29.+.13).b*.5+texture2D(tK,vG/17.).g*.3; c*=.80+.42*broad; { float q=vn(vG*.75+vec2(uG*.015,0.))*.6+vn(vG*1.9-vec2(0.,uG*.02))*.4; c*=mix(.60,1.12,smoothstep(.32,.64,q)); } for(int i=0;i<3;i++){ float q=length(vG-uT[i].xy)/uT[i].z; c*=1.-uT[i].w*exp(-q*q*2.2); } gW=k.r*(1.-wl)*smoothstep(.45,.2,broad); c*=1.-.28*gW;
+      { float wt=1.-smoothstep(-.55,-.30,vH+.08*(d2-.5)); c=mix(c,c*vec3(.42,.40,.34),wt); c=mix(c,vec3(.050,.052,.026)*(.6+.8*d3),smoothstep(-.57,-1.15,vH)*.75); }
+      diffuseColor.rgb*=c;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(1.,.93,smoothstep(.2,.9,D.r)); roughnessFactor=mix(roughnessFactor,.6,(1.-smoothstep(-.55,-.40,vH))*step(-.6,vH));')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition); float fade=1.-smoothstep(5.,16.,length(vViewPosition)); vec2 dh=clamp(vec2(dFdx(gH),dFdy(gH))*.052*fade,-.05,.05); vec3 r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2); normal=normalize(abs(dt)*normal-gr);
+        // ความลาดของรอยยุบและลอนดินนุ่ม
+        float e=.011; vec2 gd=(texture2D(tU,vG*.1).rg*2.-1.)*.5; if(max(abs(vG.x),abs(vG.y))<4.3) gd+=vec2(sinkY(vG+vec2(e,0.))-sinkY(vG-vec2(e,0.)),sinkY(vG+vec2(0.,e))-sinkY(vG-vec2(0.,e)))/(2.*e); gd*=1.-smoothstep(9.,20.,length(vViewPosition)); normal=normalize(normal+(viewMatrix*vec4(-gd.x,0.,-gd.y,0.)).xyz*1.35); }`); };
+  // ตาข่ายพื้น: ถี่ในคอก (ราว 4 ซม.) ห่างออกไปข้างนอก
+  const gg = new THREE.PlaneGeometry(2, 2, 220, 220); gg.rotateX(-PI / 2); { const p = gg.attributes.position, wide = v => { const a = Math.abs(v), k = .76; return Math.sign(v) * (a < k ? a / k * 4.3 : 4.3 + 19.7 * ((a - k) / (1 - k)) ** 1.7); }; for (let i = 0; i < p.count; i++) { p.setX(i, wide(p.getX(i))); p.setZ(i, wide(p.getZ(i))); } for (let i = 0; i < p.count; i++) p.setY(i, groundH(p.getX(i), p.getZ(i))); gg.computeVertexNormals(); }
+  gg.setAttribute('aCut', new THREE.Float32BufferAttribute(new Float32Array(gg.attributes.position.count), 1));
+  { const q = new THREE.PlaneGeometry(15, 15, 150, 150); q.rotateX(-PI / 2); q.translate(LK.x, 0, LK.z); const p = q.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundH(p.getX(i), p.getZ(i))); q.computeVertexNormals(); q.setAttribute('aCut', new THREE.Float32BufferAttribute(new Float32Array(p.count).fill(1), 1)); const m = mesh(q, gm, 0, 0, 0, g, false); m.renderOrder = 1; }
+  const ground = mesh(gg, gm, 0, 0, 0, g, false); ground.renderOrder = 1; ground.frustumCulled = false;
+  const far = mesh(new THREE.RingGeometry(22.5, 70, 48), M('#2b2a1a'), 0, -.02, 0, g, false); far.rotation.x = -PI / 2;
 
   /* ---------- วางป่า ---------- */
-  for (let i = 0; i < 17; i++) { const a = i / 17 * TAU + rr(-.12, .12), r = rr(7.6, 10); put(TREES[[0, 2, 3, 4, 1, 5][i % 6]](), cos(a) * r, sin(a) * r, rr(.85, 1.15)); }
-  for (let i = 0; i < 23; i++) { const a = i / 23 * TAU + rr(-.08, .08), r = rr(11.5, 19); put(TREES[[3, 0, 1, 3, 2][i % 5]](), cos(a) * r, sin(a) * r, rr(1.05, 1.5)); }
-  for (const [a, r] of [[3.95, 6.9], [.9, 8], [5.6, 9]]) put(dead(), cos(a) * r, sin(a) * r, rr(.95, 1.2));
-  put(log()(), 2.9, -5.9, 1, .35); put(log()(), -5.6, 3.8, .9, 1.2);
-  for (let i = 0; i < 62; i++) { const a = rr(0, TAU), r = i < 40 ? rr(5.3, 7.6) : rr(7.6, 13), k = i % 8; put(k === 3 ? cyc() : k === 5 ? horse() : k === 7 ? stone() : (k % 2 ? fernA : fernB)(), cos(a) * r, sin(a) * r, rr(.7, 1.3)); }
-  for (let i = 0; i < 15; i++) { const a = rr(0, TAU), r = rr(3.5, 4.6); put(i % 5 === 4 ? stone() : fernB(), cos(a) * r, sin(a) * r, i % 5 === 4 ? rr(.2, .45) : rr(.32, .6)); }
+  const near = []; for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + rr(-.1, .1), k = [0, 2, 4, 7, 6, 5, 1, 2, 8, 3][i % 10], r = k === 0 || k === 6 ? rr(8.2, 9.6) : rr(7, 9.6), o = put(TREES[k](), cos(a) * r, sin(a) * r, rr(.88, 1.12)); o.userData.big = 1; near.push([a, r, k, o]);
+    // พืชเกาะลำต้นด้านที่หันเข้าคอก
+    if (k !== 2 && k !== 5 && k !== 7) for (let j = 0; j < 4; j++) { const e = tuft[j % 2](), y = rr(.8, 3.6), R = (k === 0 || k === 6 ? .5 : .26), q = o.rotation.y, w = PI + a + rr(-.7, .7); e.position.set(cos(w + q) * R, y, sin(w + q) * R); e.scale.setScalar(rr(.4, .75)); o.add(e); if (j < 2) { const f = PLANT[j ? 4 : 0](); f.position.copy(e.position).y += .06; f.scale.setScalar(rr(.4, .6)); o.add(f); } } }
+  for (let i = 0; i < 0; i++) { const a = 0, r = 0; put(TREES[0](), cos(a) * r, sin(a) * r, rr(.85, 1.15)).userData.big = 1; }
+  for (let i = 0; i < 23; i++) { const a = i / 23 * TAU + rr(-.08, .08), r = rr(11.5, 19); put(TREES[[0, 3, 1, 6, 4][i % 5]](), cos(a) * r, sin(a) * r, rr(1.05, 1.5)); }
+  // เถาวัลย์ห้อยระหว่างต้นกับทิ้งตัวลงมาจากเรือนยอด
+  near.forEach(([a, r], i) => { const [a2, r2] = near[(i + 1) % near.length]; if (i % 3 === 2) return; const y1 = rr(3.6, 5), y2 = rr(3.2, 5), A1 = v3(cos(a) * r, y1, sin(a) * r), A2 = v3(cos(a2) * r2, y2, sin(a2) * r2), m = A1.clone().lerp(A2, .5); m.y -= rr(.7, 1.7); const o = put(vine([A1, A1.clone().lerp(m, .55).add(v3(0, -.12, 0)), m, A2.clone().lerp(m, .55).add(v3(0, -.12, 0)), A2], rr(.025, .05), 6)(), 0, 0, 1, 0); o.userData.at = m.clone().setY(0); o.userData.big = 1; });
+  for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + rr(-.12, .12), r = rr(6.3, 8.6), b = rr(.9, 2.8), q = rr(.1, .35); put(vine([v3(0, 7.5, 0), v3(q, 5, .1), v3(-q * .6, 3.2, -.1), v3(q * .3, b, 0)], rr(.012, .03), 6)(), cos(a) * r, sin(a) * r, 1).userData.big = 1; }
+  // ใบยักษ์ริมคอก
+  for (let i = 0; i < 13; i++) { const a = i / 13 * TAU + rr(-.15, .15), r = rr(6, 7.4); put(PLANT[i % 3 === 2 ? 0 : 2](), cos(a) * r, sin(a) * r, rr(1.5, 2.3)); }
+  for (const [a, r] of [[3.95, 6.9], [5.6, 9]]) put(dead(), cos(a) * r, sin(a) * r, rr(.95, 1.2));
+  // หิน ขอนไม้ ตอไม้ เป็นจุดเด่นรอบคอก
+  for (const [n, a, q, w, d] of [['log1', 4.35, 7.1, 3, .55], ['rock1', 5.25, 7.5, 1.9, .55], ['stump1', 3.55, 7.9, 2.3, .7], ['rock3', 5.95, 7.0, 1.9, .5], ['log2', .35, 7.2, 2.9, .5], ['rock2', 1.05, 7.6, 1.9, .55], ['stump2', 1.75, 8.0, 2.4, .6], ['rock4', 2.45, 7.4, 1.8, .55], ['log3', 3.0, 8.3, 2.8, .45], ['rock5', 4.85, 6.3, 1.5, .5]]) inward(formed(n, w, d), a, q, 1, rr(-.2, .2));
+  for (const [n, a, q, w] of [['rock1', 4.0, 10, 1.3], ['rock2', 5.6, 10.5, 1.4], ['rock5', 2.1, 6.2, .9], ['rock5', 6.2, 6.1, .8], ['rock3', .75, 10, 1.4], ['log1', 5.0, 11, 1.2]]) inward(formed(n, 1.9, .55), a, q, w, rr(-.4, .4));
+  for (let i = 0; i < 66; i++) { const a = i / 66 * TAU + rr(-.05, .05), r = i % 3 ? rr(5.4, 7.2) : rr(7.2, 12), k = i % 11; put(k === 3 ? cyc() : k === 5 ? horse() : k === 7 || k === 1 ? stone() : k === 0 || k === 6 ? fernA() : PLANT[[0, 1, 2, 0, 3, 4][i % 6]](), cos(a) * r, sin(a) * r, rr(.65, 1.2)); }
+  for (let i = 0; i < 30; i++) { const a = rr(0, TAU), r = i < 20 ? rr(4.75, 5.7) : rr(5.7, 8.5); put(tuft[i % 2](), cos(a) * r, sin(a) * r, rr(.45, 1.1)); }
+  for (let i = 0; i < 12; i++) { const a = rr(0, TAU), r = rr(4, 4.8), k = i % 3; put(k === 2 ? stone() : k ? PLANT[0]() : fernB(), cos(a) * r, sin(a) * r, k === 2 ? rr(.2, .5) : rr(.3, .5)); }
+  // ของเล็กบนพื้น: กรวดจริงกับใบไม้ร่วงโค้งงอ
+  const pebM = M('#ffffff', { map: TX.stone0, roughness: .85 }); pebM.color.setRGB(1.5, 1.25, 1.0); soft.ride(pebM); const small = [cutRock(.6, 2), cutRock(.42, 2), cutRock(.75, 2)]; small.forEach((geo, n) => { const im = new THREE.InstancedMesh(geo, pebM, 120); for (let i = 0; i < 120; i++) { const a = rr(0, TAU), r = 1 + Math.sqrt(rnd()) * 7, z = r > 3.4 && i % 6 === 0 ? rr(.08, .17) : rr(.014, .055), x = cos(a) * r, y = sin(a) * r; O.position.set(x, groundH(x, y) + z * .12, y); O.rotation.set(rr(-.4, .4), rr(0, TAU), rr(-.4, .4)); O.scale.setScalar(z); O.updateMatrix(); im.setMatrixAt(i, O.matrix); im.setColorAt(i, new THREE.Color().setHSL(rr(.05, .12), rr(.04, .2), rr(.32, .72))); } im.castShadow = im.receiveShadow = true; im.frustumCulled = false; g.add(im); });
+  { const lg = new THREE.PlaneGeometry(1, 1, 5, 5); lg.rotateX(-PI / 2); const p = lg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, .34 * x * x + .22 * z * z + .1 * sin(z * 6 + x * 3)); } lg.computeVertexNormals(); const nL = 380, cell = new Float32Array(nL), im = new THREE.InstancedMesh(lg, M('#c4b69c', { map: TX.leafs, alphaTest: .5, side: THREE.DoubleSide, roughness: .8 }), nL);
+    im.material.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv=(uv+vec2(mod(aCell,4.),floor(aCell/4.)))*.25;'); }; soft.ride(im.material);
+    for (let i = 0; i < nL; i++) { const a = rr(0, TAU), r = 1.2 + Math.sqrt(rnd()) * 6.6, x = cos(a) * r, z = sin(a) * r; O.position.set(x, groundH(x, z) + .008, z); const fl = rnd() < .45; O.rotation.set(rr(-.18, .18) + (fl ? PI : 0), rr(0, TAU), rr(-.18, .18)); O.scale.set(1, fl ? .45 : .8, 1).multiplyScalar(rr(.09, .2)); if (fl) O.position.y += .025; O.updateMatrix(); im.setMatrixAt(i, O.matrix); cell[i] = rnd() * 16 | 0; } lg.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 1)); im.receiveShadow = true; im.frustumCulled = false; g.add(im); }
 
   // แนวป่าไกล: เงาต้นไม้ซ้อนสามชั้นจางในหมอก
-  [[21, .42, 10], [27, .64, 13], [34, .82, 16]].forEach(([R, mist, H], n) => { const c = paint(2048, 512, (x, w, h) => { x.fillStyle = x.strokeStyle = '#fff'; for (let i = 0; i < 62; i++) { const X = rr(0, w), top = rr(20, 210), W2 = rr(28, 52); for (const s of [0, w, -w]) { x.fillRect(X + s - 3, top, rr(5, 9), h); for (let y = top; y < h * .9; y += 3) { const k = (y - top) / (h * .9 - top), L = W2 * (k * .8 + .05) * (.45 + .75 * rnd()) * (.8 + .3 * sin(y * .21 + i)), e = rnd() < .5 ? -1 : 1; x.beginPath(); x.moveTo(X + s, y - 7); x.lineTo(X + s + e * L, y + L * rr(.1, .5)); x.lineTo(X + s + e * L * .5, y + L * .3 + rr(3, 9)); x.lineTo(X + s, y + 6); x.fill(); } } } x.fillRect(0, h * .84, w, h); for (let i = 0; i < 300; i++) { x.beginPath(); x.arc(rr(0, w), h * .82 + rr(-26, 12), rr(5, 20), 0, 7); x.fill(); } });
+  [[21, .42, 10], [27, .64, 13], [34, .82, 16]].forEach(([R, mist, H], n) => { const c = paint(2048, 512, (x, w, h) => { x.fillStyle = x.strokeStyle = '#fff'; const wrap = (X, f) => { for (const q of [0, w, -w]) { x.save(); x.translate(X + q, 0); f(); x.restore(); } }, st = ['fern', 'pinna', 'sprite', 'bart', 'trident'].map(k => { const im = TX[k].image; return paint(im.width >> 1, im.height >> 1, (y, a, b) => { y.drawImage(im, 0, 0, a, b); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0, 0, a, b); }); });
+      const stamp = (k, X, Y, W2, a) => { const im = st[k], H2 = W2 * im.height / im.width; wrap(X, () => { x.translate(0, Y); x.rotate(a); x.drawImage(im, -W2 / 2, -H2, W2, H2); }); };
+      for (let i = 0; i < 34; i++) { const X = rr(0, w), T = rr(5, 15), top = rr(0, 90), b = rr(-14, 14); wrap(X, () => { x.beginPath(); x.moveTo(-T * 2.6, h); x.quadraticCurveTo(-T * .7, h * .8, -T * .5, h * .55); x.quadraticCurveTo(-T * .5 + b, h * .3, -T * .35, top); x.lineTo(T * .35, top); x.quadraticCurveTo(T * .5 + b, h * .3, T * .5, h * .55); x.quadraticCurveTo(T * .7, h * .8, T * 2.6, h); x.fill(); x.lineWidth = T * .3; for (let j = 0; j < 5; j++) { const y = rr(60, 260), e = j % 2 ? 1 : -1, L = rr(30, 80); x.beginPath(); x.moveTo(0, y); x.quadraticCurveTo(e * L * .5, y - 8, e * L, y - rr(20, 46)); x.stroke(); } }); for (let j = 0; j < 30; j++) stamp(j % 3 ? 1 : 3, X + rr(-85, 85), rr(10, 210), rr(34, 74), rr(-2.6, 2.6)); }
+      for (let i = 0; i < 46; i++) { const X = rr(0, w), y = rr(0, 120), L = rr(80, 260), b = rr(-22, 22); wrap(X, () => { x.lineWidth = rr(1, 2.6); x.beginPath(); x.moveTo(0, y); x.quadraticCurveTo(b, y + L * .6, b * .4, y + L); x.stroke(); }); for (let j = 0; j < 7; j++) stamp(3, X + b * .6, y + L * rr(.2, 1), rr(10, 18), rr(1.6, 4.6)); }
+      for (let i = 0; i < 150; i++) stamp(i % 5, rr(0, w), h * .86 + rr(-6, 22), rr(50, 120), rr(-.25, .25)); x.fillRect(0, h * .85, w, h); });
     const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; t.offset.x = n * .31; const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, uniforms: { m: { value: t }, o: { value: t.offset.x }, k: { value: mist }, night: sky.night, f0: sky.f0, f1: sky.f1 }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec2 v; uniform sampler2D m; uniform float k,night,o; uniform vec3 f0,f1; void main(){ float a=texture2D(m,vec2(v.x*3.+o,v.y)).a; vec3 f=mix(f0,f1,night), c=mix(f*.16,f,k+(1.-k)*(1.-smoothstep(.17,.46,v.y))); gl_FragColor=vec4(c,a);
         #include <colorspace_fragment>
-      }` }); const r = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 64, 1, true), m); r.position.y = H / 2 - 1.6; r.renderOrder = -5 + (2 - n) * 1 - 3; g.add(r); });
+      }` }); const r = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 64, 1, true), m); r.position.y = H / 2 - 1.6; r.renderOrder = -5 + (2 - n) * 1 - 3; back.add(r); });
 
   /* ---------- ภูเขาไฟคุกรุ่นหลังหมอก ---------- */
   const v = new THREE.Group(), vm = new THREE.ShaderMaterial({ uniforms: { night: sky.night, f0: sky.f0, f1: sky.f1, t: sky.t }, vertexShader: 'varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 p; uniform float night,t; uniform vec3 f0,f1; float n(float x){return sin(x)*.5+sin(x*2.3+1.)*.3+sin(x*5.1)*.2;}
@@ -120,32 +212,48 @@ export function createGarden(scene) {
   // หมอกไหลเรี่ยพื้น
   for (let i = 0; i < 26; i++) { const near = i < 9, a0 = rr(0, TAU), r = near ? rr(4.6, 6.2) : rr(6.5, 14), s = near ? rr(3.4, 5) : rr(5, 9), p = sprite(mt, 1.12, g), ph = rr(0, 9); anim.push(t => { const a = a0 + t * .012 * (i % 2 ? 1 : -1); p.position.set(cos(a) * r, s * .19 + .06 * sin(t * .3 + ph), sin(a) * r); p.scale.set(s, s * .42, 1); p.userData.o = (near ? .34 : .6) * (.75 + .25 * sin(t * .23 + ph)); }); p.userData.mist = true; }
 
+  // ลำแสงลอดเรือนยอด
+  const ray = new THREE.CanvasTexture(paint(64, 256, (x, w, h) => { const im = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = i / (w - 1) * 2 - 1, v = j / h, e = Math.pow(max(0, 1 - u * u), 1.6) * (.7 + .3 * sin(u * 9 + 1) * sin(u * 17)), o = (j * w + i) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = 255; im.data[o + 3] = 255 * e * sm(0, .12, v) * (1 - sm(.45, 1, v)); } x.putImageData(im, 0, 0); }));
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + rr(-.25, .25), r = i % 3 ? rr(5.6, 8.6) : rr(3.8, 5), w = rr(.8, 1.9), m = new THREE.Mesh(new THREE.PlaneGeometry(w, 9), new THREE.MeshBasicMaterial({ map: ray, transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, color: '#ffe9bd' })), ph = rr(0, 9); m.position.set(cos(a) * r, 3.9, sin(a) * r); m.rotation.order = 'YXZ'; if (!keep(cos(a) * r, sin(a) * r)) { g.add(m); rays.push([m, ph]); } }
+  // ละอองกับหิ่งห้อย
+  const nP = 130, pp = new Float32Array(nP * 3), ps = Array.from({ length: nP }, () => [rr(0, TAU), rr(1.5, 7.5), rr(.2, 3.6), rr(0, 9)]), pg2 = new THREE.BufferGeometry(); pg2.setAttribute('position', new THREE.BufferAttribute(pp, 3)); const motes = new THREE.Points(pg2, new THREE.PointsMaterial({ size: .035, map: st, transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending })); motes.frustumCulled = false; g.add(motes); const cD = new THREE.Color('#cfd8a0'), cN = new THREE.Color('#c8ff5a');
+  anim.push(t => { ps.forEach(([a, r, y, p], i) => { const q = a + t * .02 + .1 * sin(t * .3 + p); pp[i * 3] = cos(q) * r + .2 * sin(t * .5 + p); pp[i * 3 + 1] = y + .3 * sin(t * .37 + p * 2); pp[i * 3 + 2] = sin(q) * r + .2 * cos(t * .43 + p); }); pg2.attributes.position.needsUpdate = true; const n = sky.night.value; motes.material.color.lerpColors(cD, cN, n); motes.material.opacity = .4 + .35 * n * (.6 + .4 * sin(t * 2)); motes.material.size = .035 + .05 * n; });
+
   // แววตาในความมืด: โผล่มาเป็นครั้งคราวแล้วหลบไป
   const eyeT = new THREE.CanvasTexture(paint(64, 32, x => { for (const X of [18, 46]) { const q = x.createRadialGradient(X, 16, 0, X, 16, 11); q.addColorStop(0, 'rgba(255,236,170,1)'); q.addColorStop(.25, 'rgba(240,180,70,.9)'); q.addColorStop(1, 'rgba(220,120,20,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 32); } }));
   for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .3, r = rr(8.6, 11), y = rr(.8, 1.9), p = new THREE.Sprite(new THREE.SpriteMaterial({ map: eyeT, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); p.position.set(cos(a) * r, y, sin(a) * r); g.add(p); anim.push(t => { const c = (t + i * 5.3) % 19, k = max(0, min(1, c * 1.5) * min(1, (6 - c) * 1.5)), bl = Math.abs(c - 2.6) < .09 || Math.abs(c - 4.1) < .08 ? .08 : 1; p.scale.set(.34, .17 * bl, 1); p.material.opacity = k * (.4 + .6 * sky.night.value); p.visible = k > 0; }); }
 
   /* ---------- คอกไม้เก่า ---------- */
   const post = new Bag(); post.tube([v3(0, -.1, 0), v3(.015, .4, 0), v3(-.01, .84, .01)], .1, .078, 9, .15, .85); for (const y of [.3, .57]) post.tube([v3(0, y, -.06), v3(.02, y - .035, .7), v3(0, y + .02, 1.5)], .047, .04, 7, 0, .8); const pg = kind(post, null);
-  for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; put(pg(), cos(a) * 5, sin(a) * 5, rr(.95, 1.08), -a - .14); }
+  for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; const y = -a - .14, o = put(pg(), cos(a) * 5, sin(a) * 5, rr(.95, 1.08), y); o.userData.at = v3(o.position.x + sin(y) * .75, 0, o.position.z + cos(y) * .75); o.userData.rail = 1; }
 
   // บ่อน้ำนิ่ง
   const pond = new THREE.Group(), w = mesh(new THREE.CircleGeometry(1.5, 40), M('#141d19', { roughness: .08, metalness: .25, envMapIntensity: .55 }), 0, .03, 0, pond, false); w.rotation.x = -PI / 2; w.scale.set(1.25, .85, 1);
-  for (let i = 0; i < 15; i++) { const a = i / 15 * TAU, s = i % 3 === 1 ? horse() : stone(); s.position.set(cos(a) * 1.9, -.03, sin(a) * 1.35); s.scale.setScalar(i % 3 === 1 ? .8 : rr(.45, .8)); s.rotation.y = a * 5; pond.add(s); } put(pond, -3.7, -6.6, 1, .3);
+  for (let i = 0; i < 15; i++) { const a = i / 15 * TAU, s = i % 3 === 1 ? horse() : stone(); s.position.set(cos(a) * 1.9, -.03, sin(a) * 1.35); s.scale.setScalar(i % 3 === 1 ? .8 : rr(.45, .8)); s.rotation.y = a * 5; pond.add(s); } put(pond, -7.2, -2.2, 1, 1.3);
 
   const wd = new Uint8Array(32 * 32 * 4); for (let i = 0; i < 1024; i++) { const X = i & 31, Y = i >> 5, k = ((X >> 4) + (Y >> 4)) & 1 ? sin((X & 15) / 16 * PI) : sin((Y & 15) / 16 * PI); wd.fill(k * 255, i * 4, i * 4 + 4); }
   const weave = new THREE.DataTexture(wd, 32, 32); weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.generateMipmaps = true; weave.minFilter = THREE.LinearMipmapLinearFilter; weave.magFilter = THREE.LinearFilter; weave.needsUpdate = true;
+  { const bl = new THREE.PlaneGeometry(1, 1, 1, 6); bl.translate(0, .5, 0); const p = bl.attributes.position, nr = bl.attributes.normal, col = []; for (let i = 0; i < p.count; i++) { const v = p.getY(i), x = p.getX(i); p.setXYZ(i, x * (1 - v * v * .96), v * (1 - .22 * v), v * v * .62 + Math.abs(x) * .3 * (1 - v)); nr.setXYZ(i, x * .7, .8, -.5); const q = .16 + 1.05 * v; col.push(q * 1.02, q, q * .8); } bl.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const gmt = M('#ffffff', { side: THREE.DoubleSide, vertexColors: true, roughness: .62 }); gmt.onBeforeCompile = s => { s.uniforms.uW = wind; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uW;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 q=instanceMatrix[3]; float w=sin(uW*1.4+q.x*1.3+q.z*1.7)+.4*sin(uW*3.1+q.x*5.); transformed.z+=w*.09*position.y*position.y; float tr=dent(q.xz).r; transformed.z+=tr*.8*transformed.y; transformed.y*=1.-.8*tr; }'); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.34,.36,.12)*uDay;').replace('#include <common>', '#include <common>\nuniform float uDay;'); s.uniforms.uDay = day; }; soft.ride(gmt);
+    const B2 = [], clump = (x, z, n, rad, h) => { if (keep(x, z) || hypot(x + .2, z - 1.45) < 1.3) return; const hue = rr(.19, .27), li = rr(.75, 1.2); for (let i = 0; i < n; i++) { const a = rr(0, TAU), q = Math.sqrt(rnd()) * rad; B2.push([x + cos(a) * q, z + sin(a) * q, a + rr(-.9, .9), h * rr(.5, 1.15) * (1 - .35 * q / rad), rr(.011, .021), rr(.05, .75), hue + rr(-.03, .02), li * rr(.75, 1.2)]); } };
+    for (let i = 0; i < 100; i++) { const a = rr(0, TAU), r = rr(3.9, 5.9); clump(cos(a) * r, sin(a) * r, 34, rr(.12, .3), rr(.26, .55)); } for (let i = 0; i < 26; i++) { const a = rr(0, TAU), r = rr(3.0, 4.2); clump(cos(a) * r, sin(a) * r, 20, rr(.07, .16), rr(.12, .27)); } for (let i = 0; i < 60; i++) { const a = rr(0, TAU), r = rr(5.8, 8.5); clump(cos(a) * r, sin(a) * r, 26, rr(.2, .4), rr(.4, .8)); }
+    const im = new THREE.InstancedMesh(bl, gmt, B2.length), C = new THREE.Color(); B2.forEach(([x, z, a, h, w, lean, hu, li], i) => { O.position.set(x, groundH(x, z) - .01, z); O.rotation.set(lean, PI / 2 - a, 0, 'YXZ'); O.scale.set(w, h, h); O.updateMatrix(); im.setMatrixAt(i, O.matrix); im.setColorAt(i, C.setHSL(hu, .5, .31).multiplyScalar(li)); }); O.rotation.order = 'XYZ'; im.receiveShadow = true; im.frustumCulled = false; g.add(im); }
+  const home = createHome({ g, hideable, TX, M, cutRock, stoneM, tuft, PLANT, vine, rnd });
+  const lake = createLake({ g, put, sky, M, TX, horse, stone, tuft, PLANT, fernA, TREES, rnd, groundH }), under = createUnder({ scene, TX, M, cutRock, formed, ray, rnd }), DEEP = new THREE.Color('#1c5a56');
   const A = new THREE.Vector3();
-  return {
+  return { home, lake, under, dive(v) { g.visible = !v; under.show(v); scene.fog.density = v ? .062 : .05; },
     sky, leaves: LM, smoke: st, weave,
-    update(t, dt, cam, tgt) {
-      const n = sky.night.value; wind.value = sky.t.value = t; for (const f of anim) f(t); scene.fog.color.lerpColors(FOG[0], FOG[1], n);
+    update(t, dt, cam, tgt, hero) {
+      if (under.g.visible) { scene.fog.color.copy(DEEP); return under.update(t, dt, cam, hero); } back.position.set(tgt.x * .8, 0, tgt.z * .8); lake.update(t, dt);
+      const n = sky.night.value; wind.value = sky.t.value = t; for (const f of anim) f(t); scene.fog.color.lerpColors(FOG[0], FOG[1], n); day.value = 1 - n; for (const m of glow) m.emissiveIntensity = .85 * (1 - n);
       for (const [m, k] of tinted) m.color.copy(scene.fog.color).multiplyScalar(k);
       for (const p of g.children) if (p.userData.mist) { const d = p.position.distanceTo(cam.position); p.material.opacity = p.userData.o * min(1, max(0, (d - 6.5) / 4)); p.visible = p.material.opacity > .01; }
+      for (const [m, p] of rays) { m.rotation.set(0, Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z), .2); const d = hypot(cam.position.x - m.position.x, cam.position.z - m.position.z); m.material.opacity = (.42 - .3 * n) * (.65 + .35 * sin(t * .21 + p)) * min(1, max(0, (d - 3) / 3)); }
       // ของที่บังกล้องจะหดหายไป
       const dx = cam.position.x - tgt.x, dz = cam.position.z - tgt.z, L = hypot(dx, dz) || 1;
       for (const o of hideable) {
-        A.copy(o.position).sub(tgt); const al = (A.x * dx + A.z * dz) / L, off = Math.abs(A.x * dz - A.z * dx) / L;
-        const want = al > 2.2 && off < 2.4 + max(0, al - 6) * .3 ? .001 : o.userData.s, s = o.scale.x + (want - o.scale.x) * min(1, dt * 7);
+        A.copy(o.userData.at || o.position).sub(tgt); const al = (A.x * dx + A.z * dz) / L, off = Math.abs(A.x * dz - A.z * dx) / L;
+        const want = al > (o.userData.big ? 1.6 : 2.2) && off < (o.userData.big ? 5 : o.userData.rail ? 3.4 : 2.4) + max(0, al - 6) * .3 ? .001 : o.userData.s, s = o.scale.x + (want - o.scale.x) * min(1, dt * 7);
         o.scale.setScalar(s); o.visible = s > .02;
       }
     },

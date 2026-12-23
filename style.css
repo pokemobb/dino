@@ -23,7 +23,10 @@ nav em{white-space:nowrap;font-style:normal;background:var(--cream);border-radiu
 @keyframes nudge{0%,80%,100%{transform:none}86%{transform:rotate(-7deg)}93%{transform:rotate(7deg)}}
 #dockup{position:absolute;left:0;right:0;bottom:calc(122px + env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;pointer-events:none}
 #dockup button{pointer-events:auto;background:var(--cream);border-radius:16px;padding:9px 16px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 #0000001f}
-#more{min-width:96px}
+#row{display:flex;gap:10px}
+#more,#swim{min-width:96px}
+#dockup #swim{background:#2f7f93;color:#fff}
+#dockup #swim.up{background:#5b7a2c}
 #poses{pointer-events:auto;width:100%;display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:8px;overflow-x:auto;padding:2px 12px 6px;scrollbar-width:none;touch-action:pan-x}
 #poses::-webkit-scrollbar{display:none}
 #dockup #tour{background:var(--orange);color:#3a1a08}
@@ -44,4 +47,10 @@ nav em{white-space:nowrap;font-style:normal;background:var(--cream);border-radiu
 @media(prefers-reduced-motion:reduce){.low .ring,#load i{animation:none}}
 
 #fx::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 62% at 50% 47%,#0000 52%,#060b09b8 100%)}
-#snd{pointer-events:auto;position:absolute;right:14px;top:4px;width:44px;height:44px;padding:0;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;box-shadow:0 4px 0 #0000001f}#snd svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#snd .no,#snd.off .on{display:none}#snd.off .no{display:inline}
+#snd,#eye{pointer-events:auto;position:absolute;right:14px;top:4px;width:44px;height:44px;padding:0;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;box-shadow:0 4px 0 #0000001f}#snd svg,#eye svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#snd .no,#eye .no,#snd.off .on,.bare #eye .on{display:none}#snd.off .no,.bare #eye .no{display:inline}
+
+#eye{right:auto;left:14px;transition:opacity .4s}
+#name,#snd,#dockup,nav{transition:opacity .35s,transform .35s,visibility .35s}
+.bare #name,.bare #snd{opacity:0;visibility:hidden;transform:translateY(-24px)}
+.bare #dockup,.bare nav{opacity:0;visibility:hidden;transform:translateY(40px)}
+.bare #eye{opacity:.4;box-shadow:none}.bare #eye:focus-visible{opacity:1}
