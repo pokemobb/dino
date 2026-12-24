@@ -38,7 +38,7 @@ export function createHome({ g, hideable, TX, M, cutRock, stoneM, tuft, PLANT, v
       .replace('#include <map_fragment>', `
       vec3 w=pow(abs(normalize(vN)),vec3(4.)); w/=w.x+w.y+w.z; vec3 a=tri(tA,.42,w), a2=tri(tA,1.37,w.yzx*.0+w), b=tri(tB,.5,w), mo=tri(tM,.5,w);
       float big=sin(vP.x*1.3+sin(vP.y*1.9))*sin(vP.z*1.1+vP.y*.7), h=dot(a,vec3(.33))*.6+dot(a2,vec3(.33))*.4; vec3 c=mix(a*.65+a2*.35,b*1.15,smoothstep(.1,.7,big)*.55)*vec3(.74,.71,.62);
-      float up=normalize(vN).y, mh=dot(mo,vec3(.33))*1.6, k=smoothstep(.34,.62,up*.62+mh*.5+.2*big+.2*smoothstep(.9,.0,vP.y)-(1.-smoothstep(.2,.75,vColor.r))*.5); c=mix(c,mo*vec3(1.,.95,.75),k);
+      float up=normalize(vN).y, mh=dot(mo,vec3(.33))*1.6, k=smoothstep(.24,.54,up*.62+mh*.5+.2*big+.2*smoothstep(.9,.0,vP.y)-(1.-smoothstep(.2,.75,vColor.r))*.5); c=mix(c,mo*vec3(.88,1.,.72),k);
       c*=mix(1.,.6,smoothstep(.55,.95,sin(vP.x*7.+sin(vP.y*1.5)*2.+vP.z*3.))*(1.-k)*.6); gH=mix(h,mh,k); diffuseColor.rgb*=c;`)
       .replace('#include <fog_fragment>', '{ float f=(1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth))*mix(.25,1.,smoothstep(.15,.7,vColor.r)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,f); }')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>

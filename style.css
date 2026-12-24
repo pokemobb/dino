@@ -44,7 +44,7 @@ nav em{font-style:normal;white-space:nowrap}
 .card ul{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:15.5px;line-height:1.45}
 #go{min-height:54px;border-radius:18px;background:var(--rust);color:#fff;font-size:19px;font-weight:700}
 #fulltip{margin:0;font-size:13.5px;line-height:1.5}#fulltip a{color:var(--rust);font-weight:700}
-#bubble,#bubble2{position:absolute;left:0;top:0;background:#fff;padding:7px 15px;border-radius:18px;font-size:16px;white-space:nowrap;will-change:transform;pointer-events:none}
+#bubble,#bubble2{position:absolute;left:0;top:0;background:#fff;padding:7px 15px;border-radius:18px;font-size:16px;width:max-content;max-width:min(290px,calc(100% - 16px));line-height:1.4;text-align:center;text-wrap:balance;will-change:transform;pointer-events:none}
 #bubble::after,#bubble2::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #fx span{position:absolute;font-weight:700;font-size:26px;animation:up 1.7s ease-out forwards}
@@ -59,7 +59,7 @@ nav em{font-style:normal;white-space:nowrap}
 #load i{width:84px;height:108px;background:radial-gradient(circle at 30% 35%,var(--orange) 0 9px,#0000 10px),radial-gradient(circle at 68% 55%,var(--orange) 0 12px,#0000 13px),radial-gradient(circle at 38% 78%,var(--orange) 0 8px,#0000 9px),#ffe2ad;border-radius:50%/58% 58% 42% 42%;animation:nudge 1.2s infinite}
 @media(prefers-reduced-motion:reduce){.low .ring,#load i{animation:none}}
 
-#fx::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 62% at 50% 47%,#0000 52%,#060b09b8 100%)}
+#fx::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 62% at 50% 47%,#0000 58%,#0b0a0670 100%)}
 #name,#tools button,nav{transition:opacity .3s,transform .3s,visibility .3s}
 .bare #name,.bare #dyeb,.bare #snd,.bare #full{opacity:0;visibility:hidden;transform:translateY(-20px)}
 .bare nav,nav.away{opacity:0;visibility:hidden;transform:translateY(40px)}
@@ -70,3 +70,12 @@ nav em{font-style:normal;white-space:nowrap}
 @media(max-width:370px){#tools{gap:5px}#tools button{width:42px;height:42px}#name{padding-inline:12px}header{gap:6px}#mix{gap:4px}#mix label{gap:5px;font-size:14px}#mix input{width:32px}}
 #bubble2{background:#e3f0cf}#bubble2::after{border-top-color:#e3f0cf}
 #who,#pat{display:flex;gap:6px}#pat[hidden]{display:none}#who button,#pat button{min-height:44px;padding:0 16px;border-radius:14px;background:#4a24121c;color:var(--ink);font-size:16px;font-weight:700}#pat button{flex:1;font-size:15px;padding:0 6px}#who [aria-selected=true],#pat [aria-pressed=true]{background:var(--rust);color:#fff}
+#ask{position:absolute;left:12px;right:12px;max-width:360px;margin:auto;bottom:calc(14px + var(--low));display:flex;flex-wrap:wrap;gap:9px;justify-content:center;animation:ask .32s cubic-bezier(.2,1.4,.5,1) both}#ask[hidden]{display:none}
+#ask p{flex:1 0 100%;margin:0 0 1px;text-align:center;color:#fff;font-size:15px;font-weight:700;text-shadow:0 1px 5px #000c}
+#ask button{flex:1 1 0;min-width:96px;min-height:56px;padding:8px 10px;border-radius:20px;background:#f4f7ee;color:#1f3a2a;font-size:17px;font-weight:700;box-shadow:0 5px 0 #7fa387,0 9px 18px #0006;transition:transform .12s,box-shadow .12s}
+#ask button:active,#ask button.hit{transform:translateY(4px);box-shadow:0 1px 0 #7fa387;background:#cfe8c4}
+.asking nav{opacity:0;visibility:hidden;transform:translateY(40px)}
+@keyframes ask{from{opacity:0;transform:translateY(26px) scale(.94)}}
+#fx .d{border-radius:48% 52% 55% 45%;background:radial-gradient(circle at 34% 28%,#fffd 0 9%,#ffffff2e 24%,#dff1f020 60%,#ffffff66 96%);box-shadow:inset 0 -2px 4px #ffffff55,0 1px 3px #0004;animation:drip 2.2s ease-in forwards}
+@keyframes drip{0%{opacity:0;transform:scale(.3)}8%{opacity:1;transform:none}55%{opacity:.95;transform:translateY(5px)}100%{opacity:0;transform:translateY(95px) scale(.7,1.3)}}
+

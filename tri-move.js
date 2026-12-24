@@ -1,6 +1,6 @@
 // ท่าทางของน้องไทรเซราทอปส์: ทุกท่าคือชุดตัวเลขเดียวกัน ผสมกันด้วยน้ำหนัก จึงต่อกันลื่นทุกคู่
 import * as THREE from 'three';
-import { NT, TOE_ANGLE } from './tri.js?v=1798046146';
+import { NT, TOE_ANGLE } from './tri.js?v=1798098123';
 const { sin, cos, PI, max, min, abs, exp, sqrt } = Math, V = (...a) => new THREE.Vector3(...a);
 const sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const LEGS = [['fl', 'L', 'arm', 'fore', 'hand'], ['fr', 'R', 'arm', 'fore', 'hand'], ['hl', 'L', 'thigh', 'shin', 'foot'], ['hr', 'R', 'thigh', 'shin', 'foot']];
@@ -22,6 +22,9 @@ function stroke(o, f, off, F, H, lag = 1.6) {
   for (const [l, , a] of LEGS) { const s = l[1] === 'l' ? 1 : -1, c = a === 'arm' ? F : H, u = f - (a === 'arm' ? 0 : lag) - (s < 0 ? off * 2 * PI : 0), g = u - .38 * sin(u) * 1 + .12 * sin(2 * u), out = sin(g); o[l + 'x'] = s * (c.out + c.wide * out); o[l + 'z'] = c.z + c.reach * cos(g); o[l + 'y'] = c.y + c.lift * sin(g + .5); o[l + 'p'] = .55 - .55 * cos(g + .5); }
 }
 const zero = o => { for (const l of ['fl', 'fr', 'hl', 'hr']) o[l + 'x'] = o[l + 'y'] = o[l + 'z'] = o[l + 'p'] = 0; return o; };
+// form: 0 = สัดส่วน/ท่าเดิม, 1 = แบบใหม่ (หัวเล็กลงนิด หลังลาดหาหัว ก้าวยาวหนักแน่น คำรามโถมไปหน้า)
+export const FORM = { k: 0 };
+const mixP = (a, b) => { const k = FORM.k; if (!k) return a; const o = { ...a }; for (const j of new Set([...Object.keys(a), ...Object.keys(b)])) { const z = ZERO[j] ?? 0; o[j] = (a[j] ?? z) + ((b[j] ?? z) - (a[j] ?? z)) * k; } return o; };
 const P = {
   stand: t => ({ flare: .08 * sin(t * .7), sw: .05 * sin(t * .53), toes: .1 * max(0, sin(t * .8)) ** 6, tw: .16 * sin(t * 1.1), hw: .1 * sin(t * .53), hp: .03 * sin(t * .9), hr: .05 * sin(t * .41) }),
   // เดิน: หลังซ้าย หน้าซ้าย หลังขวา หน้าขวา ห่างกันหนึ่งในสี่รอบ ตัวถ่ายน้ำหนักไปขาที่ยืน
@@ -41,7 +44,7 @@ const P = {
   // ว่ายผิวน้ำ: กางขาออกข้าง พุ้ยน้ำสลับกัน
   swim: t => { const f = t * 3; const o = { sw: .1 * sin(f - 1), st: .06 * sin(f), nose: .4, toes: 1, by: -.5 + .035 * sin(f * 2), bp: -.1 + .03 * sin(f * 2 + 1), br: .05 * sin(f), np: -.22, hp: .1, jaw: .8, tx: -.42, tw: .35 * sin(f - 1.4), speed: .7 }; stroke(o, f, .5, { out: .4, wide: .2, z: .04, reach: .3, y: .26, lift: .16 }, { out: .32, wide: .16, z: -.16, reach: .24, y: .2, lift: .12 }); return o; },
   // ว่ายใต้น้ำ: ตัวลอย กางแขนขากว้าง กวาดน้ำออกข้างแล้วถีบไปข้างหลัง ตัวกับหางเป็นคลื่นตาม
-  paddle: t => { const f = t * 2.7, o = { by: .9 + .05 * sin(f - 2.2), bz: .05 * sin(f - 2.6), bp: -.04 + .07 * sin(f - 1.2), br: .05 * sin(f * .5), sp: -.08 + .09 * sin(f - 2), sw: .07 * sin(f * .5), np: -.16 + .06 * sin(f - 2.6), hp: .06 - .06 * sin(f - 2.9), hw: .08 * sin(f * .37), jaw: .85, nose: .3, toes: .5 + .5 * sin(f), flare: -.1 - .12 * sin(f - 2), tx: -.12 + .26 * sin(f - 3), tw: .3 * sin(f * .5 - 1), breath: .6, speed: .7 }; stroke(o, f, .07, { out: .5, wide: .34, z: .12, reach: .5, y: 1.42, lift: .26 }, { out: .36, wide: .3, z: -.42, reach: .42, y: 1.3, lift: .2 }, 2.4); return o; },
+  paddle: t => { const f = t * 2.7, o = { by: .9 + .05 * sin(f - 2.2), bz: .05 * sin(f - 2.6), bp: -.04 + .07 * sin(f - 1.2), br: .05 * sin(f * .5), sp: -.08 + .13 * sin(f - 1.9), sw: .13 * sin(f * .5 - .3), st: .06 * sin(f * .5 - .8), np: -.16 + .1 * sin(f - 1.1), hp: .06 - .1 * sin(f - 1.6), hw: .1 * sin(f * .5 + .5), hr: .05 * sin(f * .5 + .2), jaw: .85, nose: .3, toes: .5 + .5 * sin(f), flare: -.1 - .12 * sin(f - 2), tx: -.12 + .42 * sin(f - 2.9), tw: .62 * sin(f * .5 - 1.1), breath: .6, speed: .7 }; stroke(o, f, .07, { out: .5, wide: .34, z: .12, reach: .5, y: 1.42, lift: .26 }, { out: .36, wide: .3, z: -.42, reach: .42, y: 1.3, lift: .2 }, 2.4); return o; },
   // คำราม: สูดลม เงยหน้า อ้าปากสุด สั่นขากรรไกร แล้วผ่อน
   roar: t => { const k = t % 3.6, a = sm(.25, .6, k) * (1 - sm(2.5, 3.1, k)), i = sm(0, .25, k) * (1 - sm(.25, .5, k)), s = a * sin(t * 42); return { bp: -.05 - .14 * a, by: -.04 - .03 * i - .1 * a, np: .06 - .34 * a + .1 * i + .008 * s, hp: .1 - .5 * a + .01 * s, sp: -.08 * a, hw: .1 * a * sin(t * 2), jaw: .5 + 2.35 * a + .06 * s, lid: 1 - .3 * a, mt: -.6 * a, brow: -.8 * a, flare: 1 * a + .06 * s, nose: 1, tng: 1.1 * a + .15 * s, gulp: .5 * a, fry: .16 * a, frz: .2 * a, frp: .3 * a, flz: .05, tx: .15 * a, tw: .1 * sin(t * 3), toes: .6 * a, breath: 1 + 2 * i, smile: 0 }; },
   bellow: t => { const s = .008 * sin(t * 24); return { bp: -.2, by: -.13, np: -.42 + s, hp: -.42 + s, sp: -.1, flare: .3 + s * 6, brow: .3, nose: .7, tng: .4 + s * 12, jaw: 2.1 + .35 * sin(t * 2.4), lid: .9, flz: .08, frz: -.06, tx: .12, tw: .12 * sin(t * 2), smile: 0 }; },
@@ -62,6 +65,14 @@ const P = {
   alert: t => { const k = t % 4, a = sm(0, .25, k) - sm(1.9, 2.2, k); return { flare: .55, brow: .9, nose: .5, sw: .1 * a - .05, by: -.05, bp: -.07, np: -.2, hp: .04, hw: .5 * a - .22, hr: .05, jaw: .5, lid: 1.12, pupil: .46, tx: -.25, tw: .05 * sin(t * 2), gx: .1 * a, smile: 0 }; },
 };
 // สีหน้า: แต่ละหน้าคือค่าของ ตา เปลือกตา คิ้ว จมูก แก้ม ปาก ลิ้น และการเอียงหัว (ah/aw/ar บวกเพิ่มจากท่า)
+// ท่าแบบใหม่
+{ const S0 = P.stand, W0 = P.walk, R0 = P.roar;
+  P.stand = t => { const a = S0(t); return mixP(a, { ...a, bp: .035 + .008 * sin(t * .9), by: -.015, bx: .03 * sin(t * .37), br: .02 * sin(t * .37), np: .09 + .02 * sin(t * .53), hp: -.02 + .03 * sin(t * .9), tx: .1, tw: .22 * sin(t * .8), flx: .03, frx: -.03, flz: .05, frz: -.04, hlz: -.05, hrz: .05 }); };
+  P.walk = t => { const a0 = W0(t); if (!FORM.k) return a0; const f = t * .82 * .25 / .29, a = f * 2 * PI, A = .29, st = .66, o = zero({ by: -.1 + .02 * cos(a * 2 + .6), bx: .05 * sin(a - .5), br: .042 * sin(a - .5), bw: .05 * cos(a), bp: .035 + .018 * sin(a * 2), sw: -.1 * cos(a - .5), st: -.07 * sin(a - .9), np: .1 + .035 * sin(a * 2 + .5), nw: .06 * sin(a - .2), hp: -.02 + .045 * sin(a * 2 + 1.7), hw: .05 * sin(a - .9), hr: .05 * sin(a - .7), tx: .12 + .05 * sin(a * 2 - .8), tw: .42 * sin(a - .8), speed: 2 * .25 * .82 / .66 });
+    A > 0 && step(o, 'hl', f, st, A, .15); step(o, 'fl', f + .75, st, A, .17); step(o, 'hr', f + .5, st, A, .15); step(o, 'fr', f + .25, st, A, .17); return o; };
+  P.roar = t => { const a0 = R0(t); if (!FORM.k) return a0; const k = t % 3.6, i = sm(0, .42, k) * (1 - sm(.42, .62, k)), a = sm(.45, .72, k) * (1 - sm(2.35, 3.1, k)), rec = sm(2.4, 2.8, k) * (1 - sm(3, 3.5, k)), s = a * sin(t * 40), w = a * sin((k - .6) * 5.2);
+    return mixP(a0, { ...a0, bz: -.1 * i + .13 * a, by: .02 * i - .09 * a, bp: -.09 * i + .05 * a, sp: -.06 * i - .05 * a, np: -.22 * i - .06 * a + .1 * rec, hp: .18 * i - .36 * a + .1 * rec + .01 * s, nw: .1 * w, hw: .16 * w, hr: .12 * a * sin((k - .6) * 5.2 - .7), br: .02 * w, jaw: .4 + 2.5 * a + .06 * s, tx: .2 * i + .45 * a, tw: .12 * w, flx: .1 * a, frx: -.1 * a, flz: .16 * a, frz: .1 * a, hlz: -.08 * a, hrz: -.12 * a, breath: 1 + 2.4 * i + 1.6 * rec }); };
+}
 const F = {
   smile: t => ({ jaw: .5 + .06 * sin(t * 2), smile: 1, lid: .95, ms: .45, brow: .3, blush: .35, ar: .06 * sin(t * 1.3) }),
   laugh: t => { const k = abs(sin(t * 7)); return { jaw: .8 + .4 * k, smile: 1.3, lid: .42, ms: 1, brow: .7, blush: .8, tng: .4 * k, nose: .4, ah: -.1 + .06 * k, ar: .07 * sin(t * 3.5) }; },
@@ -97,25 +108,29 @@ export function createMover(x) {
   const chain = n => { const b = B[n], p = b.parent && b.parent.isBone ? chain(b.parent.name) : null; return W[n] = p ? { p: b.position.clone().applyQuaternion(p.q).add(p.p), q: p.q.clone().multiply(b.quaternion) } : { p: b.position.clone(), q: b.quaternion.clone() }; };
   const ext = { nw: 0, hw: 0, sw: 0, br: 0, tw: 0, jaw: 0 };
   // ไวต่อเหตุการณ์: jo = สะดุ้ง, fear = กลัว (ตัวสั่น), gl = เหลียวมองไว ๆ
-  const jo = { t: 9, k: 0 }, gl = { t: 1, w: 0, p: 0, tw: 0, tp: 0 }; let fearK = 0; const CALM = new Set(['eat', 'drink', 'sleep', 'back', 'roar', 'bellow', 'scratch']);
+  const jo = { t: 9, k: 0 }, gl = { t: 1, w: 0, p: 0, tw: 0, tp: 0 }; let fearK = 0, drow = 0, shutK = 0; const CALM = new Set(['eat', 'drink', 'sleep', 'back', 'roar', 'bellow', 'scratch']);
   return {
-    fear: 0, jolt(k = 1) { if (now === 'sleep' || now === 'back') return; if (jo.t > .3 || k > jo.k) { jo.t = 0; jo.k = k; } }, get jo() { return jo; },
+    fear: 0, soft: false, zz: 0, drowse: 0, get yawnT() { return drow > .25 && fw.sleepy > .5 ? fc.sleepy % 6 : 0; }, jolt(k = 1) { if (now === 'sleep' || now === 'back') return; if (jo.t > .3 || k > jo.k) { jo.t = 0; jo.k = k; } }, get jo() { return jo; },
     ext, rate: 1, w, clock, out, poses: P, fw, faces: F, get now() { return now; }, get face() { return face === 'auto' ? cur : face; }, setFace(n) { face = n; if (F[n]) fc[n] = 0; else fT = 0; }, jumpFace(n) { face = n; for (const k in fw) fw[k] = fu[k] = +(k === n); }, to(n) { if (n !== now) { if (w[n] < .02) clock[n] = 0; fi = 0; fT = .15; } now = n; }, jump(n) { for (const k in w) w[k] = u[k] = +(k === n); now = n; },
     update(dt) {
-      T += dt; dt = min(dt, .05); let s = 0; const hot = max(this.fear, jo.t < 1.2 ? 1 : 0), e = 1 - exp(-dt * (10 + 7 * hot));
+      T += dt; dt = min(dt, .05); let s = 0; const hot = max(this.fear, jo.t < 1.2 ? 1 : 0), e = 1 - exp(-dt * (this.soft ? 3.4 : 10 + 7 * hot));
       for (const k in w) { u[k] += ((k === now) - u[k]) * e; w[k] += (u[k] - w[k]) * e; if (w[k] < 5e-4 && k !== now && u[k] < 5e-4) w[k] = u[k] = 0; s += w[k]; }
       for (const k of KEYS) out[k] = 0; for (const k in w) if (w[k]) { clock[k] += dt * (k === 'walk' || k === 'chase' || k === 'swim' || k === 'paddle' ? this.rate : CALM.has(k) ? 1 : 1.25); const o = P[k](clock[k]), f = w[k] / s; for (const j of KEYS) out[j] += f * (o[j] ?? ZERO[j]); }
       // ผสมสีหน้าทับท่า
       { fT -= dt; if (fT <= 0) { const m = MOOD[now]; cur = m ? m[fi++ % m.length] : null; if (cur && fw[cur] < .02) fc[cur] = 0; fT = cur === 'sleepy' ? 5 : 2.4 + Math.random() * 1.6; }
-        const pick = face === 'auto' ? cur : face, e3 = 1 - exp(-dt * 11); let tot = 0; for (const k in fw) { fu[k] += ((k === pick) - fu[k]) * e3; fw[k] += (fu[k] - fw[k]) * e3; tot += fw[k]; }
+        const lying = this.zz > 0 && (now === 'sleep' || now === 'back'), pick = this.fear ? face : lying ? null : drow > .25 ? 'sleepy' : face === 'auto' ? cur : face, e3 = 1 - exp(-dt * (drow > .05 ? 3 : 11)); let tot = 0; for (const k in fw) { fu[k] += ((k === pick) - fu[k]) * e3; fw[k] += (fu[k] - fw[k]) * e3; tot += fw[k]; }
         AF.ah = AF.aw = AF.ar = 0; if (tot > .001) { const n = max(1, tot), mix = Object.fromEntries(FACEKEYS.map(k => [k, out[k] * (1 - min(tot, 1))])); for (const k in fw) if (fw[k] > .001) { fc[k] += dt; const q = F[k](fc[k]), f = fw[k] / n; for (const j of FACEKEYS) mix[j] += f * (q[j] ?? ZERO[j]); for (const j in AF) AF[j] += f * (q[j] || 0); } { let own = 0; for (const k of ['roar', 'bellow', 'eat', 'drink', 'carry']) own += w[k] / s; for (const j of ['jaw', 'tng', 'tout', 'smile']) mix[j] += (out[j] - mix[j]) * own; } for (const j of FACEKEYS) out[j] = mix[j]; } }
       out.hp += AF.ah; out.hw += AF.aw; out.hr += AF.ar; for (const k in ext) out[k] += ext[k];
       { const calm = CALM.has(now); if ((gl.t -= dt) < 0) { gl.t = .7 + Math.random() * 1.9; gl.tw = calm ? 0 : (Math.random() - .5) * .62; gl.tp = calm ? 0 : (Math.random() - .5) * .2; } const q = 1 - exp(-dt * 15); if (calm) gl.tw = gl.tp = 0; gl.w += (gl.tw - gl.w) * q; gl.p += (gl.tp - gl.p) * q; out.hw += gl.w; out.hp += gl.p; out.gx += (gl.tw - gl.w) * 1.4 + gl.tw * .35; }
+      // ง่วง: ตาปรือ เปลือกตาตกช้า ๆ หัวผงกแล้วสะดุ้งยกขึ้น / หลับ: ตาค่อย ๆ ปิดสนิท ตอนตื่นค่อย ๆ ลืม
+      { const lie = this.zz > 0 && !this.fear && (now === 'sleep' || now === 'back'); drow += ((this.fear ? 0 : this.zz) - drow) * (1 - exp(-dt * (this.fear ? 9 : this.zz > drow ? .9 : 1.1))); shutK += ((lie ? 1 : 0) - shutK) * (1 - exp(-dt * (this.fear ? 12 : lie ? 1.5 : 1.3))); this.drowse = drow;
+        if (drow > .01) { const c = T % 3.7, heavy = sm(1.1, 2.3, c) * (1 - sm(2.9, 3.3, c)), up = 1 - shutK, nod = drow > .6 ? sm(.6, .9, drow) * sm(.5, 2.5, c) * (1 - sm(2.75, 3.05, c)) : 0; out.lid = min(out.lid, 1.1 - drow * (.6 + .62 * heavy)); out.np += .12 * drow * up + .16 * nod * up; out.hp += .08 * drow * up + .26 * nod * up; out.hr += .1 * nod * up; out.pupil += (.4 - out.pupil) * drow * .5; }
+        if (shutK > .001) { out.lid += (-.08 - out.lid) * sm(0, .92, shutK); out.wk *= 1 - shutK; out.brow += (-.25 - out.brow) * shutK; } }
       fearK += (this.fear - fearK) * (1 - exp(-dt * 8)); if (fearK > .01) { const q = fearK; out.br += .016 * q * sin(T * 43); out.hr += .02 * q * sin(T * 37); out.tw += .1 * q * sin(T * 30); }
       // สะดุ้ง: ตัวลอยจากพื้น คอหดกลับ หางชี้ แล้วลงมาย่อรับ
       if ((jo.t += dt) < 1.1) { const v = jo.t, k = jo.k, wetK = now === 'paddle' || now === 'swim' ? .35 : 1, b = v < .4 ? 4 * (v / .4) * (1 - v / .4) : 0, sq = v > .36 && v < .72 ? sin((v - .36) / .36 * PI) : 0, a = sm(0, .07, v) * (1 - sm(.35, 1.05, v)), H = .42 * k * b * wetK;
         out.by += H - .16 * k * sq * wetK; for (const l of ['fl', 'fr', 'hl', 'hr']) { out[l + 'y'] += H * (l[0] === 'f' ? 1.25 : .95); out[l + 'x'] += (l[1] === 'l' ? .12 : -.12) * k * b; } out.toes += a; out.bp -= .13 * k * a; out.np -= .34 * k * a; out.hp -= .06 * k * a; out.flare += 1.1 * k * a; out.tx += .7 * k * a; out.tw += .3 * k * a * sin(v * 40); out.br += .03 * k * a * sin(v * 46); }
-      const o = out, br = sin(T * (o.breath > 1.5 ? 1.5 : 2.3)) * .012 * o.breath; x.resetPose();
+      const o = out, br = sin(T * (o.breath > 1.5 ? 1.5 : 2.3)) * .012 * o.breath; x.resetPose(); if (FORM.k) { const q = FORM.k; B.head.scale.setScalar(1 - .07 * q); for (let i = 2; i <= NT; i++) B['tail' + i].position.multiplyScalar(1 + .1 * q); }
       // เท้าต้องไม่จมพื้น และตัวยกหลบตอนย่อ
       B.hips.position.set(o.bx, R.hips[1] + o.by + br * .25, R.hips[2] + o.bz); B.hips.rotation.set(o.bp, o.bw, o.br, 'YXZ'); SP.forEach((k, i) => B[k].rotation.set(o.sp * SW[i], o.sw * 2 * SW[i], o.st * SW[i], 'YXZ')); B.belly.scale.set(1 + br * 1.5, 1 + br * 1.8, 1 + br * .6); for (const S of 'LR') B['rib' + S].scale.set(1 + br * 2.4, 1 + br, 1 + br); B.throat.scale.setScalar(1 + br * 1.2 + o.gulp * .1); B.throat.position.z += .04 * o.gulp;
       // เท้าที่ยืนต้องติดพื้น: ถ้าสะโพกสูงเกินระยะขา ให้ย่อตัวลง
@@ -137,7 +152,7 @@ export function createMover(x) {
       for (const g of legs) { const l = g.l, q = B[g.cl], z = min(max(o[l + 'z'], -.5), .8), y = min(o[l + 'y'], 1.2); q.rotation.set(-z * .28 - y * .1, 0, g.s * y * .06); q.position.y += .035 * min(y, 1) - .01 * abs(z); q.position.z += z * .06; }
       for (const g of legs) {
         const par = chain(B[g.a].parent.name), H = B[g.a].position.clone().applyQuaternion(par.q).add(par.p), l = g.l, t = g.f.clone().add(V(o[l + 'x'], max(o[l + 'y'], 0) + sin(max(o[l + 'p'], 0) ** 2 / (max(o[l + 'p'], 0) + .06)) * .15, o[l + 'z'])), d = t.clone().sub(H), L = g.L1 + g.L2, r0 = max(d.length(), .22), s0 = L * .975, D = r0 < s0 ? r0 : s0 + L * .023 * (1 - exp(-(r0 - s0) / (L * .023))); d.normalize();
-        const pole = g.pole.clone().applyQuaternion(par.q); if (d.dot(pole) > .8) pole.add(V(0, l[0] === 'f' ? -1 : 1, 0)); pole.addScaledVector(d, -pole.dot(d)).normalize();
+        const pole = g.pole.clone().applyQuaternion(par.q); { const rd = g.f.clone().sub(g.h).normalize().applyQuaternion(par.q), k = sm(.15, .6, abs(d.dot(pole))); if (k > 0) pole.addScaledVector(d, -pole.dot(d)).normalize().multiplyScalar(1 - k).addScaledVector(g.pole.clone().applyQuaternion(par.q).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(rd, d)), k); } pole.addScaledVector(d, -pole.dot(d)).normalize();
         const c = (g.L1 ** 2 + D * D - g.L2 ** 2) / (2 * g.L1 * D), K = H.clone().addScaledVector(d, g.L1 * c).addScaledVector(pole, g.L1 * sqrt(max(0, 1 - c * c))), F = H.clone().addScaledVector(d, D), n = d.clone().cross(pole).normalize();
         const qu = turn(K.clone().sub(H), n, g.iu), ql = turn(F.clone().sub(K), n, g.il), qf = q0.setFromEuler(new THREE.Euler(o[l + 'p'], 0, 0)).clone();
         B[g.a].quaternion.copy(par.q.clone().invert().multiply(qu)); B[g.b].quaternion.copy(qu.clone().invert().multiply(ql)); B[g.c].quaternion.copy(ql.clone().invert().multiply(qf));

@@ -1,7 +1,7 @@
 // น้องไทรเซราทอปส์: ปั้นด้วยสมการระยะ (SDF) แบบเดียวกับ rex.js
 // หน่วย: วัดจากภาพด้านข้าง 100px = 1, หันหน้าไปทาง +z, พื้นคือ y=0
 import * as THREE from 'three';
-import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798046146';
+import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798098123';
 
 const { sqrt, min, max, exp, abs, sin, cos, PI } = Math;
 const hypot = (a, b = 0, c = 0) => sqrt(a * a + b * b + c * c);
@@ -236,8 +236,9 @@ function eyeMaterial(uni) {
       vec3 iris=u_iris*mix(.45,1.5,fib)*mix(1.25,.42,smoothstep(.35,1.,t))*(.45+.95*smoothstep(.45,-.6,q.y)); vec3 scl=vec3(.66,.61,.54)*(1.-.55*smoothstep(1.0,1.5,a));
       vec3 c=mix(iris,scl,smoothstep(R-.03,R+.03,a)); c*=1.-.75*(1.-smoothstep(.0,.07,abs(a-R))); c=mix(vec3(.004),c,smoothstep(P-.03,P+.03,a));
       c+=vec3(1.)*(1.-smoothstep(.15,.19,length((q-vec2(-.26,.36))*vec2(1.,.85))))+vec3(.55)*(1.-smoothstep(.05,.08,length(q-vec2(.24,-.3))));
-      float hx=dot(d,e1), lid=d.y+uMood.x*hx*uSide*.4+.16*hx*hx-uLid, lo=-.86+max(0.,.35-uLid)*.42+uMood.y*.4+.2*hx*hx-d.y; c*=mix(1.,.35,smoothstep(-.35,-.02,lid));
-      lk=max(smoothstep(-.012,.012,lid),smoothstep(-.012,.012,lo)); vec3 sk=u_face*mix(.55,.95,texture2D(uT,vec2(hx*.8,d.y*.9)).r)*mix(.35,1.,smoothstep(.0,.1,max(lid,lo))); diffuseColor.rgb=mix(c,sk,lk);`)
+      float hx=dot(d,e1), lid=d.y+uMood.x*hx*uSide*.4+.16*hx*hx-uLid, lo=-.86+max(0.,.35-uLid)*.42+(1.-smoothstep(-.8,-.35,uLid))*.27+uMood.y*.4+.2*hx*hx-d.y; c*=mix(1.,.35,smoothstep(-.35,-.02,lid));
+      lk=max(smoothstep(-.012,.012,lid),smoothstep(-.012,.012,lo)); vec3 sk=u_face*mix(.55,.95,texture2D(uT,vec2(hx*.8,d.y*.9)).r)*mix(.35,1.,smoothstep(.0,.1,max(lid,lo))); float shut=1.-smoothstep(-.8,-.35,uLid), sw=1.-smoothstep(.85,1.,abs(hx)), fo=0.; for(int i=1;i<4;i++){ float f=lo+.17*float(i)+.05*float(i)*hx*hx; fo+=(1.-smoothstep(.0,.03,abs(f)))*(.42-.09*float(i)); }
+      sk*=mix(1.,(.62+.2*smoothstep(-.5,.6,d.y))*(1.-fo*sw)*mix(1.,.1,(1.-smoothstep(.018,.06,abs(lo)))*mix(.5,1.,sw)),shut); diffuseColor.rgb=mix(c,sk,lk);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.8,lk);');
   };
   return m;

@@ -1,0 +1,25 @@
+// เหตุการณ์สุ่มประจำวัน: ฝนตกในป่า กับไข่ปริศนา
+import * as THREE from 'three';
+import { CAVE } from './home.js?v=1798098123';
+const { sin, cos, min, max, exp, PI, random } = Math, rr = (a, b) => a + random() * (b - a);
+export function createEvents({ scene }) {
+  /* ---------- ฝน: เส้นฝนกับวงน้ำกระเซ็นบนพื้น ขยับด้วยการ์ดจอทั้งหมด ---------- */
+  const U = { t: { value: 0 }, k: { value: 0 }, o: { value: new THREE.Vector3() }, cv: { value: new THREE.Vector2(CAVE.x, CAVE.z) } }, rain = new THREE.Group(); rain.visible = false; scene.add(rain);
+  { const N = 1500, p = new Float32Array(N * 6), e = new Float32Array(N * 2); for (let i = 0; i < N; i++) { const x = rr(-9, 9), y = rr(0, 10), z = rr(-9, 9); p.set([x, y, z, x, y, z], i * 6); e[i * 2 + 1] = rr(.22, .5); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('e', new THREE.BufferAttribute(e, 1));
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: 'attribute float e; uniform float t; uniform vec3 o; uniform vec2 cv; varying float a; void main(){ vec3 p=position; p.y=mod(p.y-t*11.,10.)+e; p.x+=.05*e; p.xz+=o.xz; a=smoothstep(2.4,3.4,distance(p.xz,cv))*smoothstep(0.,.6,p.y)*(e>0.?0.:1.); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }', fragmentShader: 'varying float a; uniform float k; void main(){ gl_FragColor=vec4(.80,.87,.88,a*k*.55); }' });
+    const l = new THREE.LineSegments(g, m); l.frustumCulled = false; rain.add(l); }
+  { const N = 170, g = new THREE.PlaneGeometry(1, 1); g.rotateX(-PI / 2); const im = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: 'attribute float s; uniform float t; varying vec2 v; varying float q; void main(){ q=fract(t*1.7+s); v=uv*2.-1.; vec4 p=instanceMatrix*vec4(position*(.08+.22*q),1.); gl_Position=projectionMatrix*viewMatrix*p; }', fragmentShader: 'varying vec2 v; varying float q; uniform float k; void main(){ float r=length(v); float a=smoothstep(.55,.8,r)*(1.-smoothstep(.85,1.,r)); gl_FragColor=vec4(.82,.88,.88,a*(1.-q)*k*.5); }' }), N), s = new Float32Array(N), O = new THREE.Object3D();
+    for (let i = 0; i < N; i++) { const a = rr(0, 2 * PI), r = Math.sqrt(random()) * 5; O.position.set(sin(a) * r, .03, cos(a) * r); O.updateMatrix(); im.setMatrixAt(i, O.matrix); s[i] = random(); } g.setAttribute('s', new THREE.InstancedBufferAttribute(s, 1)); im.frustumCulled = false; rain.add(im); }
+  /* ---------- ไข่ปริศนา: แตะสามทีเปลือกร้าวแล้วแตกออก ---------- */
+  const egg = new THREE.Group(); egg.visible = false; scene.add(egg); const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const x = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const shell = () => { x.fillStyle = '#c9d2c4'; x.fillRect(0, 0, 512, 256); for (let i = 0; i < 420; i++) { x.fillStyle = ['#5d7a6a', '#7f9488', '#3f5a50', '#e2e7dc'][i % 4] + (i % 3 ? '66' : 'aa'); x.beginPath(); x.ellipse(rr(0, 512), rr(0, 256), rr(1, i % 9 ? 5 : 15), rr(1, i % 9 ? 4 : 10), rr(0, 3), 0, 7); x.fill(); } tex.needsUpdate = true; };
+  const crack = () => { x.strokeStyle = '#1c211d'; x.lineJoin = 'bevel'; for (let j = 0; j < 7; j++) { let a = (j + .5) / 7 * 512 + rr(-14, 14), b = 118 + rr(-6, 6); x.lineWidth = rr(1.6, 3.2); x.beginPath(); x.moveTo(a, b); for (let i = 0; i < 5; i++) x.lineTo(a += rr(-20, 20), b += rr(4, 17) * (j % 2 ? 1 : -1)); x.stroke(); } tex.needsUpdate = true; };
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: .5, side: THREE.DoubleSide }), half = (a, b) => { const o = new THREE.Mesh(new THREE.SphereGeometry(.42, 40, 20, 0, 2 * PI, a, b), m); o.scale.y = 1.32; o.castShadow = o.receiveShadow = true; egg.add(o); return o; }, top = half(0, PI * .46), low = half(PI * .46, PI * .54), E = { g: egg, n: 0, w: 0, t: 0, open: 0, hit: 0 };
+  Object.assign(E, { show(X, Z, yaw = 0) { shell(); egg.rotation.set(0, yaw, 0, 'YXZ'); egg.position.set(X, 0, Z); egg.scale.setScalar(.01); egg.visible = true; top.position.set(0, 0, 0); top.rotation.set(0, 0, 0); Object.assign(E, { n: 0, t: 0, open: 0, hit: 0, out: 0 }); }, tap() { if (E.open || !egg.visible) return; E.n++; E.hit = 1; crack(); if (E.n >= 3) E.open = .001; }, hide() { E.out = 1; } });
+  const api = { egg: E, wet: 0, to: 0, update(dt, cam) {
+    api.wet += (api.to - api.wet) * (1 - exp(-dt * .7)); if (api.wet < .004) api.wet = 0; rain.visible = api.wet > 0; U.t.value = (U.t.value + dt) % 1000; U.k.value = api.wet;
+    if (!egg.visible) return; E.t += dt; E.hit = max(0, E.hit - dt * 1.6); const s = E.out ? max(0, egg.scale.x - dt * 1.5) : min(1, egg.scale.x + dt * 2.2), w = E.open ? 0 : .05 * sin(E.t * 2.1) * max(0, sin(E.t * .8)) + .16 * E.hit * sin(E.t * 34); if (s <= 0) { egg.visible = false; return; }
+    egg.scale.setScalar(s); egg.rotation.z = w; egg.position.y = .52 * s; if (E.open) { E.open = min(1.2, E.open + dt); const u = E.open; top.position.set(-.2 * u, max(-.36, 1.5 * u - 2.6 * u * u), .85 * min(1, u * 1.3)); top.rotation.x = min(2.6, u * 3.4); } } };
+  return api;
+}
