@@ -1,0 +1,10 @@
+เสียงพื้นหลังแต่ละฉาก จาก freesound.org ใบอนุญาต Creative Commons 0 (ใช้ได้อิสระ) ตัด ย่อ และทำวนต่อเนื่อง
+bg-meadow  baryy 409143 "Summer Meadow" + Garuda1982 529573 "Meadow with many insects chirps"
+bg-burrow  Nox_Sound 553080 "Ambiance_Atmosphere_Cave_Loop"
+bg-tree    bruno.auzet 632005 "forest with woodpecker"
+bg-fall    snds_good 555458 "Waterfall"
+bg-cave    Sclolex 177958 "Water Dripping in Cave" + Nox_Sound 553080
+bg-stream  Garuda1982 639128 "natural brook gurgling"
+bg-beach   jackmichaelking 518637 "Gentle ocean waves birdsong and gull"
+bg-night   raoul_slayer 203598 "CricketsandTawnyOwl"
+jungle     RTB45 473570 "Amazon Jungle - Night" (CC-BY 4.0)
