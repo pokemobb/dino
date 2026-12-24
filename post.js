@@ -10,7 +10,7 @@ export function createLens(R) {
     // ผิวน้ำค่อย ๆ ท่วมเลนส์ขึ้นมาตอนดำ และลดลงตอนโผล่ (uL=1) / ใต้น้ำใช้ม่านน้ำจาง ๆ (uL=0)
     float wl=uF*1.24-.1+.013*sin(v.x*5.+uT*2.2)+.005*sin(v.x*13.-uT*3.1)+.0018*sin(v.x*41.+uT*5.), d=v.y-wl, m=mix(uF,smoothstep(.006,-.006,d),uL); c=mix(c,vec3(.045,.17,.155)*(.7+.6*v.y),m*mix(1.,mix(.8,1.,smoothstep(0.,-.3,d)),uL*(1.-smoothstep(.8,.97,uF)))); c+=vec3(.10,.15,.135)*uL*(exp(-d*d*60000.)+.35*exp(-abs(d)*38.)*step(d,0.))*step(.01,uF); gl_FragColor=vec4(c,1.); 
     #include <tonemapping_fragment>
-    float l=dot(gl_FragColor.rgb,vec3(.25,.6,.15)); gl_FragColor.rgb=mix(vec3(l),gl_FragColor.rgb,1.14); gl_FragColor.rgb*=mix(mix(vec3(.96,1.,1.06),vec3(1.0,1.,1.0),smoothstep(.03,.5,l)),vec3(1.),night);
+    float l=dot(gl_FragColor.rgb,vec3(.25,.6,.15)); gl_FragColor.rgb=mix(vec3(l),gl_FragColor.rgb,1.02); gl_FragColor.rgb*=mix(mix(vec3(.96,1.,1.06),vec3(1.0,1.,1.0),smoothstep(.03,.5,l)),vec3(1.),night);
     { vec3 q=clamp(gl_FragColor.rgb,0.,1.); q=mix(q,pow(q,vec3(1.22))*1.32,(1.-night)*(1.-uW)); gl_FragColor.rgb=q; }
     #include <colorspace_fragment>
     }`);

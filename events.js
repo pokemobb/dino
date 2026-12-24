@@ -1,6 +1,6 @@
 // เหตุการณ์สุ่มประจำวัน: ฝนตกในป่า กับไข่ปริศนา
 import * as THREE from 'three';
-import { CAVE } from './home.js?v=1798098123';
+import { CAVE } from './home.js?v=1798137955';
 const { sin, cos, min, max, exp, PI, random } = Math, rr = (a, b) => a + random() * (b - a);
 export function createEvents({ scene }) {
   /* ---------- ฝน: เส้นฝนกับวงน้ำกระเซ็นบนพื้น ขยับด้วยการ์ดจอทั้งหมด ---------- */

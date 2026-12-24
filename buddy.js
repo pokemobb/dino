@@ -1,13 +1,13 @@
 // เพื่อนของน้อง: ไทรเซราทอปส์ตัวเล็ก เดินเล่นข้าง ๆ เลียนแบบอารมณ์น้อง และวิ่งไล่จับกัน
 import * as THREE from 'three';
-import { createTri } from './tri.js?v=1798098123';
-import { createMover } from './tri-move.js?v=1798098123';
-import { createFlow } from './flow.js?v=1798098123';
-import { FEED, CAVE, fromCave, toCave, inside, around } from './home.js?v=1798098123';
-import { lakePt, footY, nearLake, shoreQ, AX, LK } from './lake.js?v=1798098123';
+import { createTri } from './tri.js?v=1798137955';
+import { createMover } from './tri-move.js?v=1798137955';
+import { createFlow } from './flow.js?v=1798137955';
+import { FEED, CAVE, fromCave, toCave, inside, around } from './home.js?v=1798137955';
+import { lakePt, footY, nearLake, shoreQ, AX, LK, GATES as GATE } from './lake.js?v=1798137955';
 const { sin, cos, min, max, abs, exp, hypot, atan2, PI, random } = Math, clamp = (v, a, b) => min(max(v, a), b), pick = a => a[random() * a.length | 0], angTo = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 export const SIZE = .8, WALK = .62 * SIZE, RUN = 2.15 * SIZE;
-const GATE = [[AX.x * 3.2, AX.z * 3.2], [AX.x * 4.7, AX.z * 4.7]];
+
 // น้องส้มซ่าทำอะไรอยู่ → เพื่อนทำอะไร [ท่า..., สีหน้า]
 const ECHO = { roar: [['roar', 'scared', 'bellow']], angry: [['alert', 'scared'], 'wow'], stern: [['alert'], 'curious'], look: [['alert'], 'curious'], curious: [['sniff', 'alert'], 'curious'], laugh: [['hop', 'prance', 'celebrate'], 'laugh'], happy: [['hop', 'celebrate'], 'excited'], love: [['sit', 'prance'], 'love'], wink: [['stand'], 'wink'], play: [['hop', 'rear'], 'excited'], jump: [['hop'], 'excited'], land: [['prance'], 'wow'], friend: [['hop', 'celebrate'], 'excited'], sit: [['sit']], belly: [['sit', 'scratch'], 'laugh'], eat: [['eat']], beg: [['sniff', 'stand'], 'sad'], drink: [['stand', 'alert'], 'curious'], sad: [['stand'], 'sad'], cry: [['stand'], 'sad'], lonely: [['stand'], 'love'], hurt: [['alert'], 'shock'], sick: [['sit'], 'sad'], dizzy: [['sit'], 'laugh'], fall: [['alert'], 'shock'], bath: [['prance', 'celebrate'], 'laugh'], tail: [['scared'], 'shock'], turn: [['prance'], 'smile'], bite: [['scared'], 'shock'], surprise: [['scared'], 'shock'], hide: [['sniff', 'alert'], 'curious'], yawn: [['sit'], 'sleepy'], doze: [['sit'], 'sleepy'], sleep: [['sleep']], cower: [['cringe'], 'panic'], fright: [['scared'], 'shock'], wake: [['stand'], 'sleepy'], soak: [['sit', 'alert'], 'smile'], float: [['sit'], 'smile'], dive: [['hop'], 'excited'], swim: [['sit', 'eat', 'stand']], shake: [['scared'], 'laugh'] };
 const JOLT = { surprise: .9, bite: .8, tail: .8, fall: .8, hurt: .7, roar: .55, angry: .6, jump: .35, dive: .4 };
@@ -30,6 +30,7 @@ export function createBuddy(scene, rexM) {
   // หญ้าคาบในปาก
   const straw = { g: new THREE.Group(), k: 0 }; { const m = new THREE.MeshStandardMaterial({ color: '#a8963f', roughness: .8 }); for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1, r = i / 12, c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(s * .05, 0, 0), new THREE.Vector3(s * (.2 + .06 * r), .03 - .05 * r, .06 * r), new THREE.Vector3(s * (.27 + .12 * ((i * 7) % 5) / 5), -.1 - .12 * r, .12 * r - .02)), o = new THREE.Mesh(new THREE.TubeGeometry(c, 8, .009, 4), m); o.position.z = .05 * ((i * 5) % 4 - 1.5); o.castShadow = true; straw.g.add(o); } straw.g.position.set(0, .06, .5); straw.g.visible = false; B.jaw.add(straw.g); }
   const flow = createFlow(Object.entries(B).filter(([n, o]) => o.isBone && !/brow|cheek|nose|tongue|jaw|rib|throat|belly|tail|frill|[0-3][ab]$/.test(n)).map(([n, o]) => [o, /arm|fore|hand|thigh|shin|foot/.test(n) ? .13 : .045])), lean = { x: 0, v: 0, pv: 0 }, push = [0, 0];
+  const srf = me.srf = { u: 0, k: 0, sg: 1, h: .85, dy: .3 };   // พลิกหงายลอยน้ำ
   let route = [], stay = 0, k0 = null; const home = new THREE.Vector3(2, 0, .4), V = new THREE.Vector3(), Q = new THREE.Vector3();
   // ไปจุดหมาย: ผ่านทางเดินไปบึงถ้าอยู่คนละฝั่ง
   const zone = (x, z) => inside(x, z) ? 'cave' : nearLake(x, z) ? 'lake' : 'yard', DOOR = fromCave(.5, 3.4), DEEP = fromCave(.75, -.9), xz = v => [v.x, v.z];
@@ -37,7 +38,7 @@ export function createBuddy(scene, rexM) {
   // ลงน้ำ: เดินเลียบริมน้ำไปฝั่งของตัวเองก่อน แล้วค่อยลง จะได้ไม่ชนน้องส้มที่แช่อยู่ตรงกลาง
   const enter = (via, spot) => { if (!via) return; route = [...(me.to && me.to !== spot ? [me.to] : []), ...route].filter(q => !(q[0] === spot[0] && q[1] === spot[1]) && !nearLake(...q)); route.push(via, spot); me.to = route.shift(); };
   const stop = () => { me.to = null; route = []; };
-  me.goTo = goTo; me.stop = stop; me.fwd = () => V.set(sin(me.yaw), 0, cos(me.yaw)).clone(); me.head = () => B.head.localToWorld(new THREE.Vector3(0, .2, .6)); me.headTop = () => B.head.localToWorld(new THREE.Vector3(0, 1.3, .2));
+  me.goTo = goTo; me.stop = stop; me.fwd = () => V.set(sin(me.yaw), 0, cos(me.yaw)).clone(); me.head = () => B.head.localToWorld(new THREE.Vector3(0, .2, .6)); me.crownAt = { bone: B.head, group: g, rest: tri.rest.head }; me.headTop = () => B.head.localToWorld(new THREE.Vector3(0, 1.3, .2));
   me.play = (k, face = null, s = 2.5) => { me.act = k; me.hold = s; mv.setFace(face || 'auto'); stop(); };
   // ตำแหน่งข้างน้อง ทางซ้ายหรือขวาของจอ
   const beside = (rex, yaw, hay) => { let bb = null, bs = 99; for (const s of [me.side, -me.side]) for (const o of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.4]) { const a = yaw + s * (PI / 2 + .26 + o), x = rex.x + sin(a) * 2.7, z = rex.z + cos(a) * 2.7; if (hypot(x, z) > 3.6 || zone(x, z) !== 'yard' || hay && hypot(x - FEED.x, z - FEED.z) < 1.7) continue; const k = abs(o) + (s === me.side ? 0 : .6) + .12 * hypot(x - p.x, z - p.z); if (k < bs) { bs = k; bb = [x, z, s]; } } if (bb) { me.side = bb[2]; return bb; }
@@ -106,18 +107,18 @@ export function createBuddy(scene, rexM) {
     let pose = me.act;
     if (c.dive) return under(dt, c); if (swim.on) { swim.on = false; mv.jump('swim'); const rx = cos(c.yaw), rz = -sin(c.yaw), at = q => lakePt(.48, .85 * q), dx = q => { const v = at(q); return (v.x - rex.x) * rx + (v.z - rex.z) * rz; }, k = dx(1) * me.side >= dx(-1) * me.side ? 1 : -1, a = at(k); me.side = k; me.pop = 1.4; p.set(a.x, LK.wl - FLOAT - 1.7, a.z); me.act = 'swim'; c.splash(p.x, p.z, .9); mv.setFace('laugh'); me.wait = 1; }
     g.rotation.x = (g.rotation.x - tilt.x) * exp(-dt * 6); g.rotation.z = (g.rotation.z - tilt.z) * exp(-dt * 6);
-    const here = zone(p.x, p.z), fy = here === 'lake' ? slope() : 0, afloat = fy < LK.wl - FLOAT - .02;
-    if (!c.tag) {
+    const here = zone(p.x, p.z), fy = here === 'lake' || footY(p.x, p.z) > 0 ? slope() : 0, afloat = fy < LK.wl - FLOAT - .02;
+    if (c.trip) { me.zz = me.dread = 0; me.act = pose = c.trip.at && !me.tw && c.trip.pose || 'stand'; me.hold = me.wait = 0; me.seen = st; me.echo = false; me.dining = false; me.look = null; me.goal = null; route = []; me.to = null; } else if (!c.tag) {
       if (c.lead && !me.led) { mv.jolt(.45); mv.setFace('excited'); me.hold = me.wait = jam.rest = jam.pause = 0; if (me.to) stop(); } me.led = c.lead;   // ชวนแล้วออกเดินทันที ไม่ค้างท่าเดิม
       if (c.meal && !me.fed0) { mv.jolt(.5); mv.setFace('excited'); me.hold = me.wait = jam.rest = jam.pause = 0; } me.fed0 = !!c.meal;   // ได้กลิ่นอาหารก็เดินมาเลย
       const sleepy = c.home, wet = !sleepy && (c.lake || c.lead); let spot, roam = false, via = null;
-      if (sleepy) spot = xz(fromCave(1.02 - .4 * c.near, -.38)); else if (wet) {
+      me.aim = null; if (sleepy) spot = xz(fromCave(1.02 - .4 * c.near, -.38)); else if (wet) {
         if (c.lead && !['dive', 'emerge', 'float'].includes(st)) spot = xz(lakePt(.72, .3 * me.side)); else if (st === 'drink') spot = xz(lakePt(1.2, .3 * me.side)); else if (c.wade) {   // แช่ข้าง ๆ ในน้ำลึกพอให้ลอย ห่างจากตัวน้องส้ม เลือกฝั่งที่ใกล้กว่า
-          const a0 = atan2(-AX.z, -AX.x), aw = angTo(a0, atan2(c.wade.z - LK.z, c.wade.x - LK.x)), deep = shoreQ(c.wade.x, c.wade.z) < .58, at = s => lakePt(deep ? .46 : .62, aw + ((deep ? .92 : .66) - .32 * c.near) * s), d = s => { const v = at(s); return hypot(v.x - p.x, v.z - p.z); }; if (!me.wade) { me.side = d(1) < d(-1) ? 1 : -1; if (!c.lead) me.hold = me.wait = jam.rest = 0; } spot = xz(at(me.side)); if (shoreQ(p.x, p.z) > .8) via = xz(lakePt(1.12, aw + .74 * me.side)); }
+          const a0 = atan2(-AX.z, -AX.x), aw = angTo(a0, atan2(c.wade.z - LK.z, c.wade.x - LK.x)), deep = shoreQ(c.wade.x, c.wade.z) < .58, at = s => lakePt(deep ? .46 : .62, aw + ((deep ? .92 : .66) - .32 * c.near) * s), d = s => { const v = at(s); return hypot(v.x - p.x, v.z - p.z) + (c.avoid ? 6 * max(0, 3 - hypot(v.x - c.avoid.x, v.z - c.avoid.z)) : 0); }; if (c.avoid && me.wade && d(me.side) > d(-me.side) + 4) me.side *= -1; if (!me.wade) { me.side = d(1) < d(-1) ? 1 : -1; if (!c.lead) me.hold = me.wait = jam.rest = 0; } spot = xz(at(me.side)); if (shoreQ(p.x, p.z) > .8) via = xz(lakePt(1.12, aw + .74 * me.side)); }
         else if (st === 'emerge') spot = xz(lakePt(.48, .85 * me.side));
-        else if (st === 'float') { me.ang = (me.ang ?? 0) + dt * .34 * (me.drift = (me.drift ?? 1) + ((c.talk ? 0 : .7) - (me.drift ?? 1)) * (1 - exp(-dt * 1.2))); roam = true; { const at = s => [rex.x - s * cos(c.yaw) * (2.85 - c.near) + sin(c.yaw) * .3 + cos(me.ang) * .35, rex.z + s * sin(c.yaw) * (2.85 - c.near) + cos(c.yaw) * .3 + sin(me.ang) * .35]; me.fs = 1; spot = at(me.fs);   // ลอยข้าง ๆ ให้เห็นทั้งคู่ ไม่บังกัน
-        } const r = hypot(spot[0] - LK.x, spot[1] - LK.z), k = r > 3.5 ? 3.5 / r : 1; spot = [LK.x + (spot[0] - LK.x) * k, LK.z + (spot[1] - LK.z) * k]; }
-        else spot = xz(lakePt(1.22, .42 * me.side));
+        else if (st === 'float') { me.ang = (me.ang ?? 0) + dt * .34 * (me.drift = (me.drift ?? 1) + ((c.talk ? 0 : .7) - (me.drift ?? 1)) * (1 - exp(-dt * 1.2))); roam = true; { const at = s => [rex.x - s * cos(c.yaw) * (3.1 - c.near) + sin(c.yaw) * .3 + cos(me.ang) * .35, rex.z + s * sin(c.yaw) * (3.1 - c.near) + cos(c.yaw) * .3 + sin(me.ang) * .35]; me.fs = 1; spot = at(me.fs);   // ลอยข้าง ๆ ให้เห็นทั้งคู่ ไม่บังกัน
+        } const r = hypot(spot[0] - LK.x, spot[1] - LK.z), k = r > 4.7 ? 4.7 / r : 1; spot = [LK.x + (spot[0] - LK.x) * k, LK.z + (spot[1] - LK.z) * k]; }
+        else spot = xz(lakePt(1.22, .42 * me.side)); me.aim = spot;
       } else spot = c.front ? [c.front.x, c.front.z] : c.meal ? [c.meal.x, c.meal.z] : c.nose ? [rex.x + cos(c.yaw) * c.nose * me.side, rex.z - sin(c.yaw) * c.nose * me.side]  : c.nearOn ? (u => [rex.x + (p.x - rex.x) * u, rex.z + (p.z - rex.z) * u])((2.85 - c.near) / (hypot(p.x - rex.x, p.z - rex.z) || 1)) : beside(rex, c.yaw, c.hay); me.wade = !!c.wade && wet; const dine = c.meal && !sleepy && !wet;
       const off = hypot(p.x - spot[0], p.z - spot[1]), tidy = c.front && !sleepy && !wet ? (me.clear < .2 ? .95 : .3) : c.nearOn && !['sleep', 'back'].includes(mv.now) ? (c.nearOn < 2 ? .18 : sleepy || wet ? .6 : 9) : sleepy ? (['sleep', 'back'].includes(mv.now) ? 1.3 : .35) : dine ? .3 : wet ? .5 : c.nose ? (c.noseH > 0 ? 9 : .2) : 1.7, same = here === zone(...spot);
       if (roam && here === 'lake' && afloat) { const L = hypot(spot[0] - p.x, spot[1] - p.z); me.adrift = L < (me.adrift ? 1.7 : .8); route = []; me.run = false; if (me.adrift) { me.to = null; const k = min(1, dt * .55); p.x += (spot[0] - p.x) * k; p.z += (spot[1] - p.z) * k; } else me.to = spot; }
@@ -143,7 +144,9 @@ export function createBuddy(scene, rexM) {
         if (!me.chasing && !c.loop && !dineNow && me.clear < .45 && here !== 'cave') { const aw = atan2(p.x - rex.x, p.z - rex.z), dq = angTo(hd, aw); if (abs(dq) > .9) hd += clamp(dq, -1.1, 1.1) * (1 - max(0, me.clear) / .45); }   // เฉียดกันก็เบี่ยงออก ไม่เดินดันเข้าไป
         const da = angTo(me.yaw, hd); wantW = clamp(da * (me.run ? 5.4 : 4), me.run ? -4.2 : -2.6, me.run ? 4.2 : 2.6); wantV = (afloat ? .95 : me.run ? RUN * me.top * (c.flee ? 1 + .3 * clamp((me.clear - .45) * 2.5, 0, 1) : 1) : WALK * 1.85) * max(me.run ? .35 : .12, cos(da)) * (me.chasing || cos(angTo(me.yaw, atan2(rex.x - p.x, rex.z - p.z))) < (me.fear ? -.35 : c.vel > .3 ? -.15 : .3) ? 1 : clamp(me.clear * 3.2 - .04 + (jam.free > 0 ? .5 : 0), here === 'cave' ? .25 : 0, 1)) * (c.tag || route.length ? 1 : min(1, d * 1.6 + .25)); } }
     else if (me.look !== null) { const da = angTo(me.yaw, me.look); if (abs(da) > (me.turning ? .06 : me.dining ? .1 : .5)) { me.turning = true; wantW = clamp(da * (me.fear ? 6 : 3.6), me.fear ? -4 : -2.4, me.fear ? 4 : 2.4); } else me.turning = false; }
-    jammed(dt, c, rex); if (jam.pause > 0 && !c.tag) { wantV = 0; const da = angTo(me.yaw, atan2(rex.x - p.x, rex.z - p.z)); wantW = abs(da) > .5 ? clamp(da * 1.6, -.9, .9) : 0; }
+    if (c.trip?.at) { const dx = c.trip.x - p.x, dz = c.trip.z - p.z, d = hypot(dx, dz); me.tw = d > (me.tw ? .16 : .5); if (me.tw) { const da = angTo(me.yaw, atan2(dx, dz)); wantW = clamp(da * 4, -2.4, 2.4); wantV = min(c.trip.v || .95, d * 1.6 + .15) * max(.08, cos(da)); } else { const da = angTo(me.yaw, c.trip.a); wantV = 0; wantW = abs(da) > .07 ? clamp(da * 3, -1.8, 1.8) : 0; } }
+    else if (c.trip) { const dx = c.trip.x - p.x, dz = c.trip.z - p.z, fx = sin(c.trip.a), fz = cos(c.trip.a), al = dx * fx + dz * fz, sd = dx * fz - dz * fx; wantV = clamp(c.trip.v + al * .5, 0, WALK * 3); wantW = clamp(angTo(me.yaw, c.trip.a + clamp(sd * .5, -.5, .5)) * 3, -2, 2); }
+    else jammed(dt, c, rex); if (jam.pause > 0 && !c.tag) { wantV = 0; const da = angTo(me.yaw, atan2(rex.x - p.x, rex.z - p.z)); wantW = abs(da) > .5 ? clamp(da * 1.6, -.9, .9) : 0; }
     if (!c.tag && !me.chasing) wantW *= clamp(me.clear * 3.5 + .4, .4, 1);   // ใกล้กันมากให้หันช้าลง เขากับหางไม่กวาดโดน
     if (me.fear && me.shock > 0 && !afloat) { wantV = wantW = 0; me.w *= exp(-dt * 14); }   // ตกใจจนตัวแข็งก่อน ให้เห็นหน้า แล้วค่อยวิ่ง
     const dunk = afloat ? c.dunk || 0 : 0; if (dunk) { if (me.to) stop(); wantV = .55; wantW = 0; }
@@ -157,20 +160,20 @@ export function createBuddy(scene, rexM) {
     if (here === 'cave') { const [a, b] = toCave(p.x, p.z), v = fromCave(clamp(a, -1.2, 1.2), max(b, -1.5)); if (b < 1.9) { p.x += (v.x - p.x) * min(1, dt * 8); p.z += (v.z - p.z) * min(1, dt * 8); } }
     // เลือกท่าตามความเร็ว แล้วเร่งจังหวะขาให้เท้าไม่ไถล
     const turning = abs(me.w) > .35; let mode = afloat ? 'swim' : me.v > .7 && jam.gs > (mv.now === 'chase' ? .95 : 1.15) ? 'chase' : jam.gs > (jam.pause > 0 || jam.rest > 0 && !me.to ? .3 : c.tag && !me.to ? .4 : mv.now === 'walk' || mv.now === 'chase' ? .1 : .16) || turning && !(me.fear && me.shock > 0) ? 'walk' : pose;
-    const lie = !me.to && (pose === 'sleep' || pose === 'back'); if (lie || roll.a > .06) mode = roll.a > .42 ? 'back' : 'sleep'; mv.soft = lie || roll.a > 0; if (mode !== mv.now) mv.to(mode);   // นอนแล้วไม่ถูกเขยื้อนให้ลุก / พลิกกลับให้เสร็จก่อนค่อยลุก
+    const lie = !me.to && (pose === 'sleep' || pose === 'back'); if (lie || roll.a > .06) mode = roll.a > .42 ? 'back' : 'sleep'; mv.soft = lie || roll.a > 0; { const to = c.flop && afloat && !dunk && !me.to ? 1 : 0; if (to && srf.u <= 0) srf.sg = random() < .5 ? -1 : 1; srf.u = clamp(srf.u + (to ? dt / 1.7 : -dt / (dunk ? .5 : 1.5)), 0, 1); srf.k = S5(srf.u); if (srf.k > .4) mode = 'back'; if (srf.k > 0) mv.soft = true; } if (mode !== mv.now) mv.to(mode);   // นอนแล้วไม่ถูกเขยื้อนให้ลุก / พลิกกลับให้เสร็จก่อนค่อยลุก
     mv.rate = mode === 'swim' ? (dunk ? 1.9 : .6 + me.v * .7) : mode === 'chase' ? clamp(jam.gs / RUN, .6, 1.6) : mode === 'walk' ? clamp(max(jam.gs, abs(me.w) * .42) / WALK, .3, 2.4) : 1;   // ขาก้าวตามระยะที่ตัวขยับจริง
     const e = 1 - exp(-dt * 6); mv.ext.nw += (clamp(me.w * .13, -.32, .32) - mv.ext.nw) * e; mv.ext.sw += (clamp(me.w * .1, -.26, .26) - mv.ext.sw) * e; mv.ext.br += (clamp(-me.w * me.v * .022, -.1, .1) - mv.ext.br) * e; mv.ext.tw += (clamp(-me.w * .16, -.4, .4) - mv.ext.tw) * e;
     // เหลียวมองน้องส้มซ่า
     mv.ext.jaw += ((c.mouth || 0) - mv.ext.jaw) * (1 - exp(-dt * 22));
-    { const a = ['sleep', 'eat', 'sniff', 'drink', 'dig'].includes(mv.now) ? 0 : clamp(angTo(me.yaw, c.pi ? c.yaw : atan2(rex.x - p.x, rex.z - p.z)), -.75, .75) * (dist < 5 ? 1 : 0); mv.ext.hw += (a * (me.v > 1 && !me.chasing ? .35 : .6) - mv.ext.hw) * (1 - exp(-dt * 7)); }
+    { const a = ['sleep', 'eat', 'sniff', 'drink', 'dig'].includes(mv.now) ? 0 : clamp(angTo(me.yaw, c.pi ? c.yaw : c.see ? atan2(c.see.x - p.x, c.see.z - p.z) : atan2(rex.x - p.x, rex.z - p.z)), -.75, .75) * (dist < 5 || c.see ? 1 : 0); mv.ext.hw += (a * (me.v > 1 && !me.chasing ? .35 : .6) - mv.ext.hw) * (1 - exp(-dt * 7)); }
     { const q = mv.clock.eat % 4.4; me.chewed = q > 3.9; if (mv.now === 'eat' && me.dining && mv.w.eat > .5 && q > 1 && q < 1.65) me.grazed += dt / .65; }   // นับคำตอนกระชากหญ้า
     { const on = mv.now === 'eat' && me.dining ? 1 : 0; straw.k += (on - straw.k) * (1 - exp(-dt * 2.5)); straw.g.visible = straw.k > .05; straw.g.scale.setScalar(max(.01, straw.k)); }
     roll.step(pose === 'back' && !me.to ? 1 : 0, dt, st === 'sleep' ? 2.6 : 6);
     // ออกตัวเชิดหน้า หยุดแล้วโยกหน้าลง ก่อนคืนตัวนุ่ม ๆ
     { const ac = clamp((me.v - lean.pv) / max(dt, .004), -5, 5); lean.pv = me.v; lean.v += (90 * (-ac * .028 - lean.x) - 11 * lean.v) * dt; lean.x += lean.v * dt; mv.ext.bp = afloat ? lean.x * .4 : lean.x; }
     mv.zz = c.dive ? 0 : me.zz || 0; { const y = mv.yawnT; if (y >= 1.7 && (me.yw || 0) < 1.7 && !me.fear && c.voice) c.voice('yawn'); me.yw = y; }
-    mv.update(dt); flow.step(dt); roll.place(m => me.lowest(SA, m), -.03, dt); feet(dt, here, afloat); if (!(st === 'sleep' && mv.soft)) apart(rex, c.tag && me.to ? .5 : 0, dt); else { push[0] = push[1] = me.push = 0; apart(rex, 0, 0); } { const d = hypot(p.x - jam.x, p.z - jam.z) / max(dt, .001); jam.gs += (min(d, 4) - jam.gs) * (1 - exp(-dt * 14)); jam.x = p.x; jam.z = p.z; } treads(c);
+    mv.update(dt); flow.step(dt); roll.place(m => me.lowest(SA, m), -.03, dt); if (srf.k > 0 && !roll.live) { const th = srf.sg * PI * srf.k; roll.n.rotation.z = th; roll.n.position.set(srf.h * sin(th), srf.h * (1 - cos(th)) + srf.dy * srf.k, 0); g.updateMatrixWorld(true); } feet(dt, here, afloat); if (!(st === 'sleep' && mv.soft)) apart(rex, c.tag && me.to ? .5 : 0, dt); else { push[0] = push[1] = me.push = 0; apart(rex, 0, 0); } { const d = hypot(p.x - jam.x, p.z - jam.z) / max(dt, .001); jam.gs += (min(d, 4) - jam.gs) * (1 - exp(-dt * 14)); jam.x = p.x; jam.z = p.z; } treads(c);
   };
-  me.inCave = () => zone(p.x, p.z) === 'cave'; me.swim = swim; me.mid = q; me.place = (x, z, yaw) => { p.set(x, 0, z); me.yaw = g.rotation.y = yaw; stop(); };
+  me.inCave = () => zone(p.x, p.z) === 'cave'; me.swim = swim; me.mid = q; me.dryOff = () => { swim.on = false; me.pop = 0; me.afloat = false; me.wade = false; srf.u = srf.k = 0; g.rotation.set(0, me.yaw, 0); mv.jump('stand'); }; me.place = (x, z, yaw) => { p.set(x, 0, z); me.yaw = g.rotation.y = yaw; stop(); };
   return me;
 }

@@ -15,32 +15,35 @@
 <link rel="icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1798098123">
+<link rel="stylesheet" href="style.css?v=1798137955">
 <script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<main id="phone">
+<main id="phone" class="bare">
   <canvas id="c" aria-label="สวนไดโนเสาร์ 3 มิติ ลากเพื่อหมุนดู กดปุ่มอาหารเพื่อให้อาหาร ถ้าน้องหิวกองหญ้าจะโผล่มาให้แตะ แตะถ้ำให้น้องไปนอน แตะบึงด้านขวาให้น้องลงแช่หรือดำน้ำ แตะพื้นให้น้องเดินไปหา แตะตัวน้องเพื่อเล่นด้วย"></canvas>
   <div id="bubble" role="status" hidden></div>
   <div id="bubble2" role="status" hidden></div>
+  <div id="bubble3" role="status" hidden></div>
   <div id="fx" aria-hidden="true"></div>
   <div id="ask" role="group" aria-label="ตอบน้อง" hidden></div>
   <header><button id="name" aria-label="ชื่อน้องและวิธีเล่น"><b></b><span></span></button><div id="tools">
+    <button id="eye" aria-label="เปิดเมนู" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M4.500 7h15M4.500 12h15M4.500 17h15"/><path class="no" d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <button id="zoom" aria-label="ระยะกล้อง: กลาง"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/><path class="zi" d="M8 10.500h5"/><path class="zi zv" d="M10.500 8v5"/></svg><i></i><i></i><i></i></button>
     <button id="dyeb" aria-label="เปลี่ยนสีน้อง" aria-expanded="false" aria-controls="dye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.600 0 2.200-1.200 1.700-2.400-.6-1.500.3-2.900 2-2.900h1.800c1.900 0 3-1.300 3-3.200 0-4.800-3.800-8.500-8.500-8.500Z"/><circle cx="8" cy="11" r="1.100" fill="currentColor"/><circle cx="11.500" cy="7.500" r="1.100" fill="currentColor"/><circle cx="16" cy="9.500" r="1.100" fill="currentColor"/></svg></button>
     <button id="snd" aria-label="ปิดเสียง" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/><path class="on" d="M15 9a4.200 4.200 0 0 1 0 6M17.600 6.500a8 8 0 0 1 0 11"/><path class="no" d="m15.500 9.500 5 5m0-5-5 5"/></svg></button>
-    <button id="full" aria-label="เต็มจอ" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="no" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
-    <button id="eye" aria-label="ซ่อนเมนู" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/><path class="on" d="m4 4 16 16"/></svg></button></div></header>
+    <button id="full" aria-label="เต็มจอ" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="no" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div></header>
+  <button id="trip" aria-label="ออกเดินทาง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c6 0 3-6 8-6s3-7 7-7M16.500 3 20 6l-3.500 3"/><circle cx="5" cy="19" r="1.500"/></svg><b>ออกเดินทาง</b></button>
   <nav aria-label="ดูแลน้อง"><button id="swim"><div class="ring plain"><svg viewBox="0 0 32 32" stroke-linecap="round" aria-hidden="true"><path d="M4 12c4-4 8 4 12 0s8 4 12 0M4 21c4-4 8 4 12 0s8 4 12 0" fill="none" stroke="#2f7f93" stroke-width="3.200"/></svg></div><em>ลงน้ำ</em></button></nav>
-  <section id="dye" aria-label="เปลี่ยนสีน้อง" hidden><div id="dyetop"><div id="who" role="tablist" aria-label="เลือกน้อง"><button role="tab" id="wr">ส้มซ่า</button><button role="tab" id="wt">เขียวอี๋</button></div><button id="dyeshut" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="sw"></div>
+  <section id="dye" aria-label="เปลี่ยนสีน้อง" hidden><div id="dyetop"><div id="who" role="tablist" aria-label="เลือกน้อง"><button role="tab" id="wr">ส้มซ่า</button><button role="tab" id="wt">เขียวอี๋</button><button role="tab" id="wf">น้องฟ้า</button></div><button id="dyeshut" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="sw"></div>
     <div id="pat" role="group" aria-label="ลาย" hidden><button>ลายจุด</button><button>ลายทาง</button><button>ไม่มีลาย</button></div>
     <div id="mix"><label><input type="color" id="mb"><span>ตัว</span></label><label><input type="color" id="md"><span>ลาย</span></label><label><input type="color" id="mc"><span>ท้อง</span></label><label><input type="color" id="me"><span>ตา</span></label></div></section>
   <form id="rename" hidden><label for="nm">ตั้งชื่อน้อง</label><input id="nm" maxlength="14" autocomplete="off"><button>บันทึก</button><button type="button" id="how">วิธีเล่น</button><p id="credit">เสียงป่า: 'Amazon Jungle - Night' by <a href="https://freesound.org/people/RTB45/sounds/473570/" target="_blank" rel="noopener">RTB45</a> – <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY 4.0</a> (ตัดต่อ)<br>เสียงน้อง: 'Mouse Squirrel Sound Effects' by <a href="https://freesound.org/people/dersuperanton/packs/24782/" target="_blank" rel="noopener">dersuperanton</a> – <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY 4.0</a> (ตัดต่อ)<br>เสียงฝีเท้า: 'Soft Little Cartoon/Anime/videogame Steps' by <a href="https://freesound.org/people/Pablobd/sounds/519322/" target="_blank" rel="noopener">Pablobd</a> – <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC-BY 3.0</a> (ตัดต่อ)</p></form>
   <div id="start" hidden><div class="card"><h1>สวนไดโน</h1>
-    <ul id="tips"><li><b>แตะตัวน้อง</b> เล่นด้วย เกาพุง</li><li><b>แตะพื้น</b> เรียกให้เดินมา</li><li><b>กองหญ้าโผล่</b> แปลว่าหิว แตะเพื่อให้อาหาร</li><li><b>ลากจอ</b> หมุนดูรอบสวน</li><li><b>สองนิ้ว</b> ซูมเข้าออก</li></ul>
+    <ul id="tips"><li><b>แตะตัวน้อง</b> เล่นด้วย เกาพุง</li><li><b>แตะพื้น</b> เรียกให้เดินมา</li><li><b>กองหญ้าโผล่</b> แปลว่าหิว แตะเพื่อให้อาหาร</li><li><b>ลากจอ</b> หมุนดูรอบสวน</li><li><b>แว่นขยาย</b> เลือกใกล้ กลาง ไกล</li></ul>
     <button id="go">เริ่มเล่น</button><p id="fulltip" hidden></p></div></div>
   <div id="load"><i></i><p>กำลังปลุกน้อง…</p><small>เสียงป่า: Amazon Jungle - Night – RTB45 (CC-BY 4.0)</small></div>
 </main>
-<script type="module" src="main.js?v=1798098123"></script>
+<script type="module" src="main.js?v=1798137955"></script>
 </body>
 </html>
