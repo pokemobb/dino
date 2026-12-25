@@ -601,16 +601,15 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
   if (st === 'float' && stand() > .05) tread();
   if (surf.r > .002) { const k = padPose(a, both); l += (1.02 - l) * k; shut *= 1 - k; j += (.42 + .3 * surf.up - .2 * surf.lk * (1 - surf.up) - j) * k; smile = max(smile * (1 - k), .4 * surf.up); tilt *= 1 - k; gx = gx * (1 - k); gy = gy * (1 - k) - .14 * surf.lk * (1 - surf.up) * k; }
   if (nose.k > .01) { const k = nose.k; a('hips', .3 * k); a('chest', .14 * k); a('neck', .5 * k); a('head', -.5 * k); both('thigh', -.3 * k); a('tail1', -.2 * k); l -= .35 * k; smile = max(smile, .5 * k); gx *= 1 - k; j *= 1 - .7 * k; }
-  if (st === 'idle' && mood() < 30) { a('neck', .22); a('head', .2); both('arm', .2); gy = -.25; }
-  if (st === 'beg') { const k = hump(0, .5, 4.6, 5.2, T), dn = hump(.2, .9, 1.9, 2.5, T), up2 = hump(2.2, 2.9, 4.5, 5.1, T), yw = clamp(angTo(G.rotation.y, view.yaw), -1, 1) * up2, sn2 = dn * sin(T * 13); a('chest', .18 * dn, .15 * yw); a('neck', .1 * k + .38 * dn - .06 * up2, .4 * yw); a('head', .1 * k + .14 * dn + .02 * sn2, .42 * yw, .13 * up2 * sin(T * 1.6)); both('arm', .16 * k, 0, -.1 * k); a('tail1', .16 * k); a('tail2', .1 * k); l = 1 - .4 * k + .22 * up2; tilt = -.85 * k; shut = k * (1 - .35 * hump(2.6, 2.8, 3.4, 3.8, T)); j = .3 * (1 - k) + .08 * hump(2.6, 2.8, 3.4, 3.8, T); gx = .2 * yw; gy = -.22 * dn + .1 * up2; }
+  if (st === 'idle' && mood() < 30) { a('neck', .1); a('head', .06); both('arm', .2); }
+  if (st === 'beg') { const k = hump(0, .5, 4.6, 5.2, T), dn = hump(.2, .9, 1.9, 2.5, T), up2 = hump(2.2, 2.9, 4.5, 5.1, T), yw = clamp(angTo(G.rotation.y, view.yaw), -1, 1) * up2, sn2 = dn * sin(T * 13); a('chest', .18 * dn, .15 * yw); a('neck', .1 * k + .38 * dn - .06 * up2, .4 * yw); a('head', .1 * k + .14 * dn + .02 * sn2, .42 * yw, .13 * up2 * sin(T * 1.6)); both('arm', .16 * k, 0, -.1 * k); a('tail1', .16 * k); a('tail2', .1 * k); l = 1 - .1 * k + .1 * up2; tilt = -.3 * k; shut = k * (1 - .35 * hump(2.6, 2.8, 3.4, 3.8, T)); j = .3 * (1 - k) + .08 * hump(2.6, 2.8, 3.4, 3.8, T); gx = .2 * yw; gy = -.22 * dn + .1 * up2; }
   if (st === 'walk' && hungry() && !toBed) { a('neck', .14, .16 * sin(t * .9)); a('head', .12); both('arm', .14); a('tail1', .1); }
   // สีหน้าพื้นฐาน: นิ่งขรึมเป็นหลัก เปลี่ยนตามสถานการณ์ ยิ้มเฉพาะตอนเพิ่งได้ของถูกใจ
   if (['eat', 'play', 'bath', 'love', 'happy', 'friend', 'laugh', 'belly'].includes(st)) glad = 9; else glad = max(0, glad - dt);
-  if (hungry() && fc.k !== 'low' && glad <= 0) fc.t = 0;
-  if ((fc.t -= dt) < 0) { fc.t = 2.2 + Math.random() * 3.6; const q = Math.random(); fc.k = glad > 0 ? 'soft' : hungry() || mood() < 30 ? 'low' : S.energy < 35 ? 'drowsy' : min(S.food, S.joy, S.clean) < 45 && q < .6 ? (q < .3 ? 'cross' : 'glare') : q < .44 ? 'gentle' : q < .64 ? 'calm' : q < .78 ? 'puzzled' : q < .88 ? 'wary' : q < .95 ? 'stern' : 'glare'; }
+  if ((fc.t -= dt) < 0) { fc.t = 2.2 + Math.random() * 3.6; const q = Math.random(); fc.k = glad > 0 ? 'soft' : (hungry() || mood() < 30) && q < .4 ? 'low' : S.energy < 25 && q < .6 ? 'drowsy' : q < .44 ? 'gentle' : q < .64 ? 'calm' : q < .78 ? 'puzzled' : q < .9 ? 'wary' : 'soft'; }
   { const E = FACES[fc.k], w = 1 - exp(-dt * 3.2); for (let i = 0; i < 6; i++) fc.v[i] += (E[i] - fc.v[i]) * w; const [fj, fl2, ft, fs, hd, fg] = fc.v, snarl = fc.k === 'cross' ? max(0, nz(2.3, 40)) : 0;
-    if (['idle', 'walk', 'turn', 'look', 'sit', 'tail', 'curious'].includes(st)) { j = fj + .12 * snarl + .012 * br; grin = fg; shut = fs * (1 - .7 * snarl); l = fl2; tilt = ft; a('head', hd, 0, fc.k === 'puzzled' ? .16 : 0); a('neck', -hd * .5); if (fc.k === 'glare') { gx *= .25; gy = -.02; } if (fc.k === 'wary') gx *= 1.35; }
-    else if (st === 'run') { l = .85; tilt = .4; } else if (st === 'roar' || st === 'bite') { tilt = .8; l = .72; } }
+    if (['idle', 'walk', 'turn', 'look', 'sit', 'tail', 'curious'].includes(st)) { j = fj + .12 * snarl + .012 * br; grin = fg; shut = fs * (1 - .7 * snarl); l = fl2; tilt = ft; a('head', hd, 0, fc.k === 'puzzled' ? .07 : 0); a('neck', -hd * .5); if (fc.k === 'glare') { gx *= .25; gy = -.02; } if (fc.k === 'wary') gx *= 1.35; }
+    else if (st === 'run') { l = .98; tilt = .12; } else if (st === 'roar' || st === 'bite') { tilt = .8; l = .72; } }
   if (chase.on) { const o = { j, l, y, gx, gy, calm, grin, shut, tilt }; chasePose(a, both, o); ({ j, l, y, gx, gy, calm, grin, shut, tilt } = o); }
   if (abs(talk.h) > .01 && ['idle', 'sit', 'look', 'cower'].includes(st)) { const h = talk.h * (1 - cv.G.r.k); a('neck', 0, h * .3); a('head', 0, h * .4); gx = clamp(gx + h * .35, -.6, .6); }
   if (cv.G.r.k > .005) { const g = cv.G.r; a('chest', 0, .12 * g.y); a('neck', .35 * g.p, .4 * g.y); a('head', .65 * g.p, .48 * g.y); gx = clamp(gx * (1 - g.k) + .5 * clamp(g.err, -1, 1) * g.k, -.6, .6); }
@@ -629,9 +628,9 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
   for (let i = 1; i < 4; i++) a('tail' + i, .03 * nz(.6, i) * calm, (.05 + i * .03) * nz(.5, i + 7) * calm);
   for (const [s, L] of [[1, 'L'], [-1, 'R']]) { a('arm' + L, (.03 * br + .06 * nz(.9, 8 + s)) * calm); a('fore' + L, -.1 + .1 * nz(1.1, 10 + s) * calm); a('hand' + L, .12 + .28 * max(0, nz(1.6, 12 + s * 2)) * calm); }
   // กะพริบ: ปิดไว เปิดช้ากว่า บางทีสองทีติด บางทีหลับตาพริ้มช้า ๆ และมักกะพริบตอนเปลี่ยนจุดมอง
-  bk.t += dt; bk.wait -= dt; if (bk.wait < 0 && l > .2) { const q = Math.random(); bk.t = 0; bk.slow = q < .16 && calm > .4 ? 2.6 : .9 + Math.random() * .3; bk.wait = q > .8 ? .34 : 1.6 + Math.random() * 4.2; }
+  bk.t += dt; bk.wait -= dt; if (bk.wait < 0 && l > .2) { const q = Math.random(); bk.t = 0; bk.slow = q < .05 && calm > .4 ? 1.6 : .9 + Math.random() * .3; bk.wait = q > .9 ? .34 : 2.8 + Math.random() * 4.2; }
   const shutK = at => { const x = at / bk.slow; return x < 0 ? 0 : x < .085 ? ease(0, .085, x) : x < .125 ? 1 : (1 - ease(.125, .36, x)) ** 1.25; };
-  l = clamp(l * (1 + .32 * ey) - .05 * puff, 0, 1.05);
+  l = clamp(l * (1 + .14 * ey) - .05 * puff, 0, 1.05);
   // หางแต่ละช่วงแบ่งงอสองข้อให้โค้งเนียน
   const big = ['tail1', 'tail2', 'tail3'].map(n => tgt[n]); rex.tail.forEach((q, i) => {
     const e = i / 9, m = up * gw, lazy = (1 - m) * calm, duk = wag * (1 - m);   // เดิน: คลื่นไล่โคนไปปลาย / อยู่เฉย: แกว่งช้า ปลายกระดิก / ดีใจ: ส่ายถี่
@@ -646,12 +645,14 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
   // นิ้วเท้ากางตอนรับน้ำหนัก หุบตอนยก / นิ้วมือขยับทีละนิ้ว
   for (const [s, L] of [[1, 'L'], [-1, 'R']]) { const load = toeLoad[L]; for (let i = 0; i < 3; i++) { tgt['toe' + L + i][1] += (i - 1) * (.16 * load - .1); tgt['toe' + L + i][0] += .3 * (1 - load) + .07 * load * nz(.8, i + s * 3) * calm; } for (let i = 0; i < 2; i++) tgt['fin' + L + i][0] += (.12 + .3 * max(0, nz(1.9, i * 2 + s * 5 + 20))) * calm + .25 * gw * sin(phase + i * .8 + s); }
   for (const k in B) if (k !== 'jaw') B[k].rotation.set(flow(k + 0, tgt[k][0], dt), flow(k + 1, tgt[k][1], dt), flow(k + 2, tgt[k][2], dt));
+  // หัวตั้งตรงเสมอ: ตัวโน้มหน้าแล้วหันคอ หัวจะพลิกตะแคงตาม จึงหมุนกลับ เหลือเอียงนิด ๆ ตามท่าที่ตั้งใจ
+  LEV.k += ((LEVEL.has(st) ? 1 : 0) - LEV.k) * (1 - exp(-dt * 5)); if (LEV.k > .01) { const w0 = clamp(B.head.rotation.z, -.08, .08); for (const [b, p] of [[B.neck2, .5], [B.head, 1]]) { B.head.updateWorldMatrix(true, false); const m = B.head.matrixWorld.elements, q = Math.atan2(m[1], m[5]); if (abs(q) < 1.2) b.rotateZ((w0 - q) * p * LEV.k); } }
   // ดีใจแล้วตาโต: เปลือกตาเปิดสุด คิ้วไม่กดลง ตาไม่หยี ม่านตาขยาย
   { JOY.t = max(0, JOY.t - dt); const on = JOY.t > 0 || RISE.ride && st === 'sit' || ['play', 'happy', 'friend', 'laugh', 'love', 'tag'].includes(st) || glad > 6 && ['idle', 'walk', 'sit'].includes(st) ? 1 : 0; JOY.k += (on * (S.sleep || st === 'sleep' ? 0 : 1) - JOY.k) * (1 - exp(-dt * 7)); const k = JOY.k * (1 - scare.k); if (k > .01) { l += (max(l, 1.12) - l) * k; tilt += (-.32 - tilt) * k; smile *= 1 - .85 * k; } }
-  const ar = flow('reach', reach, dt); B.armL.scale.setScalar(ar); B.armR.scale.setScalar(ar); y = flow('y', y, dt); sq = flow('sq', sq, dt); j = flow('j', j, dt); tilt = flow('tilt', tilt, dt); smile = flow('smile', smile, dt); shut = clamp(flow('shut', shut, dt), 0, 1); blush = clamp(flow('blush', blush, dt), 0, 1); hand = false; rex.mood(tilt, smile); rex.blush(blush); rex.grin(flow('grin', grin, dt));
+  const ar = flow('reach', reach, dt); B.armL.scale.setScalar(ar); B.armR.scale.setScalar(ar); y = flow('y', y, dt); sq = flow('sq', sq, dt); j = flow('j', j, dt); tilt = flow('tilt', tilt, dt); smile = flow('smile', smile, dt); shut = clamp(flow('shut', shut, dt), 0, 1); blush = clamp(flow('blush', blush, dt), 0, 1); hand = false; rex.mood(tilt, smile); rex.blush(blush); rex.grin(flow('grin', grin + .5 * clamp(grin + .5, 0, 1), dt));
   jaw += (j - jaw) * (1 - exp(-dt * 18)); lid += (l - lid) * (1 - exp(-dt * 13)); py = max(y, st === 'hide' ? -2 : -.5); wink += (wk - wink) * (1 - exp(-dt * 22)); stretch = 1 + (sq - 1) * clamp(flopK * 1.1 - .05, 0, 1);
   // ปากส้ม: ขยับเฉพาะตอนมีเสียงพูดจริง หรือกำลังกิน ดื่ม งับ หาว นอกนั้นหุบนิ่ง
-  jawK += ((JAWS.includes(st) ? 1 : 0) - jawK) * (1 - exp(-dt * 9)); { const v = cv.lip.r, jr = max(jaw, 0) * jawK + .16 * (1 - jawK) + .95 * v, sh = (shut * jawK + .38 * (1 - jawK)) * (1 - min(1, v * 3.2)); rex.jaw(min(jr, 1.25), sh); }
+  jawK += ((JAWS.includes(st) ? 1 : 0) - jawK) * (1 - exp(-dt * 9)); { const v = cv.lip.r, jr = max(jaw, 0) * jawK + (.13 + .4 * max(0, j - .1)) * (1 - jawK) + .95 * v, sh = (shut * jawK + .64 * (1 - jawK)) * (1 - min(1, v * 3.2)); rex.jaw(min(jr, 1.25), sh); }
   rex.lid(lid, wink, shutK(bk.t), shutK(bk.t - .014)); pupil += ((['love', 'surprise', 'happy', 'eat', 'play'].includes(st) ? .53 : st === 'angry' || st === 'roar' ? .3 : .42) + .1 * night + .012 * sin(t * 1.7) + .14 * JOY.k - pupil) * (1 - exp(-dt * 4)); rex.pupil(pupil); ex += (gx - ex) * (1 - exp(-dt * 24)); ey += (gy - ey) * (1 - exp(-dt * 24)); rex.look(ex + .012 * nz(3.1, 30), ey + .009 * nz(3.7, 31)); G.position.y = py + lvl; G.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
   const rp = rex.restPos, rs = rex.rest; B.hips.position.set(rp.hips.x + flow('bx', bx, dt), rp.hips.y + flow('by', by, dt), rp.hips.z + limb.o.fw);
   if (FORM.k) { B.head.scale.setScalar(1 - .1 * FORM.k); rex.tail.forEach((q, i) => { if (i) B[q.n].position.copy(rp[q.n]).multiplyScalar(1 + .12 * FORM.k); }); }
@@ -661,7 +662,7 @@ const c = hump(0, .3, .32, .48, T), u = clamp((T - .42) / 1.1, 0, 1), air = hump
 
 /* ---------- ขา: เท้าติดพื้นจริง ตัวขยับอยู่เหนือเท้า ---------- */
 const JOY = { t: 0, k: 0 }, GLAD = ['laugh', 'happy', 'play', 'love', 'yeah', 'surprise', 'excited', 'ah'];
-let gwV = 0, plV = 0, gw = 0, gwT = 0, plant = 1, vel = 0, acc = 0, yawV = 0, yaw0 = 0, prV = 0, puff = 0, bph = 0, ex = 0, ey = 0; const FACES = { gentle: [.07, .93, .03, .32, 0, .62], calm: [.05, .84, .08, .45, 0, .45], puzzled: [.11, 1, -.22, .28, 0, .45], wary: [.09, .95, .22, .36, .03, .25], stern: [.03, .72, .5, .72, .05, -.35], glare: [.05, .62, .75, .6, .09, -.35], cross: [.09, .64, .65, .4, .05, -.2], drowsy: [.07, .46, -.08, .45, .1, .35], soft: [.2, .95, 0, .18, -.02, 1.1], low: [.03, .52, -.6, .72, .06, -1.1] }, fc = { k: 'gentle', t: 6, v: [.07, .93, .03, .32, 0, .62] }; let glad = 0;
+let gwV = 0, plV = 0, gw = 0, gwT = 0, plant = 1, vel = 0, acc = 0, yawV = 0, yaw0 = 0, prV = 0, puff = 0, bph = 0, ex = 0, ey = 0; const FACES = { gentle: [.07, 1.0, 0, .32, 0, .8], calm: [.05, .97, 0, .42, 0, .7], puzzled: [.10, 1.03, -.06, .3, 0, .6], wary: [.07, 1.0, .08, .36, .02, .55], stern: [.05, .95, .10, .45, .02, .5], glare: [.05, .94, .12, .45, .02, .45], cross: [.05, .92, .12, .45, .02, .4], drowsy: [.05, .80, 0, .45, .04, .5], soft: [.14, 1.03, 0, .22, -.02, 1.1], low: [.04, .92, -.12, .45, .02, .3] }, fc = { k: 'gentle', t: 6, v: [.07, .93, .03, .32, 0, .62] }; let glad = 0;
 // เกาพุง: k ความจั๊กจี้ x ข้างที่นิ้วอยู่ u จังหวะหัวเราะ
 const tk = { k: 0, x: 0, xt: 0, u: 9, rub: 9, press: 0, on: false, amt: 0, h: 0 };
 function tickle(dt) {
@@ -675,7 +676,7 @@ function onBelly(e) {
   const p = B.belly.getWorldPosition(V); if (st !== 'belly') { const f = fwd(), dx = cam.position.x - p.x, dz = cam.position.z - p.z; if ((dx * f.x + dz * f.z) / Math.hypot(dx, dz) < .35) return false; }
   if (ray.ray.distanceToPoint(p) > (st === 'belly' ? .7 : .42)) return false; ray.ray.closestPointToPoint(p, S0); tk.xt = clamp(B.hips.worldToLocal(S0).x * 2.4, -1, 1); return true;
 }
-const JAWS = ['eat', 'drink', 'bite', 'yawn']; let jawK = 0; let wag = 0, pupil = .42; const bk = { t: 9, wait: 2, slow: 1 }; const fl = { t: 2, k: 9, s: 1 }, toeLoad = { L: 1, R: 1 }; const sac = { x: 0, y: 0, t: 1 }, sway = { x: 0, to: .5, t: 3 };
+const LEV = { k: 1 }, LEVEL = new Set(['idle', 'walk', 'run', 'turn', 'look', 'sit', 'tail', 'curious', 'happy', 'laugh', 'love', 'friend', 'wink', 'play', 'tag', 'beg', 'chase', 'surprise', 'fright', 'cower', 'hug']); const JAWS = ['eat', 'drink', 'bite', 'yawn']; let jawK = 0; let wag = 0, pupil = .42; const bk = { t: 9, wait: 2, slow: 1 }; const fl = { t: 2, k: 9, s: 1 }, toeLoad = { L: 1, R: 1 }; const sac = { x: 0, y: 0, t: 1 }, sway = { x: 0, to: .5, t: 3 };
 // ลอยหงายสลับว่ายคว่ำ: r = พลิกไปแค่ไหน (0 หงาย 1 คว่ำ), mode lap ว่ายวนเล่น / look ก้มหน้าดูปลา  ตอนคว่ำหัวชี้ไปทางหลังของ G
 const surf = { on: false, r: 0, v: 0, t: 0, len: 7, mode: 'lap', sg: 1, ph: 0, a: 0, sp: 0, lk: 0, to: null, want: 0, up: 0, kick: 0 }, padK = () => surf.r * surf.r * (3 - 2 * surf.r);
 function padStep(dt) {
