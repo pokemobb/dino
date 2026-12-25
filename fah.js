@@ -1,8 +1,8 @@
 // น้องฟ้า: แร็ปเตอร์ตัวน้อย ปั้นด้วยวิธีเดียวกับน้องส้ม ใช้ผิวเกล็ดและลูกตาชุดเดียวกัน
 // สร้างจากสคริปต์: ส่วนคณิต/แปลงผิว/ลูกตา ยกมาจาก rex.js
 import * as THREE from 'three';
-import { baked } from './geo.js?v=1798168161';
-import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798168161';
+import { baked } from './geo.js?v=1798223344';
+import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798223344';
 const { hypot, min, max, exp, abs } = Math;
 const clamp = (v, a, b) => min(max(v, a), b);
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

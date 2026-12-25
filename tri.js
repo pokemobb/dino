@@ -1,8 +1,8 @@
 // น้องไทรเซราทอปส์: ปั้นด้วยสมการระยะ (SDF) แบบเดียวกับ rex.js
 // หน่วย: วัดจากภาพด้านข้าง 100px = 1, หันหน้าไปทาง +z, พื้นคือ y=0
 import * as THREE from 'three';
-import { baked } from './geo.js?v=1798168161';
-import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798168161';
+import { baked } from './geo.js?v=1798223344';
+import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798223344';
 
 const { sqrt, min, max, exp, abs, sin, cos, PI } = Math;
 const hypot = (a, b = 0, c = 0) => sqrt(a * a + b * b + c * c);

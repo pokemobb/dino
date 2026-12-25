@@ -45,6 +45,7 @@ nav em{font-style:normal;white-space:nowrap}
 #go{min-height:54px;border-radius:18px;background:var(--rust);color:#fff;font-size:19px;font-weight:700}
 #fulltip{margin:0;font-size:13.5px;line-height:1.5}#fulltip a{color:var(--rust);font-weight:700}
 #bubble,#bubble2,#bubble3{position:absolute;left:0;top:0;background:#fff;padding:7px 15px;border-radius:18px;font-size:16px;width:max-content;max-width:min(290px,calc(100% - 16px));line-height:1.4;text-align:center;text-wrap:balance;will-change:transform;pointer-events:none}
+#bubble.spoken,#bubble2.spoken,#bubble3.spoken{visibility:hidden}
 #bubble::after,#bubble2::after,#bubble3::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #fx span{position:absolute;font-weight:700;font-size:26px;animation:up 1.7s ease-out forwards}
@@ -99,3 +100,5 @@ nav em{font-style:normal;white-space:nowrap}
 #phone:not(.bare) #trip,#phone:has(#ask:not([hidden])) #trip{opacity:0;visibility:hidden}
 #fx .echo{color:#fff;font-size:22px;opacity:.9;-webkit-text-stroke:5px #1c3a3c;paint-order:stroke fill;white-space:nowrap}
 #fx .note{color:#fff;font-size:30px;-webkit-text-stroke:5px #2a2350;paint-order:stroke fill}
+
+#tools #trip{position:static;transform:none;justify-content:center;gap:0;padding:0;min-height:0;opacity:.72}#tools #trip b{display:none}

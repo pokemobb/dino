@@ -1,7 +1,7 @@
 // ท่าทางของน้องไทรเซราทอปส์: ทุกท่าคือชุดตัวเลขเดียวกัน ผสมกันด้วยน้ำหนัก จึงต่อกันลื่นทุกคู่
 import * as THREE from 'three';
-import { NT, TOE_ANGLE } from './tri.js?v=1798168161';
-import { createLimber } from './limber.js?v=1798168161';
+import { NT, TOE_ANGLE } from './tri.js?v=1798223344';
+import { createLimber } from './limber.js?v=1798223344';
 const { sin, cos, PI, max, min, abs, exp, sqrt } = Math, V = (...a) => new THREE.Vector3(...a);
 const sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const LEGS = [['fl', 'L', 'arm', 'fore', 'hand'], ['fr', 'R', 'arm', 'fore', 'hand'], ['hl', 'L', 'thigh', 'shin', 'foot'], ['hr', 'R', 'thigh', 'shin', 'foot']];
@@ -75,15 +75,15 @@ const P = {
     return mixP(a0, { ...a0, bz: -.1 * i + .13 * a, by: .02 * i - .09 * a, bp: -.09 * i + .05 * a, sp: -.06 * i - .05 * a, np: -.22 * i - .06 * a + .1 * rec, hp: .18 * i - .36 * a + .1 * rec + .01 * s, nw: .1 * w, hw: .16 * w, hr: .12 * a * sin((k - .6) * 5.2 - .7), br: .02 * w, jaw: .4 + 2.5 * a + .06 * s, tx: .2 * i + .45 * a, tw: .12 * w, flx: .1 * a, frx: -.1 * a, flz: .16 * a, frz: .1 * a, hlz: -.08 * a, hrz: -.12 * a, breath: 1 + 2.4 * i + 1.6 * rec }); };
 }
 const F = {
-  smile: t => ({ jaw: .5 + .06 * sin(t * 2), smile: 1, lid: .95, ms: .45, brow: .3, blush: .35, ar: .06 * sin(t * 1.3) }),
-  laugh: t => { const k = abs(sin(t * 7)); return { jaw: .8 + .4 * k, smile: 1.3, lid: .42, ms: 1, brow: .7, blush: .8, tng: .4 * k, nose: .4, ah: -.1 + .06 * k, ar: .07 * sin(t * 3.5) }; },
+  smile: t => ({ jaw: .5 + .06 * sin(t * 2), smile: 1, lid: 1.12, ms: .2, pupil: .66, brow: .6, blush: .35, ar: .06 * sin(t * 1.3) }),
+  laugh: t => { const k = abs(sin(t * 7)); return { jaw: .8 + .4 * k, smile: 1.3, lid: 1.18, ms: .3, pupil: .7, brow: 1, blush: .8, tng: .4 * k, nose: .4, ah: -.1 + .06 * k, ar: .07 * sin(t * 3.5) }; },
   wow: t => ({ jaw: 1.2, smile: -.2, lid: 1.2, pupil: .36, brow: 1.3, nose: .6, flare: .8, ah: -.08, gy: .1 }),
   shock: t => ({ jaw: 2 - .5 * sm(.15, .7, t), smile: -.7, lid: 1.4, pupil: .24, brow: 2, nose: 1, flare: 1.4, tng: .5, ah: -.16 * (1 - .5 * sm(.2, .8, t)), gy: .12 }),
   panic: t => ({ jaw: .95 + .22 * sin(t * 15), smile: -1, lid: 1.32, pupil: .3, mt: .8, brow: 1.5, nose: .8 + .3 * sin(t * 12), flare: -.3, tng: .3 * sin(t * 15), ah: .015 * sin(t * 38), ar: .02 * sin(t * 31), gx: .4 * Math.sign(sin(t * 2.7)) * min(1, 6 * abs(sin(t * 2.7))) }),
   excited: t => { const k = abs(sin(t * 6)); return { jaw: .95 + .45 * k, smile: 1.35, lid: 1.25, ms: .35, pupil: .74, brow: 1.3 + .3 * k, blush: .7, flare: .5, tng: .4 * k, nose: .5, ah: -.09 + .07 * k, ar: .1 * sin(t * 6) }; },
-  love: t => ({ jaw: .35, smile: 1.1, lid: .85, ms: .7, pupil: .74, brow: .8, blush: 1, mt: .25, ar: .2 * sin(t * 1.6), ah: -.04 }),
+  love: t => ({ jaw: .35, smile: 1.1, lid: 1.14, ms: .25, pupil: .76, brow: .8, blush: 1, mt: .25, ar: .2 * sin(t * 1.6), ah: -.04 }),
   wink: t => ({ jaw: .75, smile: 1.2, lid: .95, ms: .4, wk: sm(.25, .5, t % 2.4) - sm(1.1, 1.35, t % 2.4), brow: .5, blush: .5, ar: .2 }),
-  silly: t => ({ jaw: .85, smile: 1, lid: .8, ms: .3, tout: 1, tng: -.4 + .7 * sin(t * 6), brow: .6 * sin(t * 3), blush: .5, ar: -.24, gx: .25 * sin(t * 3) }),
+  silly: t => ({ jaw: .85, smile: 1, lid: 1.08, ms: .15, tout: 1, tng: -.4 + .7 * sin(t * 6), brow: .6 * sin(t * 3), blush: .5, ar: -.24, gx: .25 * sin(t * 3) }),
   curious: t => ({ jaw: .15, smile: .2, lid: 1.1, brow: 1, nose: .6 * abs(sin(t * 5)), ar: .3 * sin(t * .9), gx: .3 * sin(t * .9), pupil: .62, flare: .3 }),
   angry: t => ({ jaw: .25 + .06 * sin(t * 13), smile: -1, lid: .55, mt: -1, brow: -1.4, nose: 1.2 + .3 * sin(t * 5), pupil: .42, flare: .9, ah: .14, gy: -.05 }),
   sad: t => ({ jaw: .08, smile: -1.2, lid: .62, mt: 1, brow: .5, pupil: .68, flare: -.6, ah: .2, ar: .08, gy: -.3, aw: .1 * sin(t * .8) }),
@@ -108,11 +108,11 @@ export function createMover(x) {
   const turn = (dir, n, inv) => new THREE.Quaternion().setFromRotationMatrix(basis(dir, n).multiply(inv));
   // ตำแหน่ง/ทิศของกระดูกเทียบกับตัวกลุ่ม
   const chain = n => { const b = B[n], p = b.parent && b.parent.isBone ? chain(b.parent.name) : null; return W[n] = p ? { p: b.position.clone().applyQuaternion(p.q).add(p.p), q: p.q.clone().multiply(b.quaternion) } : { p: b.position.clone(), q: b.quaternion.clone() }; };
-  const ext = { nw: 0, hw: 0, sw: 0, br: 0, tw: 0, jaw: 0 };
+  const ext = { nw: 0, hw: 0, sw: 0, br: 0, tw: 0, jaw: 0 }, GZ0 = { y: 0, p: 0, k: 0 };
   // ไวต่อเหตุการณ์: jo = สะดุ้ง, fear = กลัว (ตัวสั่น), gl = เหลียวมองไว ๆ
   const jo = { t: 9, k: 0 }, gl = { t: 1, w: 0, p: 0, tw: 0, tp: 0 }; let fearK = 0, drow = 0, shutK = 0; const CALM = new Set(['eat', 'drink', 'sleep', 'back', 'roar', 'bellow', 'scratch']);
   return {
-    fear: 0, soft: false, zz: 0, drowse: 0, get yawnT() { return drow > .25 && fw.sleepy > .5 ? fc.sleepy % 6 : 0; }, jolt(k = 1) { if (now === 'sleep' || now === 'back') return; if (jo.t > .3 || k > jo.k) { jo.t = 0; jo.k = k; } }, get jo() { return jo; },
+    fear: 0, soft: false, lip: 0, gz: GZ0, zz: 0, drowse: 0, get yawnT() { return drow > .25 && fw.sleepy > .5 ? fc.sleepy % 6 : 0; }, jolt(k = 1) { if (now === 'sleep' || now === 'back') return; if (jo.t > .3 || k > jo.k) { jo.t = 0; jo.k = k; } }, get jo() { return jo; },
     limb, busy: false, ext, rate: 1, w, clock, out, poses: P, fw, faces: F, get now() { return now; }, get face() { return face === 'auto' ? cur : face; }, setFace(n) { face = n; if (F[n]) fc[n] = 0; else fT = 0; }, jumpFace(n) { face = n; for (const k in fw) fw[k] = fu[k] = +(k === n); }, to(n) { if (n !== now) { if (w[n] < .02) clock[n] = 0; fi = 0; fT = .15; } now = n; }, jump(n) { for (const k in w) w[k] = u[k] = +(k === n); now = n; },
     update(dt) {
       T += dt; dt = min(dt, .05); let s = 0; const hot = max(this.fear, jo.t < 1.2 ? 1 : 0), e = 1 - exp(-dt * (this.soft ? 3.4 : 10 + 7 * hot));
@@ -122,8 +122,8 @@ export function createMover(x) {
       { fT -= dt; if (fT <= 0) { const m = MOOD[now]; cur = m ? m[fi++ % m.length] : null; if (cur && fw[cur] < .02) fc[cur] = 0; fT = cur === 'sleepy' ? 5 : 2.4 + Math.random() * 1.6; }
         const lying = this.zz > 0 && (now === 'sleep' || now === 'back'), pick = this.fear ? face : lying ? null : drow > .25 ? 'sleepy' : face === 'auto' ? cur : face, e3 = 1 - exp(-dt * (drow > .05 ? 3 : 11)); let tot = 0; for (const k in fw) { fu[k] += ((k === pick) - fu[k]) * e3; fw[k] += (fu[k] - fw[k]) * e3; tot += fw[k]; }
         AF.ah = AF.aw = AF.ar = 0; if (tot > .001) { const n = max(1, tot), mix = Object.fromEntries(FACEKEYS.map(k => [k, out[k] * (1 - min(tot, 1))])); for (const k in fw) if (fw[k] > .001) { fc[k] += dt; const q = F[k](fc[k]), f = fw[k] / n; for (const j of FACEKEYS) mix[j] += f * (q[j] ?? ZERO[j]); for (const j in AF) AF[j] += f * (q[j] || 0); } { let own = 0; for (const k of ['roar', 'bellow', 'eat', 'drink', 'carry']) own += w[k] / s; for (const j of ['jaw', 'tng', 'tout', 'smile']) mix[j] += (out[j] - mix[j]) * own; } for (const j of FACEKEYS) out[j] = mix[j]; } }
-      out.hp += AF.ah; out.hw += AF.aw; out.hr += AF.ar; for (const k in ext) out[k] += ext[k];
-      { const calm = CALM.has(now); if ((gl.t -= dt) < 0) { gl.t = .7 + Math.random() * 1.9; gl.tw = calm ? 0 : (Math.random() - .5) * .62; gl.tp = calm ? 0 : (Math.random() - .5) * .2; } const q = 1 - exp(-dt * 15); if (calm) gl.tw = gl.tp = 0; gl.w += (gl.tw - gl.w) * q; gl.p += (gl.tp - gl.p) * q; out.hw += gl.w; out.hp += gl.p; out.gx += (gl.tw - gl.w) * 1.4 + gl.tw * .35; }
+      out.hp += AF.ah; out.hw += AF.aw; out.hr += AF.ar; { const g = this.gz, q = 1 - g.k; for (const k in ext) out[k] += k === 'hw' ? ext.hw * q : k === 'jaw' ? 0 : ext[k]; out.hw = out.hw * (1 - .55 * g.k) + g.y; out.hp += g.p * .8; out.np += g.p * .3; }
+      { const calm = CALM.has(now); if ((gl.t -= dt) < 0) { gl.t = .7 + Math.random() * 1.9; gl.tw = calm ? 0 : (Math.random() - .5) * .62; gl.tp = calm ? 0 : (Math.random() - .5) * .2; } const q = 1 - exp(-dt * 15); if (calm) gl.tw = gl.tp = 0; gl.w += (gl.tw - gl.w) * q; gl.p += (gl.tp - gl.p) * q; { const q2 = 1 - .85 * this.gz.k; out.hw += gl.w * q2; out.hp += gl.p * q2; } out.gx += (gl.tw - gl.w) * 1.4 + gl.tw * .35; }
       // ง่วง: ตาปรือ เปลือกตาตกช้า ๆ หัวผงกแล้วสะดุ้งยกขึ้น / หลับ: ตาค่อย ๆ ปิดสนิท ตอนตื่นค่อย ๆ ลืม
       { const lie = this.zz > 0 && !this.fear && (now === 'sleep' || now === 'back'); drow += ((this.fear ? 0 : this.zz) - drow) * (1 - exp(-dt * (this.fear ? 9 : this.zz > drow ? .9 : 1.1))); shutK += ((lie ? 1 : 0) - shutK) * (1 - exp(-dt * (this.fear ? 12 : lie ? 1.5 : 1.3))); this.drowse = drow;
         if (drow > .01) { const c = T % 3.7, heavy = sm(1.1, 2.3, c) * (1 - sm(2.9, 3.3, c)), up = 1 - shutK, nod = drow > .6 ? sm(.6, .9, drow) * sm(.5, 2.5, c) * (1 - sm(2.75, 3.05, c)) : 0; out.lid = min(out.lid, 1.1 - drow * (.6 + .62 * heavy)); out.np += .12 * drow * up + .16 * nod * up; out.hp += .08 * drow * up + .26 * nod * up; out.hr += .1 * nod * up; out.pupil += (.4 - out.pupil) * drow * .5; }
@@ -168,6 +168,8 @@ export function createMover(x) {
         const air = sm(.03, .22, o[l + 'y']), pt = o[l + 'p'], ts = o.toes; for (let k = 0; k < 4; k++) { const a = B[g.c + k + 'a'], b = B[g.c + k + 'b'], an = TOE_ANGLE[g.c + k], w1 = air * (.16 + .05 * sin(T * 2.2 + k * .9)) - (1 - air) * max(pt, 0) * .8, w2 = air * .2 - (1 - air) * max(pt, 0) * .2; a.rotation.set(w1 - air * ts * .22 - (1 - air) * max(0, ts) * .12 * (k % 2), an * (.05 + air * .16 * (1 + max(ts, 0))), 0, 'YXZ'); b.rotation.x = w2 - air * ts * .2; }
       }
       if (T > blinkAt + .16) blinkAt = T + 1.6 + Math.random() * 3.4; const bl = T > blinkAt ? 1 - sin(PI * min((T - blinkAt) / .16, 1)) : 1;
+      // ปาก: ขยับเฉพาะตอนมีเสียงพูดจริง หรือกำลังกิน ดื่ม คาบของ หาว นอกนั้นหุบนิ่ง
+      { let s2 = 0, own = 0; for (const k in w) s2 += w[k]; for (const k of ['eat', 'drink', 'carry']) own += w[k] / (s2 || 1); const yw = drow > .25 && fw.sleepy > .4 ? min(1, max(0, o.jaw - .3)) : 0, keep = min(1, own); o.jaw = o.jaw * keep + (1 - keep) * (.42 - .12 * shutK) + yw * (1 - keep) + 1.25 * this.lip; if (keep < .5) { o.tng = o.tng * keep + .3 * this.lip; o.tout *= 1 - min(1, this.lip * 3); } }
       x.jaw(o.jaw); x.grin(o.smile); x.lid(min(o.lid, bl * 1.2 + min(o.lid, 0)), o.wk); x.mood(o.mt, o.ms); x.blush(o.blush); x.look(o.gx + .06 * sin(T * .7), o.gy); x.pupil(o.pupil);
     } };
 }

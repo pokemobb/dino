@@ -1,7 +1,7 @@
 // น้องทีเร็กซ์: ปั้นด้วยสมการระยะ (SDF) แล้วแปลงเป็นผิวเดียวไร้รอยต่อ มีกระดูกให้ขยับ
 // หน่วย: วัดจากภาพต้นแบบ 100px = 1, หันหน้าไปทาง +z, พื้นคือ y=0
 import * as THREE from 'three';
-import { baked } from './geo.js?v=1798168161';
+import { baked } from './geo.js?v=1798223344';
 
 const { hypot, min, max, exp, sqrt } = Math;
 const clamp = (v, a, b) => min(max(v, a), b);

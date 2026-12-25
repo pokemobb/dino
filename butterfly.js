@@ -7,7 +7,7 @@ function wingArt() {
   const fore = () => { x.beginPath(); x.moveTo(4, 128); x.bezierCurveTo(40, 60, 130, 8, 236, 12); x.bezierCurveTo(254, 40, 226, 104, 196, 132); x.bezierCurveTo(130, 148, 60, 142, 4, 132); x.closePath(); };
   const hind = () => { x.beginPath(); x.moveTo(4, 128); x.bezierCurveTo(70, 128, 150, 130, 186, 146); x.bezierCurveTo(206, 180, 176, 226, 134, 240); x.bezierCurveTo(84, 250, 34, 200, 4, 136); x.closePath(); };
   for (const [f, cx, cy, R] of [[hind, 70, 160, 122], [fore, 70, 100, 168]]) {
-    const g = x.createRadialGradient(cx, cy, 6, cx, cy, R); g.addColorStop(0, '#1d5f9e'); g.addColorStop(.35, '#2f9be0'); g.addColorStop(.62, '#2476c8'); g.addColorStop(.78, '#12305e'); g.addColorStop(.9, '#0b0d14'); f(); x.fillStyle = g; x.fill();
+    const g = x.createRadialGradient(cx, cy, 6, cx, cy, R); g.addColorStop(0, '#6b4a2c'); g.addColorStop(.35, '#b08a58'); g.addColorStop(.62, '#8a6238'); g.addColorStop(.78, '#3c2a1a'); g.addColorStop(.9, '#0b0d14'); f(); x.fillStyle = g; x.fill();
     x.save(); f(); x.clip(); x.strokeStyle = 'rgba(8,16,34,.55)'; x.lineWidth = 1.6; for (let i = 0; i < 9; i++) { const a = f === fore ? -1.12 + i * .15 : .02 + i * .17; x.beginPath(); x.moveTo(4, 130); x.quadraticCurveTo(4 + cos(a) * 120, 130 + sin(a) * 105, 4 + cos(a) * 270, 130 + sin(a) * 260); x.stroke(); }
     x.strokeStyle = '#0a0b10'; x.lineWidth = 9; f(); x.stroke(); x.fillStyle = 'rgba(236,240,244,.85)'; for (let i = 0; i < 6; i++) { const [px, py] = f === fore ? [232 - i * 6.5, 34 + i * 17] : [186 - i * 9, 168 + i * 13]; x.beginPath(); x.arc(px, py, 2.6, 0, 7); x.fill(); } x.restore();
   }

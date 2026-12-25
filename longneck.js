@@ -1,7 +1,7 @@
 // ไดโนเสาร์คอยาว ปั้นตามภาพอ้างอิง: หัวโต ตาโต คอโค้ง ท้องกลม ขาป้อม หลังเขียวเข้มลายจาง ท้องครีม
 import * as THREE from 'three';
-import { baked } from './geo.js?v=1798168161';
-import { skinTexture } from './rex.js?v=1798168161';
+import { baked } from './geo.js?v=1798223344';
+import { skinTexture } from './rex.js?v=1798223344';
 const { hypot, min, max, exp, abs, sin, cos, PI } = Math, clamp = (v, a, b) => min(max(v, a), b), ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const prims = [], ell = (b, c, r, k) => prims.push({ b, k, c, r }), cone = (b, a, ra, e, rb, k) => prims.push({ b, k, a, ra, e, rb });
 // สัดส่วนวัดจากภาพแบบ (สูงรวม 2.95): หลังโค้งสูง 1.78 พุง .51 ตัวกว้าง 1.4 หัวยาว 1.0

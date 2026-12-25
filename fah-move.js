@@ -1,6 +1,6 @@
 // ท่าทางน้องฟ้า: ตารางท่า + สปริงประจำข้อ จึงต่อกันลื่นทุกคู่ เท้าวางพื้นด้วยการแก้สมการข้อต่อ
 import * as THREE from 'three';
-import { createLimber } from './limber.js?v=1798168161';
+import { createLimber } from './limber.js?v=1798223344';
 const { sin, cos, PI, exp, min, max, atan2, acos, hypot } = Math, TAU = PI * 2;
 const clamp = (v, a = 0, b = 1) => min(max(v, a), b), sm = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 const hump = (a, b, c, d, t) => sm(a, b, t) * (1 - sm(c, d, t)), wob = (t, s = 0) => .5 * sin(t * 1.13 + s) + .3 * sin(t * 2.07 + s * 2.3) + .2 * sin(t * 3.31 + s * 4.1);
@@ -13,19 +13,19 @@ export const POSE = {
   run: { py: -.05, hx: .3, sp: .06, nk: .06, hd: .1, jw: .75, ar: -.5, as: 1.05, fo: .1, fy: .5, ha: -.15, fi: -.3, tl: .05, sm: .3 },
   inhale: { py: -.03, pz: -.06, hx: -.2, sp: -.08, nk: -.1, hd: -.28, jw: .06, ar: .2, as: .3, fo: -.5, ha: .4, sq: .75, tl: -.08 },
   roar: { py: -.05, pz: .07, hx: .16, sp: .02, nk: .06, hd: -.1, jw: 1.28, ar: -.2, as: .9, fo: .05, fy: .4, ha: -.1, fi: -.35, tl: .12, sq: .3, br: .25, pu: .5 },
-  proud: { hx: -.08, hd: -.1, jw: .15, as: .25, ar: .15, fo: -.35, sm: .9, sq: .3, tl: .06 },
+  proud: { hx: -.08, hd: -.1, jw: .15, as: .25, ar: .15, fo: -.35, sm: .4, sq: .02, tl: .06 },
   sniff: { py: -.13, pz: -.12, hx: .5, sp: .2, nk: .34, hd: .7, jw: 0, ar: .3, as: .2, fo: -.5, ha: .5, tl: .02, sq: .1, pu: .6 },
   crouch: { py: -.2, pz: -.04, hx: .24, nk: -.04, hd: -.04, jw: .05, ar: .6, as: .3, fo: .1, tl: .1 },
   air: { hx: -.12, hd: -.16, jw: .95, ar: -.75, as: 1.35, fo: 0, fy: .5, ha: -.2, fi: -.35, tl: -.08, sm: .6 },
   land: { py: -.2, hx: .26, nk: .06, hd: .08, jw: .5, ar: -.15, as: .95, fy: .4, tl: .12, sq: .4 },
-  happy: { py: -.02, hx: -.04, hd: -.12, jw: .8, ar: -.55, as: 1.2, fo: -.1, fy: .35, ha: -.1, fi: -.25, sm: 1, sq: .35, tl: .08 },
+  happy: { py: -.02, hx: -.04, hd: -.12, jw: .8, ar: -.55, as: 1.2, fo: -.1, fy: .35, ha: -.1, fi: -.25, sm: .4, sq: .02, tl: .08 },
   swim: { hx: 1.12, sp: -.06, nk: -.62, hd: -.16, jw: .38, ar: -1.05, as: .75, fo: .25, fy: .35, ha: .1, fi: -.25, sm: .5, pu: .62 },
-  float: { hx: 1.2, sp: .12, nk: .3, hd: -.62, jw: .3, ar: -.2, as: 1.35, fo: .1, fy: .5, fi: -.3, sm: .9, sq: .35 },
+  float: { hx: 1.2, sp: .12, nk: .3, hd: -.62, jw: .3, ar: -.2, as: 1.35, fo: .1, fy: .5, fi: -.3, sm: .4, sq: .02 },
   bite: { py: -.2, pz: -.1, hx: .62, sp: .24, nk: .42, hd: .82, jw: .75, ar: .2, as: .15, fo: -.45, ha: .4, tl: .08 },
-  chew: { py: -.03, hx: .06, nk: .02, hd: -.02, jw: .2, ar: .15, as: .1, fo: -.4, ha: .4, sm: .85, sq: .25 },
+  chew: { py: -.03, hx: .06, nk: .02, hd: -.02, jw: .2, ar: .15, as: .1, fo: -.4, ha: .4, sm: .4, sq: .02 },
   sit: { py: -.4, pz: -.06, hx: -.2, sp: .1, nk: .08, hd: .02, jw: .3, ar: .1, as: .05, fo: -.45, ha: .4, tl: .2, sm: .4 },
   cower: { py: -.17, pz: -.05, hx: .2, sp: .1, nk: -.16, hd: .02, jw: .1, ar: .35, as: -.05, fo: -.65, ha: .5, tl: -.22, br: -.5, pu: .8 },
-  nuzzle: { py: -.03, pz: .07, hx: .13, sp: .05, nk: .14, hd: .1, rl: .3, jw: .04, ar: .25, as: .1, fo: -.35, ha: .3, tl: .14, sq: .85, sm: 1, br: -.1 },
+  nuzzle: { py: -.03, pz: .07, hx: .13, sp: .05, nk: .14, hd: .1, rl: .3, jw: .04, ar: .25, as: .1, fo: -.35, ha: .3, tl: .14, sq: .02, sm: .4, br: -.1 },
   beg: { py: -.07, hx: -.05, sp: 0, nk: .03, hd: -.03, rl: .24, jw: .1, ar: .15, as: -.05, fo: -.75, ha: .5, tl: .12, sm: .25, br: -.6, pu: .88 },
   lie: { sp: .4, nk: .45, hd: .5, jw: 0, ar: -.1, as: -.1, fo: -.7, ha: .7, fi: .2, tl: -.05, sq: 1 },
 };
@@ -81,10 +81,11 @@ export function createMover(x) {
     R('spine', N.sp * .5 + .01 * br - .07 * und3, -ryaw * .7 + shs * .08 + .06 * swp + .1 * yr + .5 * L0.tw + .17 * und, -roll * .3); R('chest', N.sp * .5 + trem * .015 + .04 * und3, -ryaw * .6 + shs * .1 + .06 * swp + .1 * yr + .5 * L0.tw + .1 * und, -roll * .3);
     B.belly.scale.setScalar(1 + .02 * br * (1 + W.lie) + .05 * hump(0, .5, .62, .85, r) * W.roar); B.belly.position.copy(base.belly); B.belly.position.y += (st.bv = (st.bv || 0)) * .5;
     /* คอ หัว: หัวตามตัวช้ากว่านิดเดียว */
-    const lq = awake * (1 - W.roar) * (1 - .8 * W.sniff) * (1 - .6 * gw * id), ly = st.lk[0] * lq + .25 * swp, lp = st.lk[1] * lq, pump = wk * mix(.085, .08, rk) * sin(ph * TAU * 2 + 1);
+    const lq = awake * (1 - W.roar) * (1 - .8 * W.sniff) * (1 - .6 * gw * id), gz = st.gz || { y: 0, p: 0, k: 0 }, ly = st.lk[0] * lq * (1 - gz.k) + .25 * swp + gz.y, lp = st.lk[1] * lq * (1 - gz.k) - gz.p * .8, pump = wk * mix(.085, .08, rk) * sin(ph * TAU * 2 + 1);
     R('neck', N.nk + pump, ly * .35 - ryaw * .1 + .14 * yr + .5 * L0.ny - .1 * und, -roll * .15 + shs * .15);
     const sum = (pit - 2.4 * fb) * (1 - l2) + .1 * l1 * (1 - l2) + N.sp + N.nk + pump; R('head', (N.hd - lp - pump * .3 + .06 * snf + .02 * trem + .015 * br * id) - sum * (1 - l2), ly * .65 + nz * .26 * rub + .12 * yr + .55 * L0.ny - .14 * und, N.rl + nz * .13 * rub2 - roll * .55 + shs * .3 + .05 * trem + .07 * wk * sin(ph * TAU - 1.1) * (1 - rk * .4) + .13 * st.hn * hp - .25 * l2);
-    const jo = clamp(N.jw + .4 * chew + .5 * (st.say || 0) + .03 * max(0, br) * id + .06 * trem + .04 * snf + .1 * wk * rk * b2, 0, 1.4); R('jaw', -.42 + .55 * jo); { const u = .12 + .88 * sm(.02, .25, jo); for (const m of x.up) m.scale.set(1, u, 1); for (const m of x.low) m.scale.y = .1 + .9 * sm(.1, .4, jo); } x.tongue.rotation.x = .3 + .1 * out + .04 * trem;
+    const jo = clamp(W.eat * (N.jw + .4 * chew) + (1 - W.eat) * .3 + 1.0 * (st.say || 0), 0, 1.4);   // ปากขยับเฉพาะตอนพูดหรือกิน
+    R('jaw', -.42 + .55 * jo); { const u = .12 + .88 * sm(.02, .25, jo); for (const m of x.up) m.scale.set(1, u, 1); for (const m of x.low) m.scale.y = .1 + .9 * sm(.1, .4, jo); } x.tongue.rotation.x = .3 + .1 * out + .04 * trem;
     const sq = clamp(max(N.sq, bl, shk * .8)); x.lid(1 - sq * (1 - .35 * clamp(N.sm) * (1 - bl))); x.mood(N.br, .55 * clamp(N.sm)); x.pupil(N.pu + .02 * wob(T * .8, 4)); x.look(st.lk[0] * .35 * lq, st.lk[1] * .3 * lq);
     /* หาง: คลื่นไล่จากโคน มีแรงเฉื่อย ดีใจแล้วกระดิก */
     const cur = [hr[0], hr[1], hx.position.y], h = st.last ? cur.map((c, i) => c - st.last[i]) : [0, 0, 0]; st.last = cur; const wag = (hp * .2 + .1 * W.run * 0 + .12 * W.roar * sm(2, 2.3, r)) * sin(T * 15) + (nz * .15 + bg * .2) * sin(T * 8.5);
