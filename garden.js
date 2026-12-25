@@ -1,13 +1,13 @@
 // ป่าปลายยุคครีเทเชียส (อ้างอิงพืชจากหมวดหินเฮลล์ครีก ถิ่นของทีเร็กซ์)
 // สนวงศ์ไซเปรส, แปะก๊วย, เพลนทรี (Platanites), ปาล์มใบพัด (Sabalites), หญ้าถอดปล้อง, เฟิร์น, Nilssoniocladus — ยังไม่มีทุ่งหญ้า
 import * as THREE from 'three';
-import { createHome, CAVE, toCave, keep as keepCave } from './home.js?v=1798137955';
-import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1798137955';
-import { createUnder, wet } from './under.js?v=1798137955';
-import { PH, loadPhoto } from './photo.js?v=1798137955';
-import { createWorld, worldH, WU, AIR } from './world.js?v=1798137955';
+import { createHome, CAVE, toCave, keep as keepCave } from './home.js?v=1798164258';
+import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1798164258';
+import { createUnder, wet } from './under.js?v=1798164258';
+import { PH, loadPhoto } from './photo.js?v=1798164258';
+import { createWorld, worldH, WU, AIR } from './world.js?v=1798164258';
 const keep = (x, z) => keepCave(x, z) || keepLake(x, z);
-import { skinTexture } from './rex.js?v=1798137955';
+import { skinTexture } from './rex.js?v=1798164258';
 // หมอกมีทิศทาง: ด้านที่แดดส่องมาสว่างและอุ่นกว่า ด้านตรงข้ามหม่นเย็น (กลางคืนกับใต้น้ำไม่มีแดด)
 const HAZE = `const vec3 GLD=vec3(-.727,.283,-.626); vec3 hazeAt(vec3 f,vec3 d,float k){ float g=max(dot(normalize(d),GLD),0.); return f*mix(vec3(1.),vec3(1.22,1.20,1.16),k*(.7*pow(g,3.)+.6*pow(g,14.))); }`;
 { const C = THREE.ShaderChunk; if (!C.fog_pars_vertex.includes('vFogV')) { C.fog_pars_vertex = C.fog_pars_vertex.replace('varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFogV;'); C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z; vFogV = mvPosition.xyz;');

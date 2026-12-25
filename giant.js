@@ -1,8 +1,8 @@
 // ไดโนตัวใหญ่ทรงเดียวกับน้องส้ม เดินผ่านหลังถ้ำตอนทุกคนซ่อนอยู่ข้างใน
 // เท้าวางตรงจุดจริงทุกก้าว (คำนวณข้อเข่าจากตำแหน่งเท้า) จึงไม่ลื่นไถล
 import * as THREE from 'three';
-import { createRex } from './rex.js?v=1798137955';
-import { fromCave } from './home.js?v=1798137955';
+import { createRex } from './rex.js?v=1798164258';
+import { fromCave } from './home.js?v=1798164258';
 const { sin, cos, min, max, PI, sqrt, acos, atan2, abs } = Math, TAU = PI * 2;
 const SC = 4.7, BACK = -14.5, SPAN = 18, SIDE = 1.7, DUTY = .64, A = .25, CYC = 2 * A / DUTY * SC, V = 2.15;   // ขนาด, ห่างหลังถ้ำ, ระยะเดินซ้ายขวา, ระยะต่อรอบก้าว, ความเร็ว
 const L1 = Math.hypot(.4, .05), L2 = Math.hypot(.27, .02), TOE = .26;
@@ -24,19 +24,19 @@ export function createGiant(scene, ground, onStep, onGrowl) {
   };
   const quake = createQuake(scene);
   x.dye({ base: '#4b4846', dark: '#5a1410', cream: '#8d8172', eye: '#e0480c' });   // สีของตัวเอง ไม่ตามสีที่เลือกให้น้องส้ม
-  const api = { on: false, x, g, k: 0, gait: () => s / CYC, get t() { return t; }, get left() { return api.on ? 1 : 0; },
-    start() { dir = -dir; api.on = g.visible = true; s = 0; v = V; t = 0; hold = 0; gr = false; n = [0, 0]; const mid = SPAN / CYC; stop = (Math.round(mid) + .05) * CYC; x.resetPose(); pt = [0, 0, 0]; lk = 0; },
+  const api = { on: false, x, g, k: 0, gait: () => s / CYC, get t() { return t; }, get left() { return api.on ? 1 : 0; }, get hold() { return hold; }, get s() { return s; },
+    line: null, ground: null, start(line, gnd) { api.line = line || null; api.ground = gnd || ground; dir = -dir; api.on = g.visible = true; s = 0; v = V; t = 0; hold = 0; gr = false; n = [0, 0]; const mid = SPAN / CYC; stop = (Math.round(mid) + .05) * CYC; x.resetPose(); pt = [0, 0, 0]; lk = 0; },
     end() { api.on = g.visible = false; },
     update(dt) {
       quake.update(dt); if (!api.on) return; t += dt;
       // เดินมา ค่อย ๆ หยุดหลังถ้ำ ก้มมองหา แล้วเดินต่อ
       const left = stop - s; if (hold < 4.2 && left < 1.7) { if (left > .004) { v = max(.05, V * sqrt(max(0, left / 1.7))); s += min(left, v * dt); } else { v = 0; s = stop; hold += dt; } } else { v += (V - v) * (1 - Math.exp(-dt * 1.5)); s += v * dt; }
       const w = v / V, c = s / CYC, m = c * TAU, br = sin(t * 1.25), look = sm(.1, 1.3, hold) * (1 - sm(3.1, 4.3, hold)); lk += (look - lk) * (1 - Math.exp(-dt * 4));
-      const u = s - SPAN; fromCaveTo(O, dir * (u - 1.1) / 1.45 + SIDE, BACK); const y = ground(O.x, O.z); y0 = t < dt * 1.5 ? y : y0 + (y - y0) * (1 - Math.exp(-dt * 2)); g.position.set(O.x, y0, O.z); g.rotation.y = atan2(D.x, D.z);
+      const u = s - SPAN; if (api.line) { const [a, b] = api.line, k = .5 + u / 42; O.set(a.x + (b.x - a.x) * k, 0, a.z + (b.z - a.z) * k); D.copy(b).sub(a).normalize(); } else fromCaveTo(O, dir * (u - 1.1) / 1.45 + SIDE, BACK); const y = api.ground(O.x, O.z); y0 = t < dt * 1.5 ? y : y0 + (y - y0) * (1 - Math.exp(-dt * 2)); g.position.set(O.x, y0, O.z); g.rotation.y = atan2(D.x, D.z);
       // ลำตัว: ทิ้งน้ำหนักลงขาที่ยืน ย่อรับตอนเท้าแตะ
       const bob = -.062 + .018 * cos(m * 2 - 2.1) * (.25 + .75 * w) + .004 * br, side = .05 * sin(m + .75), hp = .07 + .018 * cos(m * 2 - 1.2) * w + .05 * lk, hr = .045 * sin(m + .75) * (.4 + .6 * w), hy = cos(m - .2) * .07 * w;
       B.hips.position.set(RP.hips.x + side, RP.hips.y + bob, RP.hips.z); B.hips.rotation.set(hp, hy, -hr * .6);
-      const hh = .8 + bob; [['L', 1, 0], ['R', -1, .5]].forEach(([L, k, o], i) => { const q = c + o, ph = q - Math.floor(q); leg(k, L, ph, hh, -.1, hp, -hr * .6, side, hy); const f = Math.floor(q); if (f > n[i]) { n[i] = f; if (t > .2) { B['foot' + L].getWorldPosition(O); quake.hit(O, onStep?.(O, i) ?? 1); } } });
+      const hh = .8 + bob; [['L', 1, 0], ['R', -1, .5]].forEach(([L, k, o], i) => { const q = c + o, ph = q - Math.floor(q); leg(k, L, ph, hh, -.1, hp, -hr * .6, side, hy); const f = Math.floor(q); if (f > n[i]) { n[i] = f; if (t > .2) { B['foot' + L].getWorldPosition(O); quake.hit(O, onStep?.(O, i) ?? 1, api.line, y0); } } });
       B.spine.rotation.set(-.02, -hy * .5, hr * .3); B.chest.rotation.set(-.02 + .012 * br, -hy * .7, hr * .45 + .02 * sin(m) * w);
       const sd = -dir;   // ด้านที่หันเข้าหาถ้ำ
       B.neck.rotation.set(.1 + .03 * cos(m * 2 - 2.6) * w + .2 * lk, -hy * .4 + sd * .42 * lk, 0); B.neck2.rotation.set(.04, sd * .2 * lk, 0); B.head.rotation.set(-.1 - .035 * cos(m * 2 - 3) * w + .12 * lk + .03 * sin(t * 2.6) * lk, sd * (.5 * lk + .16 * sin(max(0, hold - 1) * 1.5) * lk) + .06 * sin(t * .6), sd * .07 * lk);
@@ -58,9 +58,9 @@ function createQuake(scene) {
   const R = (a, b) => a + (b - a) * Math.random();
   const puff = (x, y, z, vx, vy, vz, size, d, op) => { const k = P[pi = (pi + 1) % P.length]; k.s.position.set(x, y, z); k.v.set(vx, vy, vz); k.z = size; k.d = d; k.o = op; k.t = 0; k.s.material.rotation = R(0, TAU); k.s.visible = true; };
   return {
-    hit(p, n) {
-      for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + R(-.3, .3), v = R(2, 4); puff(p.x + cos(a) * .8, .35, p.z + sin(a) * .8, cos(a) * v, R(.3, 1), sin(a) * v, R(1.9, 3.1), R(1.1, 1.9), .8); }
-      const m = Math.round(4 + 10 * n); for (let i = 0; i < m; i++) { const k = S[si = (si + 1) % N], lx = R(-1.7, 1.7), w = fromCave(lx, R(1.7, 2.35)); k.p.set(w.x, 1.45 * (3.1 - .5 * lx * lx * .55) - R(0, .3), w.z); k.v.set(R(-.3, .3), R(-.6, 0), R(0, .5)); k.r = R(.025, .06) * (Math.random() < .2 ? 1.7 : 1); k.w = R(-9, 9); k.a = R(0, 6); k.t = -R(0, .22); k.b = 0; }
+    hit(p, n, out, gy = 0) {
+      for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + R(-.3, .3), v = R(2, 4); puff(p.x + cos(a) * .8, gy + .35, p.z + sin(a) * .8, cos(a) * v, R(.3, 1), sin(a) * v, R(1.9, 3.1), R(1.1, 1.9), .8); }
+      if (out) return; const m = Math.round(4 + 10 * n); for (let i = 0; i < m; i++) { const k = S[si = (si + 1) % N], lx = R(-1.7, 1.7), w = fromCave(lx, R(1.7, 2.35)); k.p.set(w.x, 1.45 * (3.1 - .5 * lx * lx * .55) - R(0, .3), w.z); k.v.set(R(-.3, .3), R(-.6, 0), R(0, .5)); k.r = R(.025, .06) * (Math.random() < .2 ? 1.7 : 1); k.w = R(-9, 9); k.a = R(0, 6); k.t = -R(0, .22); k.b = 0; }
       for (let i = 0; i < 3 + 3 * n; i++) { const lx = R(-1.6, 1.6), w = fromCave(lx, 2.2); puff(w.x, 1.45 * (3 - .28 * lx * lx), w.z, R(-.1, .1), -R(.5, 1.1), R(0, .2), R(.5, .9), R(1.1, 1.8), .5 * n); }
     },
     update(dt) {

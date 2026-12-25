@@ -1,6 +1,6 @@
 // ธรรมชาติของฉากเดินทาง: พื้นกรวดทรายนูน หินผิวจริง ลมพัดเป็นระลอก ทะเลซัดเข้าออก แสงลอดใบไม้ (ลายหิน กรวด ทราย พรรณไม้ จากตู้ปลาของเราเอง)
 import * as THREE from 'three';
-import { WU, AIR } from './world.js?v=1798137955';
+import { WU, AIR } from './world.js?v=1798164258';
 const { sin, cos, PI, max, min, abs } = Math, TAU = PI * 2;
 export const T = {};
 const tx = (n, wrap) => { const t = new THREE.TextureLoader().load(new URL('./tex/tank_' + n, import.meta.url).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (wrap) t.wrapS = t.wrapT = wrap; return t; };
@@ -74,7 +74,7 @@ export const seaMat = () => new THREE.ShaderMaterial({ transparent: true, depthW
  float sh=smoothstep(.6,-.2,D); I=max(I,sh*(exp(-ed*5.5)*1.15+.40*exp(-ed*.9))); float fo=smoothstep(.93-.62*I,1.06-.50*I,lc+.12)*smoothstep(.02,.2,I); fo=max(fo,smoothstep(.13,.02,ed)*.75*sh); 
  vec3 fc=vec3(.70,.76,.77)*(.72+.34*clamp(N.y+N.x*-.4,0.,1.)+.25*(l2-.5))*mix(1.,.13,wN); c=mix(c,fc,clamp(fo,0.,.95));
  float al=mix(.16+.20*smoothstep(0.,1.2,ed),.985,1.-exp(-max(D+.15,0.)*.62)); al=max(al,fo*.95); gl_FragColor=vec4(air(c,w),al*vS.z); }` });
-export const seaAttr = (geo, sh, gh, mask) => { const p = geo.attributes.position, a = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); a.push(sh(x, z), gh(x, z), mask(x, z)); } geo.setAttribute('sg', new THREE.Float32BufferAttribute(a, 3)); return geo; };
+export const seaAttr = function* (geo, sh, gh, mask) { const p = geo.attributes.position, a = []; for (let i = 0; i < p.count; i++) { if (i % 500 === 499) yield; const x = p.getX(i), z = p.getZ(i); a.push(sh(x, z), gh(x, z), mask(x, z)); } geo.setAttribute('sg', new THREE.Float32BufferAttribute(a, 3)); return geo; };
 // น้ำนิ่ง แอ่ง ลำธาร
 export const calmFrag = AIR + RIP + SKYR + `uniform vec3 cD,cS; uniform float fo,sk,sc; varying float q; varying vec3 w; void main(){ vec3 V=w-cameraPosition; float L=length(V); vec3 d=V/L; vec2 rr=rip(w.xz*(.8+sc*.5),L)*.75; vec3 N=normalize(vec3(rr.x,1.,rr.y)); float F=.025+.975*pow(1.-max(dot(-d,N),0.),5.); vec3 r=reflect(d,N); vec3 c=mix(cS,cD,smoothstep(0.,.9,q))*(.75+.5*texture2D(tW,w.xz*.05).r)*mix(1.,.16,wN); c=mix(c,skyR(r)*sk,clamp(F*1.1,0.,.85)); c+=vec3(1.,.98,.94)*pow(max(dot(r,SDR),0.),300.)*1.6*(1.-wN)*sk; float n=texture2D(tW,w.xz*.12+wT*.004).r,lc=texture2D(tW,w.xz*.33+rr*.2-wT*.008).b*.6+texture2D(tW,w.xz*.9+wT*.01).b*.4; float qq=q-.035-.03*sin(wT*.8+n*14.); float f=smoothstep(.13,.0,qq)*smoothstep(.50,.72,lc+.15*smoothstep(.06,.0,qq)); c=mix(c,vec3(.66,.72,.72)*mix(1.,.12,wN),clamp(f*fo,0.,.85)); gl_FragColor=vec4(air(c,w),(smoothstep(0.,.16,q)*.60+.36)*smoothstep(0.,.02,qq+.05)*smoothstep(0.,.03,q)); }`;
 // แผ่นใบไม้เหนือหัว มองไม่เห็นแต่ทอดเงาลอดใบลงพื้นและตัวน้อง ๆ

@@ -1,7 +1,7 @@
 // น้องฟ้า: แร็ปเตอร์ตัวน้อย ปั้นด้วยวิธีเดียวกับน้องส้ม ใช้ผิวเกล็ดและลูกตาชุดเดียวกัน
 // สร้างจากสคริปต์: ส่วนคณิต/แปลงผิว/ลูกตา ยกมาจาก rex.js
 import * as THREE from 'three';
-import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798137955';
+import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798164258';
 const { hypot, min, max, exp, abs } = Math;
 const clamp = (v, a, b) => min(max(v, a), b);
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -121,7 +121,7 @@ function polygonize(h) {
   return { pos, nor, idx };
 }
 
-function eyeMaterial(uni) {
+export function eyeMaterial(uni) {
   const m = new THREE.MeshStandardMaterial({ roughness: .2, envMapIntensity: .3 });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, uni);

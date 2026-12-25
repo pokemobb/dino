@@ -19,8 +19,8 @@ export const lakeGround = (x, z, h) => { const q = shoreQ(x, z), f = max(onPath(
 export const keepLake = (x, z) => { const t = along(x, z), s = abs(x * AX.z - z * AX.x); return shoreQ(x, z) < 1.27 || (s < 3.9 && t > 3.6 && t < 11.5); };
 export const nearLake = (x, z) => { const q = shoreQ(x, z); return q < 1.29 || (!LK.pool && q < 2 && along(x, z) > 4.3 && abs(x * AX.z - z * AX.x) < 3.9); };
 // ระดับพื้นที่น้องยืน (0 = บนบก)
-export const RISE = { f: null };   // พื้นยกสูงชั่วคราว: ชาน สะพาน สไลเดอร์ แพ
-export const footY = (x, z) => { const q = shoreQ(x, z); const r = RISE.f && RISE.f(x, z); return r ? r : q < 1.4 ? bed(q) - .06 : 0; };
+export const RISE = { f: null, y: 0, who: '', abs: {}, off: {} };   // พื้นยกสูงชั่วคราว: ชาน สะพาน สไลเดอร์ แพ
+export const footY = (x, z) => { const q = shoreQ(x, z); const r = RISE.f && RISE.f(x, z, q); return r ? r : q < 1.4 ? bed(q) - .06 : 0; };
 
 export function createLake({ g, put, sky, M, TX, horse, stone, tuft, PLANT, fernA, TREES, rnd, groundH }) {
   const rr = (a, b) => a + (b - a) * rnd(), grp = new THREE.Group(); g.add(grp);

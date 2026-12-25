@@ -16,7 +16,7 @@ export function createLens(R) {
     }`);
   const sc = new THREE.Scene(), cm = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), out), sz = new THREE.Vector2(); quad.frustumCulled = false; sc.add(quad);
   const pass = (m, t) => { quad.material = m; R.setRenderTarget(t); R.render(sc, cm); };
-  return { U, render(scene, cam, focus, night) { R.getDrawingBufferSize(sz); if (full.width !== sz.x || full.height !== sz.y) full.setSize(sz.x, sz.y);
+  return { U, full, render(scene, cam, focus, night) { R.getDrawingBufferSize(sz); if (full.width !== sz.x || full.height !== sz.y) full.setSize(sz.x, sz.y);
     U.night.value = night;
     R.setRenderTarget(full); R.render(scene, cam); pass(out, null); } };
 }

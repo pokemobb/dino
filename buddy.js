@@ -1,10 +1,10 @@
 // เพื่อนของน้อง: ไทรเซราทอปส์ตัวเล็ก เดินเล่นข้าง ๆ เลียนแบบอารมณ์น้อง และวิ่งไล่จับกัน
 import * as THREE from 'three';
-import { createTri } from './tri.js?v=1798137955';
-import { createMover } from './tri-move.js?v=1798137955';
-import { createFlow } from './flow.js?v=1798137955';
-import { FEED, CAVE, fromCave, toCave, inside, around } from './home.js?v=1798137955';
-import { lakePt, footY, nearLake, shoreQ, AX, LK, GATES as GATE } from './lake.js?v=1798137955';
+import { createTri } from './tri.js?v=1798164258';
+import { createMover } from './tri-move.js?v=1798164258';
+import { createFlow } from './flow.js?v=1798164258';
+import { FEED, CAVE, fromCave, toCave, inside, around } from './home.js?v=1798164258';
+import { lakePt, footY, nearLake, shoreQ, AX, LK, RISE, GATES as GATE } from './lake.js?v=1798164258';
 const { sin, cos, min, max, abs, exp, hypot, atan2, PI, random } = Math, clamp = (v, a, b) => min(max(v, a), b), pick = a => a[random() * a.length | 0], angTo = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 export const SIZE = .8, WALK = .62 * SIZE, RUN = 2.15 * SIZE;
 
@@ -97,9 +97,9 @@ export function createBuddy(scene, rexM) {
   // พื้นลาดริมน้ำ: วัดความสูงใต้เท้าทั้งสี่ เอียงตัวตามพื้น เท้าจึงไม่จมดิน
   const tilt = { x: 0, z: 0, wx: 0, wz: 0 }, slope = () => { const s = sin(me.yaw), k = cos(me.yaw), h = (f, r) => footY(p.x + s * f + k * r, p.z + k * f - s * r), a = h(.46, .42), b = h(.46, -.42), d = h(-.56, .42), e = h(-.56, -.42), y = (a + b + d + e) / 4, w = clamp((y - (LK.wl - FLOAT)) / .12, 0, 1); tilt.wx = -Math.atan((a + b - d - e) / 2.04) * w; tilt.wz = Math.atan((a + d - b - e) / 1.68) * w; return y; };
   // เท้าข้างไหนยังจมอยู่ ยกตัวขึ้นนิดเดียวแบบค่อยเป็นค่อยไป
-  const feet = (dt, here, afloat) => { let m = -.4; if (!afloat && !roll.live && !['dig', 'sniff', 'eat', 'sleep', 'back', 'drink'].includes(mv.now)) { g.updateMatrixWorld(true); place3(SA); for (const s of SA) if (/^(hand|foot)/.test(s.b.name)) m = max(m, (here === 'lake' ? footY(s.w.x, s.w.z) : 0) - s.w.y + s.r - .13); } const L0 = me.lift || 0; me.lift = L0 + (clamp(L0 + m, 0, .4) - L0) * (1 - exp(-dt * (m > 0 ? 12 : 4))); };
+  const feet = (dt, here, afloat) => { let m = -.4; if (!afloat && !roll.live && !['dig', 'sniff', 'eat', 'sleep', 'back', 'drink'].includes(mv.now)) { g.updateMatrixWorld(true); place3(SA); for (const s of SA) if (/^(hand|foot)/.test(s.b.name)) m = max(m, (here === 'lake' || me.trip ? footY(s.w.x, s.w.z) : 0) - s.w.y + s.r - .13); } const L0 = me.lift || 0; me.lift = L0 + (clamp(L0 + m, 0, .4) - L0) * (1 - exp(-dt * (m > 0 ? 12 : 4))); };
   me.grazed = 0; me.chewed = false;
-  me.update = (dt, c) => { // c: {rex, ry, st, T, yaw, hay, cave, far, tag}
+  me.update = (dt, c) => { me.trip = !!c.trip; // c: {rex, ry, st, T, yaw, hay, cave, far, tag}
     const { rex, st } = c, dist = hypot(p.x - rex.x, p.z - rex.z); me.hold -= dt; me.wait -= dt;
     // เสียงคำราม: สะดุ้งทันที หน้าช็อก แล้วกลัวตัวสั่นจนกว่าจะปลอดภัย พอพ้นภัยก็โล่งใจ
     { if (c.fear) me.dread = c.dive ? .3 : 3.4; else me.dread = max(0, (me.dread || 0) - dt); const f = me.dread > 0 && !['sleep', 'back'].includes(mv.now); if (f && !me.fear) { me.shock = .95; me.hold = me.wait = jam.rest = jam.pause = 0; mv.jolt(1); if (!c.dive) stop(); } else if (!f && me.fear) { mv.setFace('excited'); me.relief = 1.6; } me.fear = f; me.shock = max(0, (me.shock || 0) - dt); mv.fear = f ? 1 : 0; if (f) { const w = me.shock > 0 ? 'shock' : 'panic'; if (me.scareFace !== w || mv.face !== w) { me.scareFace = w; mv.setFace(w); } } else me.scareFace = '';
@@ -107,7 +107,7 @@ export function createBuddy(scene, rexM) {
     let pose = me.act;
     if (c.dive) return under(dt, c); if (swim.on) { swim.on = false; mv.jump('swim'); const rx = cos(c.yaw), rz = -sin(c.yaw), at = q => lakePt(.48, .85 * q), dx = q => { const v = at(q); return (v.x - rex.x) * rx + (v.z - rex.z) * rz; }, k = dx(1) * me.side >= dx(-1) * me.side ? 1 : -1, a = at(k); me.side = k; me.pop = 1.4; p.set(a.x, LK.wl - FLOAT - 1.7, a.z); me.act = 'swim'; c.splash(p.x, p.z, .9); mv.setFace('laugh'); me.wait = 1; }
     g.rotation.x = (g.rotation.x - tilt.x) * exp(-dt * 6); g.rotation.z = (g.rotation.z - tilt.z) * exp(-dt * 6);
-    const here = zone(p.x, p.z), fy = here === 'lake' || footY(p.x, p.z) > 0 ? slope() : 0, afloat = fy < LK.wl - FLOAT - .02;
+    RISE.y = p.y; RISE.who = 't'; const here = zone(p.x, p.z), fy = here === 'lake' || c.trip || footY(p.x, p.z) > 0 ? slope() : 0, afloat = fy < LK.wl - FLOAT - .02;
     if (c.trip) { me.zz = me.dread = 0; me.act = pose = c.trip.at && !me.tw && c.trip.pose || 'stand'; me.hold = me.wait = 0; me.seen = st; me.echo = false; me.dining = false; me.look = null; me.goal = null; route = []; me.to = null; } else if (!c.tag) {
       if (c.lead && !me.led) { mv.jolt(.45); mv.setFace('excited'); me.hold = me.wait = jam.rest = jam.pause = 0; if (me.to) stop(); } me.led = c.lead;   // ชวนแล้วออกเดินทันที ไม่ค้างท่าเดิม
       if (c.meal && !me.fed0) { mv.jolt(.5); mv.setFace('excited'); me.hold = me.wait = jam.rest = jam.pause = 0; } me.fed0 = !!c.meal;   // ได้กลิ่นอาหารก็เดินมาเลย
@@ -156,7 +156,7 @@ export function createBuddy(scene, rexM) {
     g.rotation.y = me.yaw; me.afloat = afloat; { const sink = 1.8 * sm(.35, 1.3, dunk) - .12 * sm(0, .25, dunk) * (1 - sm(.25, .5, dunk)), ty = max(fy, LK.wl - FLOAT + .03 * sin(performance.now() * .0017)) - sink + (me.lift || 0); p.y += (ty - p.y) * (1 - exp(-dt * (dunk ? 14 : me.pop > 0 ? 3.2 : afloat ? 4 : 14)));
       if ((me.pop = max(0, (me.pop || 0) - dt)) && !dunk) g.rotation.x = -.5 * sin(PI * me.pop / 1.4);
       // ปักหัวดำตามน้องส้ม: เงยสูดหายใจ แล้วหัวลง ก้นกับหางชี้ขึ้น จมหายไปพร้อมละอองน้ำ
-      if (dunk) { g.rotation.x = -.2 * sm(0, .22, dunk) * (1 - sm(.22, .45, dunk)) + .95 * sm(.28, .8, dunk) * (1 - .35 * sm(1.1, 1.6, dunk)); if (dunk > .55 && !me.dunked) { me.dunked = true; const f = me.fwd(); c.splash(p.x + f.x * .7, p.z + f.z * .7, 1); c.ripple(p.x, p.z, 1); } } else me.dunked = false; { if (here !== 'lake') tilt.wx = tilt.wz = 0; const k = 1 - exp(-dt * 9); tilt.x += (tilt.wx - tilt.x) * k; tilt.z += (tilt.wz - tilt.z) * k; g.rotation.x += tilt.x; g.rotation.z += tilt.z; } if (here === 'lake' && p.y < LK.wl - .05 && (me.v > .25 || afloat) && (me.rip = (me.rip || 0) - dt) < 0) { me.rip = .7 + random() * .6; c.ripple(p.x, p.z, .5); } }
+      if (dunk) { g.rotation.x = -.2 * sm(0, .22, dunk) * (1 - sm(.22, .45, dunk)) + .95 * sm(.28, .8, dunk) * (1 - .35 * sm(1.1, 1.6, dunk)); if (dunk > .55 && !me.dunked) { me.dunked = true; const f = me.fwd(); c.splash(p.x + f.x * .7, p.z + f.z * .7, 1); c.ripple(p.x, p.z, 1); } } else me.dunked = false; { if (here !== 'lake' && !c.trip) tilt.wx = tilt.wz = 0; const k = 1 - exp(-dt * 9); tilt.x += (tilt.wx - tilt.x) * k; tilt.z += (tilt.wz - tilt.z) * k; g.rotation.x += tilt.x; g.rotation.z += tilt.z; } if (here === 'lake' && p.y < LK.wl - .05 && (me.v > .25 || afloat) && (me.rip = (me.rip || 0) - dt) < 0) { me.rip = .7 + random() * .6; c.ripple(p.x, p.z, .5); } }
     if (here === 'cave') { const [a, b] = toCave(p.x, p.z), v = fromCave(clamp(a, -1.2, 1.2), max(b, -1.5)); if (b < 1.9) { p.x += (v.x - p.x) * min(1, dt * 8); p.z += (v.z - p.z) * min(1, dt * 8); } }
     // เลือกท่าตามความเร็ว แล้วเร่งจังหวะขาให้เท้าไม่ไถล
     const turning = abs(me.w) > .35; let mode = afloat ? 'swim' : me.v > .7 && jam.gs > (mv.now === 'chase' ? .95 : 1.15) ? 'chase' : jam.gs > (jam.pause > 0 || jam.rest > 0 && !me.to ? .3 : c.tag && !me.to ? .4 : mv.now === 'walk' || mv.now === 'chase' ? .1 : .16) || turning && !(me.fear && me.shock > 0) ? 'walk' : pose;
