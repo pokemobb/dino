@@ -1,7 +1,7 @@
 // ใต้น้ำ: พื้นทรายปนโคลน ลายแสงระยิบ สาหร่าย ปลาเป็นฝูง ฟองอากาศ (ฉากแยก สลับตอนดำลงไป)
 import * as THREE from 'three';
-import { LK } from './lake.js?v=1798164258';
-import { createRuins } from './under2.js?v=1798164258';
+import { LK } from './lake.js?v=1798168161';
+import { createRuins } from './under2.js?v=1798168161';
 const { sin, cos, PI, exp, min, max, hypot, atan2, abs, random, sqrt, pow } = Math;
 export const TOP = 6.6;
 export const CAU = `uniform float uCa,uCt; varying vec3 vCw;

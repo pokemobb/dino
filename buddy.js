@@ -1,10 +1,10 @@
 // เพื่อนของน้อง: ไทรเซราทอปส์ตัวเล็ก เดินเล่นข้าง ๆ เลียนแบบอารมณ์น้อง และวิ่งไล่จับกัน
 import * as THREE from 'three';
-import { createTri } from './tri.js?v=1798164258';
-import { createMover } from './tri-move.js?v=1798164258';
-import { createFlow } from './flow.js?v=1798164258';
-import { FEED, CAVE, fromCave, toCave, inside, around } from './home.js?v=1798164258';
-import { lakePt, footY, nearLake, shoreQ, AX, LK, RISE, GATES as GATE } from './lake.js?v=1798164258';
+import { createTri } from './tri.js?v=1798168161';
+import { createMover } from './tri-move.js?v=1798168161';
+import { createFlow } from './flow.js?v=1798168161';
+import { FEED, CAVE, fromCave, toCave, inside, around } from './home.js?v=1798168161';
+import { lakePt, footY, nearLake, shoreQ, AX, LK, RISE, GATES as GATE } from './lake.js?v=1798168161';
 const { sin, cos, min, max, abs, exp, hypot, atan2, PI, random } = Math, clamp = (v, a, b) => min(max(v, a), b), pick = a => a[random() * a.length | 0], angTo = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 export const SIZE = .8, WALK = .62 * SIZE, RUN = 2.15 * SIZE;
 

@@ -1,6 +1,6 @@
 // ท่าทางน้องฟ้า: ตารางท่า + สปริงประจำข้อ จึงต่อกันลื่นทุกคู่ เท้าวางพื้นด้วยการแก้สมการข้อต่อ
 import * as THREE from 'three';
-import { createLimber } from './limber.js?v=1798164258';
+import { createLimber } from './limber.js?v=1798168161';
 const { sin, cos, PI, exp, min, max, atan2, acos, hypot } = Math, TAU = PI * 2;
 const clamp = (v, a = 0, b = 1) => min(max(v, a), b), sm = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 const hump = (a, b, c, d, t) => sm(a, b, t) * (1 - sm(c, d, t)), wob = (t, s = 0) => .5 * sin(t * 1.13 + s) + .3 * sin(t * 2.07 + s * 2.3) + .2 * sin(t * 3.31 + s * 4.1);

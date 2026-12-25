@@ -1,33 +1,35 @@
-import { createLurker } from './lurker.js?v=1798164258';
-import { createGiant } from './giant.js?v=1798164258';
+import { createLurker } from './lurker.js?v=1798168161';
+import { createGiant } from './giant.js?v=1798168161';
 import * as THREE from 'three';
-import { createLimber } from './limber.js?v=1798164258';
-import { FORM } from './tri-move.js?v=1798164258';
+import { createLimber } from './limber.js?v=1798168161';
+import { FORM } from './tri-move.js?v=1798168161';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { createRex } from './rex.js?v=1798164258';
-import { createGarden } from './garden.js?v=1798164258';
-import { CAVE, FEED, toCave, fromCave, inside, around, loopAt, loopNear } from './home.js?v=1798164258';
-import { createLens } from './post.js?v=1798164258';
-import { createFlow, createGlide } from './flow.js?v=1798164258';
-import { createSoft } from './soft.js?v=1798164258';
-import { createTrip, tripAt, tripS, place, LEN, HEAD, poolSpec, FALL, POND } from './trip.js?v=1798164258';
-import { PH } from './photo.js?v=1798164258';
-import { LK, AX, shoreQ, along, lakePt, footY, nearLake, moveLake, GATES, RISE } from './lake.js?v=1798164258';
-import { RIDE, rise, riv, slideZ, slideY, SLE, DOCK, LANDS } from './links.js?v=1798164258';
-import { playRise, TREE, LIFT, CLIMB, ROUTE, HILL, LEDGE, FOOT, HIDES } from './play.js?v=1798164258';
-import { caustic, wet, TOP } from './under.js?v=1798164258';
-import { createJoints } from './fishjoint.js?v=1798164258';
-import { createButterfly } from './butterfly.js?v=1798164258';
-import { createSound } from './sound.js?v=1798164258';
-import { createBuddy, createRoller } from './buddy.js?v=1798164258';
-import { createPal } from './fah-pal.js?v=1798164258';
-import { TRIO, AFTER, FCALL } from './fah-talk.js?v=1798164258';
-import { createEvents } from './events.js?v=1798164258';
-import { TOPICS, RECALL, NOANS, GREET, RPS, RIDDLE, RIDL, HAND, DANCE, STORY, ACT as LACT } from './asks.js?v=1798164258';
-import { ASKS, PLAY, POKE, DAY, DAILY, DEED, CHATS, REPLY, SOLO } from './talk.js?v=1798164258';
+import { createRex } from './rex.js?v=1798168161';
+import { loadBodies } from './geo.js?v=1798168161';
+import { createGarden } from './garden.js?v=1798168161';
+import { CAVE, FEED, toCave, fromCave, inside, around, loopAt, loopNear } from './home.js?v=1798168161';
+import { createLens } from './post.js?v=1798168161';
+import { createFlow, createGlide } from './flow.js?v=1798168161';
+import { createSoft } from './soft.js?v=1798168161';
+import { createTrip, tripAt, tripS, place, LEN, HEAD, poolSpec, FALL, POND } from './trip.js?v=1798168161';
+import { PH } from './photo.js?v=1798168161';
+import { LK, AX, shoreQ, along, lakePt, footY, nearLake, moveLake, GATES, RISE } from './lake.js?v=1798168161';
+import { RIDE, rise, riv, slideZ, slideY, SLE, DOCK, LANDS } from './links.js?v=1798168161';
+import { playRise, TREE, LIFT, CLIMB, ROUTE, HILL, LEDGE, FOOT, HIDES } from './play.js?v=1798168161';
+import { caustic, wet, TOP } from './under.js?v=1798168161';
+import { createJoints } from './fishjoint.js?v=1798168161';
+import { createButterfly } from './butterfly.js?v=1798168161';
+import { createSound } from './sound.js?v=1798168161';
+import { createBuddy, createRoller } from './buddy.js?v=1798168161';
+import { createPal } from './fah-pal.js?v=1798168161';
+import { TRIO, AFTER, FCALL } from './fah-talk.js?v=1798168161';
+import { createEvents } from './events.js?v=1798168161';
+import { TOPICS, RECALL, NOANS, GREET, RPS, RIDDLE, RIDL, HAND, DANCE, STORY, ACT as LACT } from './asks.js?v=1798168161';
+import { ASKS, PLAY, POKE, DAY, DAILY, DEED, CHATS, REPLY, SOLO } from './talk.js?v=1798168161';
 
 const $ = s => document.querySelector(s), { sin, cos, min, max, PI, abs, exp } = Math;
 const clamp = (v, a, b) => min(max(v, a), b), pick = a => a[Math.floor(Math.random() * a.length)];
+const bodies = loadBodies();
 await new Promise(r => setTimeout(r, 60));   // ให้หน้าโหลดขึ้นก่อนปั้นโมเดล
 
 /* ---------- บันทึก + ค่าสถานะ (ลดตามเวลาจริงแม้ปิดแอป) ---------- */
@@ -59,7 +61,7 @@ let env = 1;
 const sun = new THREE.DirectionalLight('#fff0d6', 3.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .03; sun.shadow.radius = 4;
 Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 36 });
 const SDV = new THREE.Vector3(), DAYC = new THREE.Color('#fffaf2'); const hemi = new THREE.HemisphereLight('#b9c8c2', '#3d3425', .6); const rim = new THREE.DirectionalLight('#ffcf8c', 1.6), fill = new THREE.DirectionalLight('#eef2f6', .55), lens = createLens(R); scene.add(sun, sun.target, hemi, rim, rim.target, fill, fill.target);
-const soft3 = createSoft(R), garden = await createGarden(scene, soft3), rex = createRex({ detail: .026 }); scene.add(rex.group);
+const soft3 = createSoft(R), garden = await createGarden(scene, soft3), bodyOk = await bodies, rex = createRex({ detail: .026 }); scene.add(rex.group);
 const G = rex.group, B = rex.bones, rollR = createRoller(G, -1, .55, [['spine', .16], ['chest', .18], ['neck', .1], ['neck2', .1], ['head', .1]].filter(q => rex.bones[q[0]]).map(([n, w]) => [rex.bones[n], w]), rex.tail.slice(0, 5).map(q => [rex.bones[q.n], .2])); rex.group.traverse(o => { if (o.isSkinnedMesh) for (const m of [].concat(o.material)) if (!m.userData.wet) { m.userData.wet = 1; wet(m); } });
 
 const buddy = createBuddy(scene, rex); buddy.g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial && !m.userData.wet) { m.userData.wet = 1; const k = m.customProgramCacheKey(); wet(m); m.customProgramCacheKey = () => 'wet' + k; } });   // เพื่อนไทรเซราทอปส์
@@ -1462,7 +1464,7 @@ const compileFor = L => { R.setRenderTarget(lens.full); R.compile({ traverse(f) 
 const CALL = [[['r', 'น้อง ๆ วันนี้ไปเที่ยวกันไหม', 'play', 'excited'], ['f', 'ไป! นู๋อยากไปผจญภัย', 'happy', 'excited', 'hop'], ['t', 'พี่ดูทางให้ เดินไปด้วยกันนะ', 'yeah', 'smile']], [['f', 'พี่ส้ม พี่เขียว นู๋อยากไปเที่ยวอีก', 'play', 'excited', 'hop'], ['t', 'พักหายเหนื่อยแล้ว ไปสิ', 'happy', 'smile'], ['r', 'ตามพี่มาเลย!', 'yeah', 'excited']], [['t', 'ลมเย็นดี เหมาะกับออกเดินทางนะ', 'nice', 'smile'], ['r', 'งั้นไปกันเลย น้องฟ้าพร้อมไหม', 'yeah', 'excited'], ['f', 'พร้อมตั้งแต่ตื่นแล้ว!', 'laugh', 'laugh', 'hop']]];
 function tripReady(dt) {
   if (!$('#start').hidden && WARM.t < 1.5) { WARM.t += dt; return; } const calm = st !== 'swim' && !dv.on, ms = TR.want ? 16 : slow > 18 ? 3 : calm ? 5 : 2; WARM.n++;
-  if (!TR.W) { TR.W = createTrip({ scene, world: garden.world, kit: garden.kit, rockM: garden.home.cave.children[0].material }); return; } if (!TR.W.ready) { TR.W.build(ms); if (WARM.n % 2 === 0) warmUp(2); return; } if (TR.W.WQ.length || WARM.dark.length) { warmUp(ms); return; } if (!garden.under.ruins()) { garden.under.make(); return; }
+  if (!WARM.long && !TR.want) return; if (!TR.W) { TR.W = createTrip({ scene, world: garden.world, kit: garden.kit, rockM: garden.home.cave.children[0].material }); return; } if (!TR.W.ready) { TR.W.build(ms); if (WARM.n % 2 === 0) warmUp(2); return; } if (TR.W.WQ.length || WARM.dark.length) { warmUp(ms); return; } if (!garden.under.ruins()) { garden.under.make(); return; }
   if (TR.want) { if (!talk.on) tripGo(); return; } if (!$('#start').hidden || window.dino?.stay) return;
   // เล่นที่บ้านสักพักแล้วชวนกันไปเอง
   const ok = st === 'idle' && !talk.on && !queue.length && !route.length && !day.on && !dish && !meal.on && !tag.on && !chase.on && !lead.on && !boss.on && !giant.on && !S.sleep && !toBed && !inWater() && !inCave() && !dv.on && !dv.plan?.length && !hungry() && S.energy > 30 && scare.t <= 0 && !hid.ph;
@@ -1572,6 +1574,6 @@ R.setAnimationLoop(now => { const raw = now - last, dt = clamp(raw / 1000, .004,
 // ปิดหรือรีเฟรชหน้า: คืนหน่วยความจำให้หมด ไม่งั้นของเก่าสะสมจนภาพกระตุก
 addEventListener('pagehide', () => { save(); R.setAnimationLoop(null); snd.close(); safe(() => { scene.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose?.(); } }); scene.clear(); R.dispose(); R.forceContextLoss(); }); });
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
-ui(); $('#load').classList.add('off'); intro(!S.seen);
+ui(); $('#load').classList.add('off'); intro(!S.seen); setTimeout(() => loadBodies('long').then(() => WARM.long = 1), 900);
 const setForm = v => { FORM.k = v; if (!v) { B.head.scale.setScalar(1); rex.tail.forEach(q => B[q.n].position.copy(rex.restPos[q.n])); } DUR.roar = v ? 2.6 : 1.8; CUES.roar[0][0] = v ? .46 : ROAR0; }, ROAR0 = CUES.roar[0][0]; setForm(new URLSearchParams(location.search).get('form') === '0' ? 0 : 1);
 if (location.hostname === 'localhost') window.dino = { limb, TR, CROWNS, crownOf, tripGo, tripAt, tripS, plan, mem, asked, miss, LIFE, nextTalk, surf, flop, giant, boss, ev, ask, poke, giveWay, seek, snack, day, front, meet, fruits, set fruity(v) { fruity = v; }, hug, voice, setForm, rex, buddy, fah, tag, talk, lead, vo, chat, loopT: () => { loopNext = true; perform('tag'); }, get hay() { return hay; }, rollR, doze2, nose, keep, splashy, mumble, meal, meat, TUP, EB, B, nap, scare, startChase, gj, dv, garden, bf, chase, SNOUT, tk, due, WHEN, hid, lurker, soft3, fc, get route() { return route; }, inCave, feed, tap, get dish() { return dish; }, dbg: () => [gw, plant, vel, phase % 6.283, wtS()],  snd, CUES, POSES, DUR, perform, R, cam, scene, S, act, step, view, G, go, render: draw, lens, get st() { return st; }, get T() { return T; }, get q() { return queue; }, W3 };

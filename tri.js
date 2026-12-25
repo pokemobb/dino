@@ -1,7 +1,8 @@
 // น้องไทรเซราทอปส์: ปั้นด้วยสมการระยะ (SDF) แบบเดียวกับ rex.js
 // หน่วย: วัดจากภาพด้านข้าง 100px = 1, หันหน้าไปทาง +z, พื้นคือ y=0
 import * as THREE from 'three';
-import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798164258';
+import { baked } from './geo.js?v=1798168161';
+import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798168161';
 
 const { sqrt, min, max, exp, abs, sin, cos, PI } = Math;
 const hypot = (a, b = 0, c = 0) => sqrt(a * a + b * b + c * c);
@@ -124,7 +125,7 @@ function polygonize(h) {
 const CORE = BONES.map((b, i) => /^(hips|spine|chest|neck|tail)/.test(b[0]) ? i : -1).filter(i => i >= 0), AXS = []; { let q = 0; for (let i = 0; i < AXIS.length - 1; i++) { const a = AXIS[i].slice(1), e = AXIS[i + 1].slice(1), d = [e[0] - a[0], e[1] - a[1]], l = hypot(...d); const tail = AXIS[i][1] !== undefined && i < NT; AXS.push({ b: BI[i < NT ? 'tail' + (NT - i) : i === NT ? 'hips' : AXIS[i][0]], a, d, l, l2: l * l, s: q, m: q + l / 2 }); q += l; } }
 const cache = {};
 function buildGeometry(h) {
-  if (cache[h]) return cache[h];
+  if (cache[h] ||= baked('tri' + h)) return cache[h];
   const { pos, nor, idx } = polygonize(h), N = pos.length / 3, si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), part = new Float32Array(N * 4);
   for (let v = 0; v < N; v++) {
     const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2], w = new Float32Array(BONES.length), ds = prims.map(p => dPrim(x, y, z, p)), fd = z > .2 && y > 1.1 ? dFrill(x, y, z) : 9, m = min(fd, ...ds);

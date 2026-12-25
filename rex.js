@@ -1,6 +1,7 @@
 // น้องทีเร็กซ์: ปั้นด้วยสมการระยะ (SDF) แล้วแปลงเป็นผิวเดียวไร้รอยต่อ มีกระดูกให้ขยับ
 // หน่วย: วัดจากภาพต้นแบบ 100px = 1, หันหน้าไปทาง +z, พื้นคือ y=0
 import * as THREE from 'three';
+import { baked } from './geo.js?v=1798168161';
 
 const { hypot, min, max, exp, sqrt } = Math;
 const clamp = (v, a, b) => min(max(v, a), b);
@@ -155,7 +156,7 @@ function polygonize(h) {
 }
 
 const geoCache = {};
-const buildGeometry = h => geoCache[h] ||= makeGeometry(h);
+const buildGeometry = h => geoCache[h] ||= baked('rex' + h) || makeGeometry(h);
 function makeGeometry(h) {
   const { pos, nor, idx } = polygonize(h), N = pos.length / 3;
   const si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), part = new Float32Array(N * 3);

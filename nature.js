@@ -1,11 +1,10 @@
 // ธรรมชาติของฉากเดินทาง: พื้นกรวดทรายนูน หินผิวจริง ลมพัดเป็นระลอก ทะเลซัดเข้าออก แสงลอดใบไม้ (ลายหิน กรวด ทราย พรรณไม้ จากตู้ปลาของเราเอง)
 import * as THREE from 'three';
-import { WU, AIR } from './world.js?v=1798164258';
+import { WU, AIR } from './world.js?v=1798168161';
 const { sin, cos, PI, max, min, abs } = Math, TAU = PI * 2;
 export const T = {};
 const tx = (n, wrap) => { const t = new THREE.TextureLoader().load(new URL('./tex/tank_' + n, import.meta.url).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (wrap) t.wrapS = t.wrapT = wrap; return t; };
 export const loadTank = () => { if (T.grav) return T; const r = THREE.RepeatWrapping, m = THREE.MirroredRepeatWrapping; T.grav = tx('mixriver.jpg', r); T.sand = tx('coarsesand.jpg', r); T.slate = tx('crushslate.jpg', r); T.blue = tx('wornblue.jpg', m); T.dragon = tx('dragon.jpg', m); T.algae = tx('algae.jpg', m); T.seiryu = tx('wetseiryu.jpg', m); T.plants = tx('plants.webp'); return T; };
-loadTank();
 const HD = 1.84, AXS = `const vec2 ALO=vec2(${sin(HD).toFixed(5)},${cos(HD).toFixed(5)}),SEA=vec2(${sin(HD + PI / 2).toFixed(5)},${cos(HD + PI / 2).toFixed(5)});`;
 const UN = 'uniform float wT,wN; uniform sampler2D tW;';
 // ลม: ระลอกใหญ่วิ่งผ่านทุ่ง บวกการสั่นเล็ก ๆ

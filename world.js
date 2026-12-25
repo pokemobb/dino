@@ -1,7 +1,7 @@
 // โลกกว้างรอบลานน้อง: ท้องฟ้า เทือกเขา หุบเขา ทะเลสาบ น้ำตก ซากโบราณ ฝูงคอยาว เทอโรซอร์
 import * as THREE from 'three';
-import { PH } from './photo.js?v=1798164258';
-import { toCave } from './home.js?v=1798164258';
+import { PH } from './photo.js?v=1798168161';
+import { toCave } from './home.js?v=1798168161';
 const { sin, cos, PI, max, min, abs, hypot, floor, exp, atan2, sqrt } = Math, TAU = PI * 2;
 const sm = (a, b, v) => { const k = min(1, max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k;
 export const VIEW = -.35;   // มุมกล้องหลักที่เห็นวิวเต็ม

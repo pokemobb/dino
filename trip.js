@@ -1,11 +1,11 @@
 // เส้นทางเดินทาง: ป่า ทุ่งดอกไม้ บ้านต้นไม้ น้ำตก ถ้ำคริสตัล ชายหาด เนินดูดาว แล้ววนกลับป่าบ้านเรา ทุกฉากอยู่บนผืนดินเดียวกัน เดินต่อกันได้จริง
 import * as THREE from 'three';
-import { bed, poolQ } from './lake.js?v=1798164258';
-import { createLinks, carve, riv } from './links.js?v=1798164258';
-import { createPlay, landform, keepOut } from './play.js?v=1798164258';
-import { PH } from './photo.js?v=1798164258';
-import { WU, AIR, worldH } from './world.js?v=1798164258';
-import { loadTank, sway, groundMat, stoneMat, pebGeo, cardGeo, cardMat, cellUV, seaMat, seaAttr, calmFrag, canopy, drift, shafts, fallFrag } from './nature.js?v=1798164258';
+import { bed, poolQ } from './lake.js?v=1798168161';
+import { createLinks, carve, riv } from './links.js?v=1798168161';
+import { createPlay, landform, keepOut } from './play.js?v=1798168161';
+import { PH } from './photo.js?v=1798168161';
+import { WU, AIR, worldH } from './world.js?v=1798168161';
+import { loadTank, sway, groundMat, stoneMat, pebGeo, cardGeo, cardMat, cellUV, seaMat, seaAttr, calmFrag, canopy, drift, shafts, fallFrag } from './nature.js?v=1798168161';
 const { sin, cos, PI, max, min, abs, hypot, sqrt, floor, exp } = Math, TAU = PI * 2;
 const run = g => { let r; do r = g.next(); while (!r.done); return r.value; };   // ทำงานทยอยให้จบในครั้งเดียว
 let sd = 9; const R = (a = 0, b = 1) => (sd = sd * 16807 % 2147483647, a + (b - a) * sd / 2147483647);

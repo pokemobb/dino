@@ -1,6 +1,7 @@
 // ไดโนเสาร์คอยาว ปั้นตามภาพอ้างอิง: หัวโต ตาโต คอโค้ง ท้องกลม ขาป้อม หลังเขียวเข้มลายจาง ท้องครีม
 import * as THREE from 'three';
-import { skinTexture } from './rex.js?v=1798164258';
+import { baked } from './geo.js?v=1798168161';
+import { skinTexture } from './rex.js?v=1798168161';
 const { hypot, min, max, exp, abs, sin, cos, PI } = Math, clamp = (v, a, b) => min(max(v, a), b), ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const prims = [], ell = (b, c, r, k) => prims.push({ b, k, c, r }), cone = (b, a, ra, e, rb, k) => prims.push({ b, k, a, ra, e, rb });
 // สัดส่วนวัดจากภาพแบบ (สูงรวม 2.95): หลังโค้งสูง 1.78 พุง .51 ตัวกว้าง 1.4 หัวยาว 1.0
@@ -66,7 +67,7 @@ function eyeMat(uni) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.45)*eEm+diffuseColor.rgb*.10;'); };
   return m;
 }
-let GEO = null, MAT = null; export const longGeo = function* (h = .03) { return GEO ||= yield* build(h); };
+let GEO = null, MAT = null; export const longGeo = function* (h = .03) { return GEO ||= baked('long' + h) || (yield* build(h)); };
 export function longneck() {
   const group = new THREE.Group(), B = {}, rest = {}; for (const [n, par, p] of B0) { const b = B[n] = new THREE.Bone(), q = par ? rest[par] : [0, 0, 0]; rest[n] = p; b.name = n; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); (par ? B[par] : group).add(b); } group.updateMatrixWorld(true);
   const mesh = new THREE.SkinnedMesh(GEO, MAT ||= skin()); mesh.castShadow = mesh.receiveShadow = true; group.add(mesh); mesh.bind(new THREE.Skeleton(B0.map(b => B[b[0]])));

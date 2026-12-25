@@ -1,7 +1,8 @@
 // น้องฟ้า: แร็ปเตอร์ตัวน้อย ปั้นด้วยวิธีเดียวกับน้องส้ม ใช้ผิวเกล็ดและลูกตาชุดเดียวกัน
 // สร้างจากสคริปต์: ส่วนคณิต/แปลงผิว/ลูกตา ยกมาจาก rex.js
 import * as THREE from 'three';
-import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798164258';
+import { baked } from './geo.js?v=1798168161';
+import { skinTexture, tongueMaterial, tongueShape } from './rex.js?v=1798168161';
 const { hypot, min, max, exp, abs } = Math;
 const clamp = (v, a, b) => min(max(v, a), b);
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -236,7 +237,7 @@ export const FAH = { blue: { base: '#647f8a', dark: '#22343f', cream: '#dccfae',
 export function createFah({ detail = .02, look = 'blue' } = {}) {
   const C = FAH[look], cols = { base: new THREE.Color(C.base), dark: new THREE.Color(C.dark), cream: new THREE.Color(C.cream), mouth: new THREE.Color('#9a5450') }, group = new THREE.Group();
   const bones = {}, rest = {}; for (const [n, par, p] of BONES) { const b = bones[n] = new THREE.Bone(), q = par ? rest[par] : [0, 0, 0]; b.name = n; rest[n] = p; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); (par ? bones[par] : group).add(b); } group.updateMatrixWorld(true);
-  const mesh = new THREE.SkinnedMesh(GEO ||= build(detail), skin(cols)); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; group.add(mesh); mesh.bind(new THREE.Skeleton(BONES.map(b => bones[b[0]])));
+  const mesh = new THREE.SkinnedMesh(GEO ||= baked('fah' + detail) || build(detail), skin(cols)); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; group.add(mesh); mesh.bind(new THREE.Skeleton(BONES.map(b => bones[b[0]])));
   const put = (m, x, y, z, b) => { const o = rest[b]; m.position.set(x - o[0], y - o[1], z - o[2]); m.castShadow = true; bones[b].add(m); return m; }, up = [], low = [];
   const ivory = new THREE.MeshStandardMaterial({ color: '#eadcb8', roughness: .35 }), horn = new THREE.MeshStandardMaterial({ color: '#4b4a4c', roughness: .4 });
   const spike = (r, h, bend = 0) => { const g = new THREE.LatheGeometry([[0, -.25], [.8, -.2], [1, 0], [.88, .3], [.64, .62], [.36, .88], [.12, .985], [0, 1]].map(([a, b]) => new THREE.Vector2(a * r, b * h)), 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = max(0, p.getY(i) / h); p.setZ(i, p.getZ(i) + bend * k * k); } g.computeVertexNormals(); return g; };

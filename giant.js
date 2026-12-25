@@ -1,8 +1,8 @@
 // ไดโนตัวใหญ่ทรงเดียวกับน้องส้ม เดินผ่านหลังถ้ำตอนทุกคนซ่อนอยู่ข้างใน
 // เท้าวางตรงจุดจริงทุกก้าว (คำนวณข้อเข่าจากตำแหน่งเท้า) จึงไม่ลื่นไถล
 import * as THREE from 'three';
-import { createRex } from './rex.js?v=1798164258';
-import { fromCave } from './home.js?v=1798164258';
+import { createRex } from './rex.js?v=1798168161';
+import { fromCave } from './home.js?v=1798168161';
 const { sin, cos, min, max, PI, sqrt, acos, atan2, abs } = Math, TAU = PI * 2;
 const SC = 4.7, BACK = -14.5, SPAN = 18, SIDE = 1.7, DUTY = .64, A = .25, CYC = 2 * A / DUTY * SC, V = 2.15;   // ขนาด, ห่างหลังถ้ำ, ระยะเดินซ้ายขวา, ระยะต่อรอบก้าว, ความเร็ว
 const L1 = Math.hypot(.4, .05), L2 = Math.hypot(.27, .02), TOE = .26;

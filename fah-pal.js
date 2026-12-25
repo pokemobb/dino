@@ -1,10 +1,10 @@
 // น้องฟ้าในสวน: น้องเล็กขี้สงสัย เดินเล่นรอบ ๆ พี่สองตัว ว่ายน้ำ ดำน้ำ กิน เล่นไล่จับด้วยกัน และเป็นฝ่ายหลบให้เสมอ
 import * as THREE from 'three';
-import { createFah } from './fah.js?v=1798164258';
-import { createMover, ONE } from './fah-move.js?v=1798164258';
-import { FEED, CAVE, fromCave, toCave, inside } from './home.js?v=1798164258';
-import { FSOLO as LINES, FCALL, CLING } from './fah-talk.js?v=1798164258';
-import { lakePt, footY, nearLake, shoreQ, AX, LK, RISE, GATES as GATE } from './lake.js?v=1798164258';
+import { createFah } from './fah.js?v=1798168161';
+import { createMover, ONE } from './fah-move.js?v=1798168161';
+import { FEED, CAVE, fromCave, toCave, inside } from './home.js?v=1798168161';
+import { FSOLO as LINES, FCALL, CLING } from './fah-talk.js?v=1798168161';
+import { lakePt, footY, nearLake, shoreQ, AX, LK, RISE, GATES as GATE } from './lake.js?v=1798168161';
 const { sin, cos, min, max, abs, exp, hypot, atan2, PI, random } = Math, clamp = (v, a, b) => min(max(v, a), b), pick = a => a[random() * a.length | 0], angTo = (a, b) => atan2(sin(b - a), cos(b - a));
 const SC = .8, FLOAT = .66, HIP = .93 * SC, TOP = 6.6, sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, WALK = 1 * SC, RUN = 3.26 * SC, xz = v => [v.x, v.z];
 export function createPal(scene, buddy) {

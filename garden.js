@@ -1,13 +1,13 @@
 // ป่าปลายยุคครีเทเชียส (อ้างอิงพืชจากหมวดหินเฮลล์ครีก ถิ่นของทีเร็กซ์)
 // สนวงศ์ไซเปรส, แปะก๊วย, เพลนทรี (Platanites), ปาล์มใบพัด (Sabalites), หญ้าถอดปล้อง, เฟิร์น, Nilssoniocladus — ยังไม่มีทุ่งหญ้า
 import * as THREE from 'three';
-import { createHome, CAVE, toCave, keep as keepCave } from './home.js?v=1798164258';
-import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1798164258';
-import { createUnder, wet } from './under.js?v=1798164258';
-import { PH, loadPhoto } from './photo.js?v=1798164258';
-import { createWorld, worldH, WU, AIR } from './world.js?v=1798164258';
+import { createHome, CAVE, toCave, keep as keepCave } from './home.js?v=1798168161';
+import { LK, lakeGround, keepLake, createLake, shoreQ } from './lake.js?v=1798168161';
+import { createUnder, wet } from './under.js?v=1798168161';
+import { PH, loadPhoto } from './photo.js?v=1798168161';
+import { createWorld, worldH, WU, AIR } from './world.js?v=1798168161';
 const keep = (x, z) => keepCave(x, z) || keepLake(x, z);
-import { skinTexture } from './rex.js?v=1798164258';
+import { skinTexture } from './rex.js?v=1798168161';
 // หมอกมีทิศทาง: ด้านที่แดดส่องมาสว่างและอุ่นกว่า ด้านตรงข้ามหม่นเย็น (กลางคืนกับใต้น้ำไม่มีแดด)
 const HAZE = `const vec3 GLD=vec3(-.727,.283,-.626); vec3 hazeAt(vec3 f,vec3 d,float k){ float g=max(dot(normalize(d),GLD),0.); return f*mix(vec3(1.),vec3(1.22,1.20,1.16),k*(.7*pow(g,3.)+.6*pow(g,14.))); }`;
 { const C = THREE.ShaderChunk; if (!C.fog_pars_vertex.includes('vFogV')) { C.fog_pars_vertex = C.fog_pars_vertex.replace('varying float vFogDepth;', 'varying float vFogDepth; varying vec3 vFogV;'); C.fog_vertex = C.fog_vertex.replace('vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z; vFogV = mvPosition.xyz;');
@@ -51,7 +51,7 @@ class Bag { constructor() { this.p = []; this.n = []; this.u = []; this.c = []; 
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- ของจากโปรเจกต์ตู้ปลา: หิน ขอนไม้ พืช ผิวดิน (อบเป็นภาพไว้ใน tex/) ---------- */
-const NAMES = ['soil', 'litter', 'mossy', 'stone0', 'stone1', 'leafs', 'fern', 'sprite', 'pinna', 'trident', 'bart', 'mossb', 'moss', 'rock1', 'rock2', 'rock3', 'rock4', 'rock5', 'log1', 'log2', 'log3', 'stump1', 'stump2', 'fish_koi', 'fish_barb', 'fish_rainbow', 'fish_gourami', 'fish_danio', 'fish_cory'];
+const NAMES = ['soil', 'litter', 'leafs', 'fern', 'sprite', 'pinna', 'trident', 'bart', 'mossb', 'moss', 'rock1', 'rock2', 'rock3', 'rock4', 'rock5', 'log1', 'log2', 'log3', 'stump1', 'stump2', 'fish_koi', 'fish_barb', 'fish_rainbow', 'fish_gourami', 'fish_danio', 'fish_cory'];
 const TX = {}, loadAll = () => Promise.all(NAMES.map(async n => { const im = new Image(); im.src = new URL(`./tex/${n}.webp`, import.meta.url).href; await im.decode(); const t = TX[n] = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 6; t.needsUpdate = true; }));
 const sm = (a, b, v) => { const k = min(1, max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 // พื้นเป็นเนินนอกคอก ข้างในราบให้น้องเดิน

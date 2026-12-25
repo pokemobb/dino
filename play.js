@@ -1,7 +1,7 @@
 // ของเล่นตามความลึกของฉาก: รอยเท้ายักษ์ เนินสไลด์ ดงดอกไม้ซ่อนหา ทางเวียนขึ้นยอดไม้ ลิฟต์เชือก โขดหินกระโดดน้ำ ทางลึกในถ้ำ ลูกเต่า ฝูงคอยาวในหุบ
 // พิกัด: x = ระยะตามทาง (s), z = เข้าหากล้อง (ลบ = ลึกเข้าไปในฉาก)
 import * as THREE from 'three';
-import { longneck, longGeo } from './longneck.js?v=1798164258';
+import { longneck, longGeo } from './longneck.js?v=1798168161';
 const { sin, cos, PI, max, min, abs, floor, hypot, atan2, sqrt } = Math, TAU = PI * 2, V3 = (...a) => new THREE.Vector3(...a);
 const sm = (a, b, v) => { const k = min(1, max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 const seg = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, t = min(1, max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return [hypot(x - ax - dx * t, z - az - dz * t), t]; };

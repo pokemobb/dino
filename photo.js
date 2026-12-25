@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 const { sin, cos, PI, min, max } = Math, TAU = PI * 2;
 export const PH = { geo: {} };
-const img = async n => { const im = new Image(); im.src = new URL(`./tex/${n}.jpg`, import.meta.url).href; await im.decode(); return im; };
+const img = async n => { const im = new Image(); im.src = new URL(`./tex/${n}.webp`, import.meta.url).href; await im.decode(); return im; };
 const cvs = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const tex = (c, rep, flip = true) => { const t = new THREE.CanvasTexture(c); t.flipY = flip; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 // ปรับสีทีละจุด (Safari ไม่มี ctx.filter)
