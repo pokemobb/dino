@@ -1,6 +1,6 @@
 // สัตว์ทะเลลึกสามตัว ปั้นตามภาพแบบ: ลีไวอาธานเกราะกระดูก แอมโมไนต์เรืองแสง และปลาม่านแสง (หัวชี้ +z ยาว 1 หน่วย)
 import * as THREE from 'three';
-import { sin, cos, PI, exp, min, max, hypot, atan2, abs, floor, pow, sqrt, n3, TAU, V3, cl, sm, rnd, R, fb, rdg, E4, join, pipe, loft, U, COM, mat, SKN, SKB } from './deep.js?v=1798223344';
+import { sin, cos, PI, exp, min, max, hypot, atan2, abs, floor, pow, sqrt, n3, TAU, V3, cl, sm, rnd, R, fb, rdg, E4, join, pipe, loft, U, COM, mat, SKN, SKB } from './deep.js?v=1798252016';
 import { Spine, Arms, Flippers, Limbs } from './bones.js?v=1798223344';
 const { acos } = Math, sculpt = (b, f) => { const p = b.attributes.position, u = b.attributes.uv; for (let i = 0; i < p.count; i++) p.setXYZ(i, ...f(p.getX(i), p.getY(i), p.getZ(i), u ? u.getX(i) : 0, u ? u.getY(i) : 0)); b.computeVertexNormals(); return b; };
 const basis = (o, d, c) => { const z = d.clone().normalize(), y = z.clone().cross(c).normalize(), x = y.clone().cross(z); return new THREE.Matrix4().makeBasis(x, y, z).setPosition(o); };

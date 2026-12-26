@@ -21,13 +21,13 @@ vec3 h33(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); ret
 float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float cone(vec3 p,vec3 L){ vec3 d=p-L; float r=length(d)+.001, c=dot(d/r,uLD), s=smoothstep(.76,.99,c); return (s*s*.75+.25*smoothstep(.955,.985,c))*smoothstep(.2,1.5,r)/(1.+.030*r*r); }
 vec3 absb(float r){ return exp(-r*vec3(.078,.036,.024)); }
-vec3 haze(vec3 d){ float y=d.y; vec3 a=mix(mix(vec3(.0005,.0024,.0060),vec3(.0014,.0078,.0190),smoothstep(-.6,.10,y)),vec3(.0030,.0180,.0420),smoothstep(.0,.9,y))*uHz, b=mix(mix(vec3(.002,.020,.028),vec3(.010,.068,.080),smoothstep(-.7,.10,y)),vec3(.060,.270,.285),smoothstep(.10,1.,y)); return mix(a,b,uDay); }
+vec3 haze(vec3 d){ float y=d.y; vec3 a=mix(mix(vec3(.0009,.0050,.0110),vec3(.0036,.0205,.0400),smoothstep(-.6,.10,y)),vec3(.0070,.0420,.0760),smoothstep(.0,.9,y))*uHz, b=mix(mix(vec3(.002,.020,.028),vec3(.010,.068,.080),smoothstep(-.7,.10,y)),vec3(.060,.270,.285),smoothstep(.10,1.,y)); return mix(a,b,uDay); }
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
 // แสงไฟหน้าที่ฟุ้งในตะกอนระหว่างทาง
 vec3 beam(vec3 o,vec3 d,float D){ float m=min(D,30.), st=m/6., j=ign(gl_FragCoord.xy); vec3 a=vec3(0.); for(int i=0;i<6;i++){ float s=(float(i)+j)*st; vec3 p=o+d*s; float k=.55+.9*vn(p*.55+vec3(uT*.12,-uT*.05,uT*.07)); a+=(cone(p,uL0)+cone(p,uL1))*k*absb(s+length(p-uL0)*.7); } return a*st*uLI*.0008*vec3(1.,.97,.86); }
-float trn(float D){ return exp(-D*uAir*mix(.052,.046,uDay)); }`;
+float trn(float D){ return exp(-D*uAir*mix(.043,.046,uDay)); }`;
 export const LIT = `vec3 lit(vec3 p,vec3 N,vec3 V,vec3 alb,float gl,float tr){ vec3 c=vec3(0.); for(int i=0;i<2;i++){ vec3 L=i==0?uL0:uL1, l=L-p; float r=length(l); l/=r; float k=cone(p,L), nl=dot(N,l), sp=pow(max(dot(N,normalize(l+V)),0.),mix(10.,160.,gl))*gl*gl*2.2; c+=(alb*(max(nl,0.)+tr*.7*max(-nl,0.)+tr*.15)+sp*step(0.,nl))*k*uLI*vec3(1.,.95,.82)*absb(r*1.25); }
-  vec3 am=mix(vec3(.013,.028,.052),vec3(.10,.40,.44),uDay); c+=alb*am*(.35+.65*(.5+.5*N.y)); float fr=pow(1.-max(dot(N,V),0.),4.); c+=am*fr*(.05+.45*gl);
+  vec3 am=mix(vec3(.030,.066,.105),vec3(.10,.40,.44),uDay); c+=alb*am*(.35+.65*(.5+.5*N.y)); float fr=pow(1.-max(dot(N,V),0.),4.); c+=am*fr*(.05+.45*gl);
   for(int i=0;i<${NB};i++){ vec3 l=uB[i].xyz-p; float r=length(l); l/=r; float nl=dot(N,l); c+=(alb*(.25+.75*max(nl,0.)+tr*.5*max(-nl,0.))+gl*gl*1.6*pow(max(dot(N,normalize(l+V)),0.),mix(10.,120.,gl)))*uBC[i]*uB[i].w/(1.+.22*r*r)*absb(r); } return c; }
 vec3 bmp(vec3 N,float h,float s){ vec3 dx=dFdx(vP),dy=dFdy(vP),a=cross(dy,N),b=cross(N,dx); float e=dot(dx,a); vec3 q=sign(e)*(dFdx(h)*a+dFdy(h)*b); return normalize(abs(e)*N-s*q); }
 vec3 tri(vec3 p,vec3 w){ return texture2D(uTx,p.zy).rgb*w.x+texture2D(uTx,p.xz).rgb*w.y+texture2D(uTx,p.xy).rgb*w.z; }
