@@ -1,6 +1,6 @@
 // ท่าเด่นแบบเต็มตัวของสามพี่น้อง: ง้างช้า → ค้าง → ระเบิดเร็ว → ผ่อนช้า และให้เพื่อนข้าง ๆ ลุ้นตาม
 import * as THREE from 'three';
-import { groundY } from './open-world.js?v=1798386168';
+import { groundY } from './open-world.js?v=1798397634';
 const { sin, cos, min, max, abs, hypot, atan2, exp, PI } = Math, sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 // ช่วงง้าง (วินาที) และความยาวทั้งท่า ตอนถูกไล่จะง้างสั้นลงให้ทันใช้
 const WIND = { r: .82, t: .86, f: 1.25 }, FAST = { r: .34, t: .3, f: .8 }, LEN = { r: 2.9, t: 2.6, f: 2.7 };
