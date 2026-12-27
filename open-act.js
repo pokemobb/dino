@@ -1,10 +1,10 @@
 // ท่าเด่นแบบเต็มตัวของสามพี่น้อง: ง้างช้า → ค้าง → ระเบิดเร็ว → ผ่อนช้า และให้เพื่อนข้าง ๆ ลุ้นตาม
 import * as THREE from 'three';
-import { groundY } from './open-world.js?v=1798399834';
+import { groundY } from './open-world.js?v=1798414508';
 const { sin, cos, min, max, abs, hypot, atan2, exp, PI } = Math, sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 // ช่วงง้าง (วินาที) และความยาวทั้งท่า ตอนถูกไล่จะง้างสั้นลงให้ทันใช้
 const WIND = { r: .82, t: .86, f: 1.25 }, FAST = { r: .34, t: .3, f: .8 }, LEN = { r: 2.9, t: 2.6, f: 2.7 };
-export function createAct({ DN, P, lead, snd, play, wild, fx, toast, jump, chasing, still, view, isle }) {
+export function createAct({ DN, P, lead, snd, play, fx, toast, jump, chasing, still, view, isle }) {
   let A = null; const V = new THREE.Vector3(), turn = (d, x, z) => { d.wyaw = atan2(x - P(d).x, z - P(d).z); };
   const pals = () => DN.filter(d => d !== A?.d && hypot(P(d).x - P(A.d).x, P(d).z - P(A.d).z) < 9 && !d.air && !d.ride && d.sw < .5);
   const free = d => { d.fm = null; d.snap = 0; if (d.k === 'r') { d.mv.roar = -1; } if (d.k === 'f') { d.mv.st.add = null; d.mv.st.sweep = 0; d.mv.st.dig = 0; } if (d.k === 't') { d.mv.lip = 0; d.mv.snap = 0; } };
@@ -18,8 +18,8 @@ export function createAct({ DN, P, lead, snd, play, wild, fx, toast, jump, chasi
   const once = (n, f) => { if (A.ev[n]) return; A.ev[n] = 1; f(); };
   // จังหวะระเบิดแรง
   const burst = () => { const { d, k } = A, p = P(d); A.hit = 1; A.t0 = A.t;
-    if (k === 'r') { fx.roar(p, d.yaw, 1, d.x.bones.head); play.act(d); wild.act(d); for (const e of pals()) A.ev['b' + e.k] = .04 + .05 * hypot(P(e).x - p.x, P(e).z - p.z); }
-    else if (k === 't') { play.act(d); wild.act(d); d.v = 6.5; fx.dust(p, d.yaw + PI, 12, 2.6); fx.kick(.35); fx.buzz(25); fx.say('khiaoGo', { gain: .55 }); }
+    if (k === 'r') { fx.roar(p, d.yaw, 1, d.x.bones.head); play.act(d); for (const e of pals()) A.ev['b' + e.k] = .04 + .05 * hypot(P(e).x - p.x, P(e).z - p.z); }
+    else if (k === 't') { play.act(d); d.v = 6.5; fx.dust(p, d.yaw + PI, 12, 2.6); fx.kick(.35); fx.buzz(25); fx.say('khiaoGo', { gain: .55 }); }
     else { play.act(d, A.look); fx.kick(.12); } };
   return {
     start, stop, get on() { return A; }, get lock() { return !!A && !A.hot && (A.t < A.W + (A.k === 'r' ? A.d.want0 > .2 ? .1 : .95 : 0)) && A.k !== 'f'; },

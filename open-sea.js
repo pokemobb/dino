@@ -1,18 +1,19 @@
 // สัตว์ยักษ์ในทะเลรอบเกาะ: เลวีอาธานพุ่งทะลุผิวน้ำ งูทะเลยักษ์ว่ายเป็นลอนรอบเกาะ และเงายักษ์ใต้น้ำนอกแนวที่ว่ายได้ (ไม่มีเสียงคำราม)
 import * as THREE from 'three';
-import { createSea } from './sea-swim.js?v=1798399834';
+import { createSea } from './sea-swim.js?v=1798414508';
 import { U as DU } from './deep.js?v=1798252016';
-import { groundY, seaR, nightAt } from './open-world.js?v=1798399834';
+import { groundY, seaR, nightAt } from './open-world.js?v=1798414508';
 const { sin, cos, min, max, abs, hypot, atan2, PI, exp } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random(), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }, ang = (a, b) => atan2(sin(b - a), cos(b - a));
-export function createDeep({ scene, P, lead, snd, fx, play, view, toast, isOn }) {
+export function createDeep({ scene, P, lead, snd, fx, play, view, toast, isOn, deepIn = () => null }) {
   const root = new THREE.Group(); scene.add(root); const fogS = { value: new THREE.Color() }, fogD = { value: .006 }, air = { value: 1 };
   const bind = m => { if (!m?.isShaderMaterial || m.userData.fg) return; m.userData.fg = 1; m.uniforms.uFg = fogS; m.uniforms.uFd = fogD; m.uniforms.uAr2 = air; m.fragmentShader = 'uniform vec3 uFg; uniform float uFd,uAr2;\n' + m.fragmentShader.replace(/float t=trn\([^;]*;/, 'float t=exp(-uFd*uFd*D*D);').replace('haze(-V)*(1.-t)+beam(cameraPosition,-V,D)', 'vec3(0.)').replace(/c=c\*t\+em\*sqrt\(t\)/, 'c=c*mix(1.7,2.6,uAr2)+em*1.3').replace('#include <colorspace_fragment>', '#include <tonemapping_fragment>\n#include <colorspace_fragment>\n { float tt=exp(-uFd*uFd*D*D); gl_FragColor.rgb=mix(uFg,gl_FragColor.rgb,tt); }'); m.needsUpdate = true; };
   const mk = (k, S) => { const s = createSea(k, S); s.mesh.traverse(o => { for (const m of [].concat(o.material || [])) bind(m); o.frustumCulled = false; }); root.add(s.mesh); s.steer = { yaw: 0, pitch: 0 }; s.p.set(0, -60, 300); return s; };
   const lev = mk('lev', 38), srp = mk('srp', 46), C = new V3(), J = { t: -1, wait: 14, p: new V3(), yaw: 0, n: 0 }; let sa = PI * .75, seen = 0, ph = 0, ua = 0;
   const G = 6.2, VY = 18.6, VX = 11, big = (x, z, k) => { C.set(x, .1, z); fx.splash(C, 3.2 * k); for (let i = 0; i < 5; i++) play.puff({ x: x + R(-4, 4) * k, y: .4, z: z + R(-4, 4) * k }, 10, { c: '#dfeaf0', up: 11 * k, sp: 5 * k, s: 2.2 * k, g: -9, L: 1.9, o: .6 }); fx.wave?.(C, '#cfe6ee', 20 * k); };
   const force = (s, dt, p, yaw, pitch) => { s.force = { p, y: yaw, x: pitch }; s.update(min(dt, .05)); };
-  return { root, lev, srp, J, breach() { J.wait = 0; }, tick(dt, T, wet, cam) { const l = P(lead()), n = nightAt(cam.position.x, cam.position.z), r = hypot(l.x, l.z);
+  return { root, lev, srp, J, bind, breach() { J.wait = 0; }, tick(dt, T, wet, cam) { const l = P(lead()), n = nightAt(cam.position.x, cam.position.z), r = hypot(l.x, l.z);
       const L0 = DU.uB.value, LC = DU.uBC.value; for (let i = 0; i < L0.length; i++) L0[i].set(0, 9999, 0, 0); DU.uDay.value = wet ? 1 : 1.15 - .45 * n; DU.uHz.value = 1; DU.uLI.value = 0; DU.uKy.value = 1.1; air.value = wet ? 0 : 1; fogD.value = scene.fog.density * (wet ? 1 : .55); fogS.value.copy(scene.fog.color); if (wet) { const c = fogS.value, t = v => { v *= .66; return v * (2.51 * v + .03) / (v * (2.43 * v + .59) + .14); }; c.setRGB(t(c.r * (1 - .90 * n)), t(c.g * (1 - .84 * n)), t(c.b * (1 - .74 * n))); } else fogS.value.lerp(new THREE.Color(.014, .030, .062), n); fogS.value.convertLinearToSRGB();
+      if (deepIn()) { lev.mesh.visible = srp.mesh.visible = false; J.t = -1; J.wait = max(J.wait, 14); return; }
       // งูยักษ์ว่ายวนรอบเกาะ หลังโผล่เป็นลอน อยู่นอกเขตที่ว่ายไปถึงเสมอ
       if (!wet) { const q = seaR(cos(sa), sin(sa)) + 34; sa += dt * 5.2 / q; ph += dt * .85; C.set(cos(sa) * q, -1.2 + 3.1 * sin(ph), sin(sa) * q); force(srp, dt, C.clone(), atan2(-sin(sa), cos(sa)), -.42 * cos(ph)); srp.mesh.visible = cam.position.distanceTo(C) < 260; }
       if (!wet && J.t < 0) { lev.mesh.visible = false; if (isOn() && (J.wait -= dt) < 0) { let best = null; for (let i = 0; i < 24; i++) { const a = view.yaw + PI + R(-.34, .34), d = R(55, 150), x = l.x + sin(a) * d, z = l.z + cos(a) * d, q = hypot(x, z); if (q > seaR(x, z) + 40 && groundY(x, z) < -7) { best = [x, z, a]; break; } } if (!best) { J.wait = 3; return; } const [x, z, a] = best; J.t = 0; J.n = 0; J.yaw = a + PI / 2 * (Math.random() < .5 ? 1 : -1); J.p.set(x - sin(J.yaw) * VX * VY / G, -14, z - cos(J.yaw) * VX * VY / G); lev.act(); } }

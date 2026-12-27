@@ -1,6 +1,6 @@
 // แรงกระแทกของเกาะไดโน: เสียงคำรามซ้อนชั้น คลื่นลมพัดใบไม้ ฝุ่น ใบไม้ร่วง นกแตกฝูง น้ำกระจาย กล้องสะเทือน มือถือสั่น
 import * as THREE from 'three';
-import { groundY, U, M } from './open-world.js?v=1798399834';
+import { groundY, U, M } from './open-world.js?v=1798414508';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, tanh, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random(), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const SP = 30;   // ความเร็วคลื่นเสียงที่วิ่งผ่านป่า (เมตร/วินาที)
 export function createFx({ scene, isle, P, lead, snd, view, cam }) {
@@ -65,7 +65,7 @@ export function createFx({ scene, isle, P, lead, snd, view, cam }) {
       const G = h.clone().set(p.x, groundY(p.x, p.z) + .2, p.z); ring(G, FLAT, { r0: .6 * big, r1: 9 * big, L: .62 * sqrt(big), o: .3, c: '#fff6e2' }); const n = giant ? 30 : 22; if (dry(p.x, p.z)) for (let i = 0; i < n; i++) { const a = i / n * TAU + R(-.1, .1), v = R(6, 9) * sqrt(big), r = .8 * big, x = p.x + sin(a) * r, z = p.z + cos(a) * r; cloud(x, groundY(x, z) + .2, z, sin(a) * v, R(.2, .8), cos(a) * v, R(.8, 1.4) * sqrt(big), R(.7, 1.2), .42, soil(p.x, p.z), 0, 2.1); }
       shed(p, giant ? 1 : .6); flock(p, giant ? 14 : 9, giant ? 50 : 38); me.kick((giant ? .95 : .62) * fall); if (fall > .3) me.buzz(giant ? [90, 40, 160, 40, 120] : [40, 30, 130]); if (!giant) me.hit(.09, .15); },
     // คลื่นพลังสีบนพื้น
-    wave(p, c, r = 8) { h.set(p.x, max(p.y, groundY(p.x, p.z), 0) + .15, p.z); ring(h, FLAT, { r0: .4, r1: r, L: .5 + r * .03, o: .75, c }); ring(h, FLAT, { r0: .2, r1: r * .7, L: .5 + r * .03, o: .5, c: '#ffffff', wait: .08 }); },
+    wave(p, c, r = 8) { h.set(p.x, p.y < -1.2 ? p.y + .7 : max(p.y, groundY(p.x, p.z), 0) + .15, p.z); ring(h, FLAT, { r0: .4, r1: r, L: .5 + r * .03, o: .75, c }); ring(h, FLAT, { r0: .2, r1: r * .7, L: .5 + r * .03, o: .5, c: '#ffffff', wait: .08 }); },
     // ลงน้ำ: วงน้ำสองวง มงกุฎหยดน้ำ และไอน้ำ
     splash(p, k = 1) { h.set(p.x, .05, p.z); ring(h, FLAT, { r0: .3, r1: 2.6 * k, L: 1, o: .6, c: '#eef8f7' }); ring(h, FLAT, { r0: .2, r1: 1.7 * k, L: 1.2, o: .45, c: '#eef8f7', wait: .16 }); const n = 26 * k | 0; for (let i = 0; i < n; i++) { const d = DR[di = (di + 1) % ND], a = i / n * TAU + R(-.2, .2), v = R(1.2, 3) * sqrt(k); d.p.set(p.x + cos(a) * .45, .05, p.z + sin(a) * .45); d.v.set(cos(a) * v, R(2.8, 6.2) * sqrt(k), sin(a) * v); d.t = 0; d.s = R(.03, .085); } for (let i = 0; i < 7 * k; i++) { const a = R(0, TAU); cloud(p.x + cos(a) * .4, .2, p.z + sin(a) * .4, cos(a) * 1.3, R(1, 2.6), sin(a) * 1.3, R(.7, 1.2), R(.5, .8), .5, '#eef6f6', -3); } },
     ripple(p, k = 1) { h.set(p.x, .04, p.z); ring(h, FLAT, { r0: .25, r1: 1.5 * k, L: .9, o: .38, c: '#eef8f7' }); }, flock, shed,

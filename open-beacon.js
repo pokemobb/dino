@@ -1,7 +1,7 @@
 // จุดสังเกตชิ้นส่วน: ลำแสงอ่อนพุ่งพ้นยอดไม้ให้เห็นจากไกล วงแสงกะพริบที่ตัวชิ้น เข้าใกล้แล้วสว่างขึ้นพร้อมเสียงติ๊งถี่ขึ้น
 import * as THREE from 'three';
-import { SETS } from './open-gear.js?v=1798399834';
-import { inCave, ZONES } from './open-world.js?v=1798399834';
+import { SETS } from './open-gear.js?v=1798414508';
+import { inCave, ZONES as LAND, SEAS } from './open-world.js?v=1798414508';
 const { min, max, sin, hypot, exp, PI } = Math, sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
 export function createBeacon({ scene, find, P, lead, play, snd }) {
@@ -15,7 +15,7 @@ export function createBeacon({ scene, find, P, lead, play, snd }) {
       fragmentShader: 'varying vec2 p; uniform vec3 uC; uniform float uA,uT; void main(){ float r=length(p), f=fract(uT*.55), g=exp(-r*r*7.)*.75+exp(-r*r*60.)*.9, ring=exp(-pow((r-f*.92)*16.,2.))*(1.-f)*.7, st=(exp(-abs(p.x)*34.)*exp(-abs(p.y)*3.6)+exp(-abs(p.y)*34.)*exp(-abs(p.x)*3.6))*.55; float a=(g+ring+st)*uA*smoothstep(1.,.75,r); gl_FragColor=vec4(mix(uC,vec3(1.),exp(-r*r*22.)*.8)*a*1.15,min(1.,a*.5));\n#include <colorspace_fragment>\n}' }));
     const g = new THREE.Mesh(beamG, b.material.clone()); g.material.depthTest = false; for (const k of ['uC', 'uT', 'uH']) g.material.uniforms[k] = u[k]; g.material.uniforms.uA = { value: 0 }; g.frustumCulled = false; g.renderOrder = 8; b.add(g); const gA = g.material.uniforms.uA;
     b.frustumCulled = h.frustumCulled = false; b.renderOrder = 9; h.renderOrder = 10; b.visible = h.visible = false; root.add(b, h); pool.push({ b, h, u, gA, a: 0, f: null }); }
-  let pT = 0, sT = 0, list = []; const zc = Object.fromEntries(ZONES.map(z => [z.k, new THREE.Color(SETS[z.k].c)]));
+  let pT = 0, sT = 0, list = []; const zc = Object.fromEntries([...LAND, ...SEAS].map(z => [z.k, new THREE.Color(SETS[z.k].c)]));
   return { root, pool, tick(dt, t, wet, off) {
     const p = P(lead());
     if ((sT -= dt) < 0) { sT = .3; list = find.finds.filter(f => !find.done(f)).map(f => { const w = find.where(f); return { f, w, d: hypot(w.x - p.x, w.z - p.z) }; }).filter(q => q.d < (q.f.zone === find.zone ? 170 : 70)).sort((a, b) => a.d - b.d).slice(0, MAX); for (const s of pool) if (s.f && !list.some(q => q.f === s.f)) s.f = null; for (const q of list) if (!pool.some(s => s.f === q.f)) { const s = pool.find(s => !s.f); if (s) { s.f = q.f; s.a = 0; } } }

@@ -1,88 +1,14 @@
-// สัตว์ใหญ่บนเกาะ: ฝูงคอยาวเดินหากินและก้มกินน้ำ ทีเร็กซ์ยักษ์วิ่งไล่ และสัตว์ทะเลลึกในทะเลทางใต้
+// พืชและโขดหินใต้ทะเลรอบเกาะ
 import * as THREE from 'three';
-import { loadBodies } from './geo.js?v=1798223344';
-import { longneck, longGeo } from './longneck.js';
-import { createGiant } from './open-giant.js?v=1798399834';
-import { createThrill } from './thrill.js';
-import { groundY, M, U, coast, hole } from './open-world.js?v=1798399834';
+import { groundY, M, coast, hole } from './open-world.js?v=1798414508';
 import { PH } from './photo.js';
-const { sin, cos, min, max, abs, hypot, atan2, PI, exp } = Math, TAU = PI * 2, V3 = THREE.Vector3, cl = (v, a, b) => min(max(v, a), b), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, ang = (a, b) => atan2(sin(b - a), cos(b - a)), R = (a, b) => a + (b - a) * Math.random();
+const { sin, cos, min } = Math, TAU = Math.PI * 2, R = (a, b) => a + (b - a) * Math.random();
 
-// ตัวใหญ่ที่เข้ามาใกล้กล้องหรือบังตัวนำ จะโปร่งเป็นช่องให้มองเห็น
-const see = (m, big) => { const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m); m.customProgramCacheKey = () => 'see' + big + key; m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.uniforms.uC = U.uC; s.uniforms.uH = U.uH; s.uniforms.uD = U.uD; s.uniforms.uB = U.uB; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uC,uH; uniform float uD,uB;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-  { float dz=vViewPosition.z; vec2 q=(gl_FragCoord.xy-uC)/uH.y*(1.+1.2*uB); float k=(1.-smoothstep(${big ? '.07,.15' : '.15,.30'},length(q*vec2(1.,.75))))*(1.-smoothstep(uD-1.6,uD-.6,dz)); { float tr=clamp(uB*(1.-uB)*5.,0.,1.); k=max(k,1.-smoothstep(2.4+8.*tr,6.+10.*tr,dz)); } if(k>.01){ float b=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(b<k*1.02) discard; } }`); }; };
-
-export async function createWild({ scene, isle, P, lead, DN, snd, toast, view, isOn, fx }) {
-  /* ---------- ฝูงคอยาว ---------- */
-  await loadBodies('long'); for (const _ of longGeo()); const herd = []; 
-  const shore = a => { for (let r = 14; r < 60; r += .3) { const x = 72 + sin(a) * r, z = -26 + cos(a) * r; if (groundY(x, z) > -.25) return r; } return 34; };
-  const drinkAt = (a, s) => { const r = shore(a) + 1.62 * s; return [72 + sin(a) * r, -26 + cos(a) * r, a + PI, 'drink']; };
-  // [ขนาด, จุดแวะของตัวนี้ทีละจุด]
-  const A = [[4.2, [-.30, .02]], [3.6, [.10, .55]], [3.9, [.52, -.62]], [1.6, [-.08, -.35]], [1.35, [.33, .95]]], sizeOff = (i, x, z, act) => [x + sin(i * 2.4) * (i ? 5 + i * 1.7 : 0), z + cos(i * 2.4) * (i ? 5 + i * 1.7 : 0), null, act];
-  A.forEach(([s, [a]], i) => herd.push({ s, stops: [drinkAt(a, s), sizeOff(i, 60, 28, 'graze'), sizeOff(i, 70, 56, 'look')], set: 0, wait: [32, 12, 9] }));
-  [3.8, 4.4, 1.5].forEach((s, i) => herd.push({ s, stops: [sizeOff(i, 98, 40, 'look'), sizeOff(i, 70, 40, 'graze'), sizeOff(i, 44, 84, 'look'), sizeOff(i, 34, 52, 'graze'), sizeOff(i, 62, 44, 'look')], set: 1, wait: [5, 11, 5, 11, 5] }));
-  const clock = [{ i: 0, t: 26, on: 0 }, { i: 0, t: 3, on: 0 }];
-  herd.forEach((h, i) => { h.d = longneck(); h.g = new THREE.Group(); h.g.add(h.d.group); h.g.scale.setScalar(h.s); h.g.rotation.order = 'YXZ'; scene.add(h.g); h.d.group.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.isSkinnedMesh) o.boundingSphere = new THREE.Sphere(new V3(0, 1.4, 0), 3.4); } }); const [x, z, a] = h.stops[0]; h.x = x; h.z = z; h.yaw = a ?? R(0, TAU); h.v = 0; h.p = i * 1.7; h.y = groundY(x, z); h.up = 1; h.st = 0; h.ut = R(0, 4); h.fl = 0; h.look = 0; h.op = 0; h.d.group.traverse(o => { if (o.isMesh && !o.material.userData.see) { o.material.userData.see = 1; see(o.material, 0); } }); });
-  let callT = 14;
-  function herds(dt, T) {
-    const L = P(lead()); for (let c = 0; c < 2; c++) { const k = clock[c], G = herd.filter(h => h.set === c); if (G.filter(h => h.here).length >= G.length - 1 || (k.on += dt) > 80) { if ((k.t -= dt) < 0) { k.i = (k.i + 1) % G[0].stops.length; k.t = G[0].wait[k.i]; k.on = 0; for (const h of G) { h.here = 0; h.go0 = R(0, 3.5); h.pass = 0; } } } }
-    for (const h of herd) {
-      const sp = h.stops[clock[h.set].i], far = hypot(L.x - h.x, L.z - h.z); h.g.visible = far < 125; if (h.sh !== far < 42) { h.sh = far < 42; h.d.mesh.castShadow = h.sh; } let tx = sp[0], tz = sp[1], want = 0, face = null; h.go0 = (h.go0 || 0) - dt;
-      const dr = rex.on ? hypot(rex.x - h.x, rex.z - h.z) : 99; if (dr < 15 && rex.mode !== 'rest') h.fl = 3.2; h.fl -= dt;
-      const D = hypot(tx - h.x, tz - h.z); if (h.fl > 0) { const a = atan2(h.x - rex.x, h.z - rex.z) + (h.x + h.z > 150 ? .9 : 0); tx = h.x + sin(a) * 12; tz = h.z + cos(a) * 12; want = .92 * h.s ** .8 * 1.15; h.here = 0; }
-      else if (D > (h.here ? 4 : 1.1) && h.go0 < 0) { h.here = 0; want = min(.46 * h.s ** .85 + .25, .3 + D * .5); } else { if (!h.here) { h.here = 1; h.ut = R(.5, 2); } face = sp[2]; }
-      // ทางข้างหน้าเป็นน้ำลึกหรือผา: เบี่ยงหาทางเดินได้
-      let a = want ? atan2(tx - h.x, tz - h.z) : face ?? h.yaw; if (want) { const ok = q => { for (const l of [3, 7]) { const y = groundY(h.x + sin(q) * l, h.z + cos(q) * l); if (y < -.9 || abs(y - h.y) > 1.2 + l * .35) return false; } return true; }; if (!ok(a)) for (const o of [.5, -.5, 1, -1, 1.6, -1.6, 2.3, -2.3]) if (ok(a + (h.dir || 1) * o)) { a += (h.dir || 1) * o; break; }
-        for (const o of herd) if (o !== h) { const dx = h.x - o.x, dz = h.z - o.z, q = hypot(dx, dz) || .1, m = (h.s + o.s) * .95; if (q < m) { const side = ang(a, atan2(-dx, -dz)); if (abs(side) < 1.5) a -= (side >= 0 ? 1 : -1) * .8 * (1 - q / m) * 1.6; } } }
-      const e = ang(h.yaw, a); h.w = (h.w || 0) + (cl(e * 1.3, -.55, .55) * (want || abs(e) > .12 ? 1 : 0) - (h.w || 0)) * (1 - exp(-dt * 2)); h.yaw += h.w * dt; const vg = want * max(.12, cos(e)); h.v += (vg - h.v) * (1 - exp(-dt * 1.6)); const ox = h.x, oz = h.z; h.x += sin(h.yaw) * h.v * dt; h.z += cos(h.yaw) * h.v * dt;
-      const q = { x: h.x, z: h.z }; if (!(h.pass > 0)) isle.bump(q, .26 * h.s); h.pass -= dt; h.x = q.x; h.z = q.z; for (const o of herd) if (o !== h) { const dx = h.x - o.x, dz = h.z - o.z, d = hypot(dx, dz) || .1, m = (h.s + o.s) * .62; if (d < m) { const k = (m - d) * min(1, dt * 6) * .5; h.x += dx / d * k; h.z += dz / d * k; } }
-      const real = hypot(h.x - ox, h.z - oz) / max(dt, .004); h.st = want > .5 && real < want * .3 ? h.st + dt : max(0, h.st - dt); if (h.st > 3) { h.st = 0; h.pass = 3; h.dir = -(h.dir || 1); }
-      const s = h.s, f = groundY(h.x + sin(h.yaw) * .5 * s, h.z + cos(h.yaw) * .5 * s), b = groundY(h.x - sin(h.yaw) * .5 * s, h.z - cos(h.yaw) * .5 * s), y = max((f + b) / 2, -.55 * s); h.y += (y - h.y) * (1 - exp(-dt * 6)); h.tilt = (h.tilt || 0) + (-Math.atan((f - b) / s) - (h.tilt || 0)) * (1 - exp(-dt * 4)); h.g.position.set(h.x, h.y - .03, h.z); h.g.rotation.set(h.tilt, h.yaw, 0);
-      // ก้มกิน เงยเคี้ยว หันมองเด็ก ๆ ที่เดินผ่าน
-      const near = far < 13 && lead().v > .2; if ((h.ut -= dt) < 0) { const low = h.up > .5 && h.here && sp[3] !== 'look'; h.up = low ? 0 : 1; h.ut = low ? R(6, 11) : R(2.5, 5); } if (!h.here || h.fl > 0) h.up = 1; const see0 = far < 20 ? cl(ang(h.yaw, atan2(L.x - h.x, L.z - h.z)), -1.1, 1.1) : h.fl > 0 ? 0 : .5 * sin(T * .21 + h.p); h.op = max(0, h.op - dt);
-      if (far < 120) h.d.update(dt, T, { go: (h.v + abs(h.w) * .5 * s * (want ? .4 : .7)) / s * 1.35, up: near && h.up < .5 && far < 8 ? 1 : h.up, look: h.up > .5 ? see0 : 0, open: h.op > 0 ? 1 : 0, p: h.p });
-      if (h.v > .3 && far < 34 && s > 3) { h.stp = (h.stp || 0) + h.v * dt; if (h.stp > .55 * s) { h.stp = 0; snd.play('thud', { gain: .10 * (1 - far / 36), rate: .8, far: .5 }); } }
-    }
-    if ((callT -= dt) < 0) { callT = R(16, 30); const h = herd.filter(h => hypot(L.x - h.x, L.z - h.z) < 60)[0]; if (h) { const q = herd[Math.random() * 5 | 0]; q.op = 1.8; snd.play('bellow', { gain: .16, rate: .72, far: .8 }); } }
-  }
-
-  /* ---------- ทีเร็กซ์ยักษ์ ---------- */
-  const LAIR = [[44, 80], [66, 70], [26, 98], [80, 42], [42, 60], [8, 92]], rex = { on: true, x: 44, z: 80, yaw: 2.6, v: 0, mode: 'roam', t: 0, i: 0, lunge: 0, jaw: 0, cool: 12, side: 1, sn: 0, w: 0, st: 0, prey: null, hc: 45 };
-  const gi = createGiant(scene, groundY, p => { fx?.track?.(p, rex.yaw); const L = P(lead()), d = hypot(p.x - L.x, p.z - L.z); if (d < 60) { snd.play('thud', { gain: .5 * (1 - d / 62) ** 1.5, rate: .55, far: .25 }); if (d < 30) { fx?.say('stomp2', { gain: .55 * (1 - d / 31) ** 1.4, rate: .8 }); fx?.kick(.36 * (1 - d / 32)); if (d < 14) fx?.buzz(18); } } return 1; }); gi.wild = true; gi.ground = groundY; gi.hunt(0); gi.g.traverse(o => { if (o.isMesh) { if (o.isSkinnedMesh) o.boundingSphere = new THREE.Sphere(new V3(0, 1.1, 0), 3); else o.frustumCulled = false; if (!o.material.isMeshBasicMaterial) { o.castShadow = true; } } }); { const S = new Set(); gi.g.traverse(o => { for (const m of [].concat(o.material || [])) if (m.isMaterial && !m.isShaderMaterial && !S.has(m) && !(m.isMeshBasicMaterial && m.polygonOffset)) { S.add(m); see(m, 1); } }); }
-  const thrill = createThrill(snd), set = (m, t = 0) => { rex.mode = m; rex.t = t; }, roar = (d = 2.6) => { gi.yell(d + .5); setTimeout(() => fx?.roar({ x: rex.x, y: 0, z: rex.z }, rex.yaw, 2.4, gi.x.bones.head), 260); };
-  const chasing = () => rex.mode === 'chase' || rex.mode === 'notice';
-  const done = (msg, m = 'rest') => { set(m); rex.cool = 40; if (msg) { toast(msg, 3.4); for (const d of DN) d.joy = max(d.joy, 2.2); } };
-  function tyrant(dt) {
-    const l = lead(), L = P(l), dx = L.x - rex.x, dz = L.z - rex.z, D = hypot(dx, dz), safe = l.deck || l.ride || l.air && L.y - groundY(L.x, L.z) > 9 || l.sw > .5 || hypot(L.x, L.z) < 26, r = rex; r.t += dt; r.cool -= dt; r.hc -= dt; let want = 0, a = r.yaw, tw = 1.1; if (!isOn() && (chasing() || r.mode === 'stun')) { r.hit = 0; done(''); }
-    if (r.mode === 'roam') { const [x, z] = LAIR[r.i], q = hypot(x - r.x, z - r.z); a = atan2(x - r.x, z - r.z); want = 2; if (q < 4 || r.t > 45) { r.i = (r.i + 1 + (Math.random() * 3 | 0)) % LAIR.length; set('rest'); }
-      if (isOn() && r.cool < 0 && D < 25 && !safe) { set('notice'); roar(); toast('ทีเร็กซ์ยักษ์มาแล้ว วิ่งหนีเร็ว!', 3); }
-      else if (r.hc < 0) { const h = herd.map(h => [hypot(h.x - r.x, h.z - r.z), h]).sort((p, q) => p[0] - q[0])[0]; r.hc = 20; if (h[0] < 42) { r.prey = h[1]; set('hunt'); r.hc = 70; if (D < 70) roar(2); } } }
-    else if (r.mode === 'hunt') { const h = r.prey, q = hypot(h.x - r.x, h.z - r.z); a = atan2(h.x - r.x, h.z - r.z); want = q > 9 ? 4.7 : 2.6; tw = 1.5; if (r.t > 11) { set('rest'); if (D < 60) roar(); } if (isOn() && D < 18 && !safe && r.cool < 0) { set('notice'); roar(); toast('ทีเร็กซ์ยักษ์หันมาทางนี้แล้ว วิ่ง!', 3); } }
-    else if (r.mode === 'rest') { if (r.t > (r.cool > 20 ? 6 : 4)) set('roam'); a = r.cool > 20 && D < 40 ? atan2(dx, dz) : r.yaw; tw = .8; }
-    else if (r.mode === 'notice') { a = atan2(dx, dz); tw = 1.8; if (r.t > 1.9) { set('chase'); r.sn = 2.5; } if (safe) done('ตรงนี้ปลอดภัยแล้ว'); }
-    else if (r.mode === 'chase') { // วิ่งตามหลังเยื้องข้าง ให้เห็นตัวเต็ม ๆ ข้างหลัง
-      const c = view.yaw + PI, lat = -dx * cos(c) + dz * sin(c); if (abs(lat) > 1.5) r.side = Math.sign(lat); const bx = L.x - sin(c) * 3.4 + cos(c) * 4.3 * r.side, bz = L.z - cos(c) * 3.4 - sin(c) * 4.3 * r.side, ex = bx - r.x, ez = bz - r.z, Q = hypot(ex, ez), fw = ex * sin(r.yaw) + ez * cos(r.yaw), run = l.v > 2.5; a = Q > 7 ? atan2(ex, ez) : run ? atan2(ex + sin(l.yaw) * 9, ez + cos(l.yaw) * 9) : atan2(dx, dz); tw = 2.4; want = cl(l.v + fw * .8, run ? 1.5 : D > 7 ? 3.2 : .6, Q > 11 ? 7.7 : Q > 5 ? 6.5 : 5.7) * (r.t > 9 ? max(.5, 1 - (r.t - 9) * .07) : 1);
-      if ((r.sn -= dt) < 0 && D < 9) { r.sn = R(2.6, 3.8); r.lt = .95; snd.play('growl', { gain: .5, rate: .7 }); }
-      if (r.lt > .3 && r.lt < .5 && D < 8.4 && l.v < 2.6 && !r.hit && !l.air) { r.hit = 1; l.yaw = l.wyaw = atan2(dx, dz) + .5 * r.side; l.dash = .75; l.vy = 5.4; l.air = true; l.airT = 0; snd.play('thud', { gain: .5 }); snd.play('whoosh', { gain: .3 }); toast('เกือบโดนงับ! วิ่งต่อเลย', 2); set('stun'); r.st0 = 2.4; }
-      if (safe) done(l.deck || l.ride || l.air ? 'ขึ้นที่สูงแล้ว ทีเร็กซ์ยักษ์ตามไม่ถึง' : l.sw > .5 ? 'ลงน้ำแล้ว ทีเร็กซ์ยักษ์ตามไม่ได้' : 'ถึงลานบ้านแล้ว ปลอดภัย'); else if (D > 40 || r.t > 18) done('หนีพ้นแล้ว เก่งมาก'); }
-    else if (r.mode === 'stun') { a = atan2(dx, dz); tw = 1.2; if (r.t > r.st0) { r.hit = 0; if (r.tired) { r.tired = 0; done('ทีเร็กซ์ยักษ์ยอมถอยแล้ว'); } else { set('chase', 4); r.sn = 2.6; } } if (safe) { r.hit = 0; done('ตรงนี้ปลอดภัยแล้ว'); } }
-    // เดินได้เฉพาะบนบก
-    if (want) { const ok = q => { for (const s of [3, 6]) { const y = groundY(r.x + sin(q) * s, r.z + cos(q) * s); if (y < -.8 || abs(y - groundY(r.x, r.z)) > .9 + s * .42) return false; } return hypot(r.x + sin(q) * 5, r.z + cos(q) * 5) > 24; }; if (!ok(a)) { let f = 0; for (const o of [.45, -.45, .9, -.9, 1.5, -1.5, 2.2, -2.2]) if (ok(a + o)) { a += o; f = 1; break; } if (!f) want = 0; } }
-    const e = ang(r.yaw, a); r.w += (cl(e * 2.2, -tw, tw) - r.w) * (1 - exp(-dt * 4)); r.yaw += r.w * dt; r.v += (want * max(.2, cos(e)) - r.v) * (1 - exp(-dt * (want > r.v ? 1.8 : 2.6))); const o = { x: r.x + sin(r.yaw) * r.v * dt, z: r.z + cos(r.yaw) * r.v * dt }, bx = r.x, bz = r.z; if (!(r.pass > 0)) isle.bump(o, r.mode === 'chase' ? .5 : 1.15); r.pass -= dt; r.x = o.x; r.z = o.z; r.st = want > 1 && hypot(r.x - bx, r.z - bz) < want * dt * .3 ? r.st + dt : 0; if (r.st > (r.mode === 'chase' ? .35 : 1.6)) { r.st = 0; r.pass = 1.5; }
-    r.lt = max(0, (r.lt || 0) - dt); const q = r.lt > 0 ? sin(PI * sm(0, .95, .95 - r.lt)) : 0; r.lunge += (q - r.lunge) * (1 - exp(-dt * 14)); r.jaw += ((r.lt > .42 ? 1 : 0) - r.jaw) * (1 - exp(-dt * (r.lt > .42 ? 9 : 22)));
-    gi.g.visible = r.on = true; { const mv = ((r.x - (r.lx ?? r.x)) * sin(r.yaw) + (r.z - (r.lz ?? r.z)) * cos(r.yaw)) / max(dt, .004); r.lx = r.x; r.lz = r.z; r.mv = (r.mv || 0) + (cl(mv, 0, 9) - (r.mv || 0)) * (1 - exp(-dt * 20)); } if (D < 110) { gi.pose(dt, r.x, r.z, r.yaw, max(r.mv, r.v < .6 ? abs(r.w) * .9 : 0), r.lunge * .8, r.jaw); gi.update(dt); } else { gi.g.visible = false; for (const p of gi.pads) p.visible = false; }
-    const c = rex.mode === 'chase' || rex.mode === 'stun' && D < 30; if (isOn() && !safe && (c || r.mode === 'notice' || r.mode === 'hunt' && D < 24 && r.v > 2.4)) r.bv = 1.6; r.bv = safe ? 0 : (r.bv || 0) - dt; view.chase = r.bv > 0 && r.mode !== 'notice' ? 1 : 0; view.face = r.mode === 'notice' && isOn() ? atan2(-dx, -dz) + PI : null; if (c) { const q = hypot(L.x - r.x, L.z - r.z); if (q < 3.4) { r.x -= (L.x - r.x) / (q || 1) * (3.4 - q) * min(1, dt * 6); r.z -= (L.z - r.z) / (q || 1) * (3.4 - q) * min(1, dt * 6); } } thrill.step(dt, { quiet: !isOn(), shock: r.mode === 'notice', run: c ? cl(1.15 - D / 40, .35, .95) : 0, wild: false });
-  }
-
-  /* ---------- น้ำลึกรอบเกาะ: สาหร่ายสูงและโขดหินใต้น้ำ (สัตว์ทะเลยักษ์พักไว้ก่อน โค้ดเดิมอยู่ใน _local/before-night) ---------- */
-  const sea = new THREE.Group(), fauna = []; scene.add(sea); {
+export async function createWild({ scene }) {
+  /* ---------- น้ำลึกรอบเกาะ: สาหร่ายสูงและโขดหินใต้น้ำ ---------- */
+  const sea = new THREE.Group(); scene.add(sea); {
     const O = new THREE.Object3D(), C = new THREE.Color(), pick = (n, f) => { const L = []; for (let i = 0; i < n * 12 && L.length < n; i++) { const a = R(0, TAU), r = coast(cos(a), sin(a)) + R(2, 34), x = cos(a) * r, z = sin(a) * r, y = groundY(x, z); if (y < -4.5 && f(x, z)) L.push([x, z, y]); } return L; };
     const kg = new THREE.PlaneGeometry(.2, 1, 2, 14).translate(0, .5, 0), km = M({ color: '#565f3c', side: 2, roughness: .7, emissive: '#0f2018' }, s => { hole(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float h=uv.y*length(instanceMatrix[1].xyz), q=instanceMatrix[3].x*.7+instanceMatrix[3].z; transformed.x+=(sin(uT*.6+h*.42+q)*.10*h+.16*sin(h*2.6+q))*1.4*uv.y; transformed.z+=cos(uT*.5+h*.36+q)*.12*h*uv.y; }'); }); const K = pick(900, (x, z) => sin(x * .13) + cos(z * .15) > .15), k = new THREE.InstancedMesh(kg, km, K.length); K.forEach(([x, z, y], i) => { O.position.set(x, y - .2, z); O.rotation.set(0, i * 2.4, 0); O.scale.set(R(.8, 1.5), min(R(2.5, 9), -y - .8), 1); O.updateMatrix(); k.setMatrixAt(i, O.matrix); k.setColorAt(i, C.setHSL(R(.14, .26), .28, R(.34, .6))); }); k.frustumCulled = false; sea.add(k);
     const rg = new THREE.IcosahedronGeometry(1, 3), rp = rg.attributes.position; for (let i = 0; i < rp.count; i++) { const x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i), q = 1 + .22 * sin(x * 3.1 + 1) * cos(z * 2.7) + .14 * sin(y * 5 + x * 4); rp.setXYZ(i, x * q, y * q * .8, z * q); } rg.computeVertexNormals(); const B = pick(190, () => true), b = new THREE.InstancedMesh(rg, M({ map: PH.rock, color: '#b9c4bd' }, () => {}), B.length); B.forEach(([x, z, y], i) => { const s = R(.5, 1) ** 2 * R(1, 3.6); O.position.set(x, y + s * .15, z); O.rotation.set(R(-.3, .3), i, R(-.3, .3)); O.scale.setScalar(s); O.updateMatrix(); b.setMatrixAt(i, O.matrix); }); b.frustumCulled = false; sea.add(b); }
-  const api = { herd, rex, gi, fauna, chasing, sea, get chase() { return rex.mode; },
-    // ท่าเด่น: ส้มคำรามหรือเขียวพุ่งชน ทำให้ทีเร็กซ์ยักษ์ชะงักแล้วถอย
-    act(d) { const p = P(d), D = hypot(p.x - rex.x, p.z - rex.z); if ((rex.mode === 'chase' || rex.mode === 'notice') && (d.k === 'r' && D < 20 || d.k === 't' && D < 9)) { set('stun'); rex.st0 = 2.2; rex.tired = 1; rex.hit = 0; gi.yell(1.5); } },
-    wall(p, r) { const out = (x, z, q) => { const dx = p.x - x, dz = p.z - z, d = hypot(dx, dz) || .01; if (d < q + r) { p.x += dx / d * (q + r - d); p.z += dz / d * (q + r - d); } }; if (p.y < -1) { for (const f of fauna) if (f.s.mesh.visible) { if (f.sp) for (let i = 0; i < f.sp.N * .75; i += 4) { const q = f.sp.P[i], R0 = f.S * (i < f.sp.N * .45 ? .085 : .055); if (abs(q.y - p.y - .8) < R0 + .6) out(q.x, q.z, R0); } else if (abs(f.s.p.y - p.y) < f.S * .25) out(f.s.p.x, f.s.p.z, f.S * .2); } return; } for (const h of herd) if (abs(h.x - p.x) < 9 && abs(h.z - p.z) < 9) { const s = h.s; out(h.x + sin(h.yaw) * .4 * s, h.z + cos(h.yaw) * .4 * s, .48 * s); out(h.x - sin(h.yaw) * .4 * s, h.z - cos(h.yaw) * .4 * s, .5 * s); } if (rex.mode !== 'chase') out(rex.x, rex.z, 1.7); },
-    warm() {}, tick(dt, T, wet, cam) { herds(dt, T); tyrant(dt); sea.visible = !!wet; } };
-  return Object.assign(api, { clock });
+  return { sea, tick(dt, T, wet) { sea.visible = !!wet; } };
 }

@@ -1,7 +1,7 @@
 // เสียงต่อเนื่องของเกาะ: ดนตรีผจญภัยที่ปรับตามจังหวะเล่น เสียงเครื่องยานและลมปะทะตามความเร็ว เสียงย่ำตามพื้น และเหตุการณ์เล็ก ๆ รอบตัว
 // ดนตรีและเสียงทั้งหมดในไฟล์นี้แต่งและสังเคราะห์เอง
 import * as THREE from 'three';
-import { groundY, nightAt, inCave, coast, lavaAt, FALLS, VOL, SHIPW } from './open-world.js?v=1798399834';
+import { groundY, nightAt, inCave, coast, lavaAt, FALLS, VOL, SHIPW } from './open-world.js?v=1798414508';
 const { sin, cos, exp, min, max, abs, hypot, atan2, floor, pow, tanh, random, PI } = Math, TAU = PI * 2, R = (a, b) => a + random() * (b - a), hz = m => 440 * pow(2, (m - 69) / 12), sm = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const BEAT = .56, BARS = 8;
 // คอร์ดผจญภัย: Dm Bb F C / Dm Gm Bb A
@@ -63,10 +63,9 @@ export function createAudio({ snd, fx, play, view, P, lead, DN, gear, wild, cave
     // เสียงย่ำตามพื้น: ทราย หญ้า หิน
     step(d, v) { const p = P(d), c = inCave(p.x, p.z) > .4, h = groundY(p.x, p.z), a = atan2(p.z, p.x), s = !c && h < 2.6 && coast(cos(a), sin(a)) - hypot(p.x, p.z) < 26, k = c ? 'stone' : s ? 'sand' : 'grass', L = d === lead(); snd.play(k, { gain: (L ? .30 : .12) * min(1, .5 + v * .15), rate: d.k === 'f' ? 1.4 : d.k === 't' ? .8 : 1, far: c ? .6 : .1 }); },
     tick(dt, wet) { const l = lead(), p = P(l), on = isOn(); if (on && !wet && (evT -= dt) < 0) { evT = R(10, 19); const k = pick(p); lastK = k; EV[k](p); }
-      const q = snd.io; if (!q) return; if (io?.ctx !== q.ctx) { io = q; LP = {}; mus = null; making = 0; } if (on) ready(); const t = io.ctx.currentTime, n = nightAt(p.x, p.z), c = inCave(p.x, p.z), hunt = wild.chasing() || cave.B.on, rid = gear.rides, v = l.v, fast = sm(3, 8.5, v), S1 = on && !wet;
+      const q = snd.io; if (!q) return; if (io?.ctx !== q.ctx) { io = q; LP = {}; mus = null; making = 0; } if (on) ready(); const t = io.ctx.currentTime, n = nightAt(p.x, p.z), c = inCave(p.x, p.z), hunt = cave.B.on, rid = false, v = l.v, fast = sm(3, 8.5, v), S1 = on && !wet;
       moveK += ((v > .5 ? 1 : 0) - moveK) * (1 - exp(-dt * .5)); runK += (max(fast, rid && v > 1 ? .8 : 0, l.air && gear.on ? .8 : 0) - runK) * (1 - exp(-dt * (runK < fast ? 1.4 : .35)));
       if (mus && (calm -= dt) < 0) { calm = .12; const g = (k, x) => mus.L[k].gain.setTargetAtTime(x, t, .9), hk = hunt ? .12 : 1; mus.m.gain.setTargetAtTime(S1 ? .62 : 0, t, wet ? .35 : 1.2); mus.f.frequency.setTargetAtTime(c > .5 ? 1500 : 9000, t, .8); g('pad', hk * (.85 - .15 * runK)); g('mar', hk * (.35 + .45 * moveK) * (1 - .55 * n)); g('drum', hunt ? 1 : .10 + .95 * runK); g('horn', hk * (.18 + .75 * runK) * (1 - .6 * c)); g('bell', hk * (.12 + .88 * max(n, c))); }
-      const s = S1 ? 1 : 0, ty = gear.on ? gear.set?.t : '', w = groundY(p.x, p.z) < -.2 && p.y < .8; setL('rush', s * .5 * (.02 + .20 * sm(4, 13, v) + (l.air ? .10 : 0)), .7 + v * .05); setL('water', s * .6 * (w && v > 1 ? .10 + .16 * fast : 0), .9 + v * .02);
-      for (const [k, g, r] of [['buggy', .15, .75 + v * .085], ['ship', .10, .8 + v * .05], ['boat', .15, .7 + v * .06], ['board', .05, .8 + v * .05]]) setL(k, s * .5 * (ty === k || k === 'ship' && ty === 'train' ? g * (.55 + .45 * min(1, v / 8)) : 0), r); } };
+      const s = S1 ? 1 : 0, w = groundY(p.x, p.z) < -.2 && p.y < .8; setL('rush', s * .5 * (.02 + .20 * sm(4, 13, v) + (l.air ? .10 : 0)), .7 + v * .05); setL('water', s * .6 * (w && v > 1 ? .10 + .16 * fast : 0), .9 + v * .02); } };
   return me;
 }

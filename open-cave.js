@@ -1,7 +1,7 @@
 // ถ้ำใต้ภูเขา: หินงอก คริสตัล หนอนเรืองแสงบนเพดาน โครงกระดูกยักษ์ กำแพงร้าว ผลึกหัวใจภูเขา และหินยักษ์กลิ้งไล่
 import * as THREE from 'three';
-import { groundY, CAVE, ROOMS, inCave, lidY, ceilY, M, U, lit, hole } from './open-world.js?v=1798399834';
-import { lat } from './open-gear.js?v=1798399834';
+import { groundY, CAVE, ROOMS, inCave, lidY, ceilY, M, U, lit, hole } from './open-world.js?v=1798414508';
+import { lat } from './open-gear.js?v=1798414508';
 const { sin, cos, min, max, abs, hypot, atan2, exp, PI, floor } = Math, TAU = PI * 2, V3 = THREE.Vector3, sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }, R = (a = 0, b = 1) => a + (b - a) * Math.random();
 export function createCave({ scene, isle, P, lead, DN, F, snd, fx, play, toast, view, scn, isOn, onStar }) {
   const root = new THREE.Group(); scene.add(root); let sd = 4177; const rr = (a = 0, b = 1) => (sd = sd * 16807 % 2147483647, a + (b - a) * sd / 2147483647), O = new THREE.Object3D(), G = U.uG.value, in1 = (x, z) => lidY(x, z) > -1e8 && inCave(x, z);
