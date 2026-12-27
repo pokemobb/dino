@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>เกาะไดโน โลกกว้าง</title>
+<meta name="theme-color" content="#0f1713">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--glass:#141f19c4;--cream:#fff3da;--ink:#4a2412;--orange:#f47a1f;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0f1713;font-family:Mali,"Noto Sans Thai",sans-serif;font-weight:500;color:#fff}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+[hidden]{display:none!important}
+#who{position:fixed;left:12px;top:calc(12px + var(--st));display:grid;gap:8px}
+#who button{display:flex;align-items:center;gap:8px;padding:0;background:none;text-align:left}
+#who img{width:52px;height:52px;border-radius:50%;background:#26362c;border:3px solid #ffffff40;object-fit:cover;transition:width .2s,height .2s,border-color .2s}
+#who [aria-pressed=true] img{width:66px;height:66px;border-color:var(--orange)}
+#who span{font-weight:700;font-size:16px;text-shadow:0 1px 4px #000a;opacity:0;transition:opacity .2s}#who [aria-pressed=true] span{opacity:1}
+#mini{position:fixed;right:12px;top:calc(12px + var(--st));width:104px;height:104px;border-radius:50%;padding:0;overflow:hidden;border:3px solid #ffffff59;background:#1c3a42}
+#mini canvas{width:100%;height:100%;display:block}
+#joy{position:fixed;width:128px;height:128px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff4d;left:26px;bottom:calc(34px + var(--sb));pointer-events:none;transition:opacity .25s;opacity:.6}
+#joy.on{opacity:1;transition:none}#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff3dad9}
+#jump{position:fixed;right:22px;bottom:calc(46px + var(--sb));width:88px;height:88px;border-radius:50%;background:var(--glass);border:3px solid #ffffff59;font-weight:700;font-size:17px}
+#act{position:fixed;right:22px;bottom:calc(146px + var(--sb));width:88px;height:88px;border-radius:50%;background:#c93a14d9;border:3px solid #ffffff73;font-weight:700;font-size:17px}#act:active{background:var(--orange)}#jump,#act{touch-action:none}
+#book{position:fixed;right:12px;top:calc(126px + var(--st));min-width:104px;height:46px;border-radius:23px;background:var(--glass);border:2px solid #ffffff4d;font-size:15px;white-space:nowrap;padding:0 12px}#book b{font-size:16px}
+#seekw{position:fixed;left:0;right:0;top:calc(184px + var(--st));display:grid;justify-items:center;gap:5px;pointer-events:none}#seekn{font-weight:700;font-size:15px;text-shadow:0 1px 5px #000c}#seek{display:flex;gap:7px;pointer-events:auto}#seek button{position:relative;width:50px;height:50px;padding:0;border-radius:13px;overflow:hidden;border:3px solid #ffffff8c;background:#7f9a88}#seek img{width:100%;height:100%;display:block;object-fit:cover}#seek .hint{border-color:#ffe27a}#seek .ok{border-color:#6fce7d}#seek .ok img{opacity:.4}#seek .ok::after{content:'';position:absolute;left:15px;top:6px;width:11px;height:21px;border:solid #fff;border-width:0 5px 5px 0;transform:rotate(42deg)}
+#places{list-style:none;margin:0 auto 22px;padding:0;max-width:560px;display:grid;gap:8px}#places li{background:#26362c;border-radius:14px;padding:9px 12px;border:2px solid transparent}#places li.full{border-color:var(--orange)}#places i{font-style:normal;font-weight:700;color:#ffd9a0;margin-left:8px}#places div{display:flex;gap:6px;margin-top:6px}#places img{width:46px;height:46px;border-radius:9px}#places .no{filter:grayscale(1) brightness(.5)}#album h3{margin:0 auto 10px;max-width:560px;font-size:19px}#again{display:block;margin:18px auto 0;min-width:200px;height:54px;border-radius:27px;background:var(--orange);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(256px + var(--sb));transform:translate(-50%,8px);max-width:86vw;width:max-content;padding:9px 18px;border-radius:22px;background:#141f19e0;font-weight:700;font-size:17px;line-height:1.4;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}#toast.on{opacity:1;transform:translate(-50%,0)}
+#album{position:fixed;inset:0;background:#0f1713f2;overflow:auto;padding:calc(18px + var(--st)) 16px calc(24px + var(--sb))}#album h2{margin:0 0 16px;font-size:26px;line-height:50px}#cards{list-style:none;margin:0 auto;padding:0;max-width:560px;display:grid;grid-template-columns:1fr 1fr;gap:12px}#cards li{background:#26362c;border-radius:14px;padding:10px;text-align:center;border:2px solid transparent}#cards li.full{border-color:var(--orange)}#cards img{width:92px;height:92px;border-radius:10px;display:block;margin:0 auto 6px}#cards b{font-size:17px}#cards i{font-style:normal;margin-left:8px;font-weight:700;color:#ffd9a0}#cards p{margin:2px 0 0;font-size:14px;line-height:1.4;color:#d5dfd6}#chest{text-align:center;font-size:16px;margin:16px 0 0}
+#jump:active{background:var(--orange)}
+#zone{position:fixed;left:0;right:0;top:calc(268px + var(--st));text-align:center;font-weight:700;font-size:28px;text-shadow:0 2px 10px #000b;pointer-events:none;opacity:0;transition:opacity .7s}#zone.on{opacity:1}
+#big{position:fixed;inset:0;background:#0f1713ee;display:grid;place-items:center;padding:calc(20px + var(--st)) 14px calc(20px + var(--sb))}
+#big div{position:relative;width:min(94vw,560px);max-height:80vh;aspect-ratio:1}#big canvas{width:100%;height:100%;display:block}
+#shut,#shut2{position:fixed;right:14px;top:calc(14px + var(--st));min-width:92px;height:50px;border-radius:25px;background:var(--cream);color:var(--ink);font-weight:700}
+#load{position:fixed;inset:0;background:#0f1713;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;transition:opacity .6s}#load.off{opacity:0;pointer-events:none}
+#load h1{margin:0;font-size:32px}#load p{margin:0;font-size:16px;opacity:.85;max-width:20em;line-height:1.55}#go{background:var(--orange);color:#fff;min-width:200px;height:58px;border-radius:29px;font-size:20px;font-weight:700}#go:disabled{background:#33443a}
+@media (hover:hover) and (pointer:fine){#keys{display:block!important}}#keys{display:none}
+/* จอเล่นกว้าง: ปุ่มเล็ก ชิดขอบ ไม่มีกรอบขาวค้าง */
+#who button:focus,#who button:focus-visible,#mini:focus-visible,#book:focus-visible,#seek button:focus-visible,#jump:focus-visible,#act:focus-visible{outline:none}
+#who{left:10px;top:calc(10px + var(--st));gap:5px}#who button{gap:6px;min-height:36px}#who img{width:32px;height:32px;border:0;opacity:.85}#who [aria-pressed=true] img{width:42px;height:42px;border:2px solid var(--orange);opacity:1}#who button:focus-visible img{box-shadow:0 0 0 2px var(--orange)}
+#who span{position:absolute;left:52px;top:44px;font-size:14px;pointer-events:none;white-space:nowrap}#who [aria-pressed=true] span{opacity:0}
+#mini{width:78px;height:78px;right:10px;top:calc(10px + var(--st));border:0}#book{right:10px;top:calc(94px + var(--st));min-width:78px;height:32px;border:0;font-size:12px;padding:0 8px}#book b{font-size:13px}
+#seekw{left:58px;right:94px;top:calc(10px + var(--st));gap:4px}#seek{gap:5px}#seek button{width:38px;height:38px;border:0;border-radius:10px;opacity:.93}#seek .hint{box-shadow:0 0 0 2px #ffe27a}#seek .ok{box-shadow:none}#seek .ok::after{left:13px;top:6px;width:7px;height:15px;border-width:0 4px 4px 0}#seekn{order:2;font-size:13px}
+#zone{top:calc(142px + var(--st));font-size:24px}#toast{bottom:auto;top:calc(142px + var(--st));font-size:15px;padding:6px 14px;max-width:80vw;transform:translate(-50%,-8px)}
+#joy{width:104px;height:104px;border-width:1px;left:20px;bottom:calc(26px + var(--sb));opacity:.4}#joy i{width:42px;height:42px;margin:-21px}
+#jump,#act{width:68px;height:68px;right:16px;border:0;font-size:14px}#jump{bottom:calc(30px + var(--sb))}#act{bottom:calc(108px + var(--sb))}
+/* เมนูสี: แผ่นล่าง เห็นตัวน้องเต็มตัวด้านบน */
+#who [aria-pressed=true]::after{content:'';position:absolute;left:29px;top:29px;width:15px;height:15px;border-radius:50%;background:conic-gradient(#e2603a,#e9b93c,#6fb36a,#4b95c4,#a56fb8,#e2603a);box-shadow:0 0 0 2px #17231c;pointer-events:none}#who button{position:relative}
+#dye{position:fixed;left:8px;right:8px;bottom:calc(8px + var(--sb));max-width:460px;margin:auto;background:#1b2820f2;border-radius:20px;padding:10px 12px 12px;z-index:6}#dye[hidden]{display:none}#dyetop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#dyen{font-size:17px;font-weight:700}#dyeshut{min-width:72px;height:36px;border-radius:18px;background:#fbeed6;color:#3a2114;font-weight:700}
+#sw{display:grid;grid-template-columns:repeat(6,1fr);gap:6px 2px}#sw button{background:none;padding:0;display:grid;justify-items:center;gap:3px;font-size:12px;line-height:1.3;color:#fff3da}#sw i{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 112%,var(--c) 0 38%,#0000 39%),repeating-linear-gradient(115deg,var(--b) 0 8px,var(--d) 8px 12px)}#sw [aria-pressed=true] i{box-shadow:0 0 0 2px #1b2820,0 0 0 5px var(--orange)}
+#pat{display:flex;gap:6px;margin-top:9px}#pat[hidden]{display:none}#pat button{flex:1;height:36px;border-radius:12px;background:#ffffff1f;font-size:13px;font-weight:700}#pat [aria-pressed=true]{background:var(--orange)}
+#mix{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #ffffff24}#mix label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}#mix input{appearance:none;-webkit-appearance:none;width:34px;height:34px;padding:0;border:2px solid #ffffff40;border-radius:10px;background:none;flex:none}#mix input::-webkit-color-swatch-wrapper{padding:0}#mix input::-webkit-color-swatch{border:0;border-radius:7px}
+.dyeing #joy,.dyeing #act,.dyeing #jump,.dyeing #toast,.dyeing #seekw{visibility:hidden}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="who"></div>
+<button id="mini" aria-label="เปิดแผนที่"><canvas width="208" height="208"></canvas></button>
+<div id="zone" role="status"></div>
+<div id="joy"><i></i></div>
+<button id="book">สมุด <b>0</b></button><div id="seekw"><div id="seekn"></div><div id="seek"></div></div><section id="dye" aria-label="เปลี่ยนสีน้อง" hidden><div id="dyetop"><span id="dyen"></span><button id="dyeshut">เสร็จ</button></div><div id="sw"></div><div id="pat" role="group" aria-label="ลาย" hidden><button>ลายจุด</button><button>ลายทาง</button><button>ไม่มีลาย</button></div><div id="mix"><label><input type="color"><span>ตัว</span></label><label><input type="color"><span>ลาย</span></label><label><input type="color"><span>ท้อง</span></label><label><input type="color"><span>ตา</span></label></div></section><div id="toast" role="status"></div><button id="act">คำราม</button><button id="jump">กระโดด</button>
+<div id="big" hidden><div><canvas width="1100" height="1100"></canvas></div><button id="shut">ปิด</button></div>
+<div id="album" hidden><h2>สมุดสะสม</h2><h3>ของที่ต้องหาในแต่ละโซน</h3><ul id="places"></ul><h3>ของสะสมพิเศษ</h3><ul id="cards"></ul><p id="chest"></p><button id="again" hidden>ซ่อนของใหม่ เล่นอีกรอบ</button><button id="shut2">ปิด</button></div>
+<div id="load"><h1>เกาะไดโน</h1><p>ลากฝั่งซ้ายเพื่อเดิน ลากฝั่งขวาเพื่อหมุนมุมมอง แตะที่ตัวน้องเพื่อเปลี่ยนไปบังคับตัวนั้น แล้วหาของตามภาพให้ครบทุกโซน</p><p id="keys">คอมพิวเตอร์: WASD เดิน, Shift เดินช้า, เว้นวรรคกระโดด, E ท่าเด่นหรือดำน้ำ, 1 2 3 เปลี่ยนตัว</p><p style="font-size:12px;opacity:.7">เสียงป่า: “Amazon Jungle - Night” โดย <a style="color:inherit" href="https://freesound.org/people/RTB45/sounds/473570/" target="_blank" rel="noopener">RTB45</a> (CC BY 4.0)</p><button id="go" disabled>กำลังสร้างเกาะ…</button></div>
+<script type="module" src="open.js?v=1798383644"></script>
+</body>
+</html>
