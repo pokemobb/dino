@@ -1,6 +1,6 @@
 // ท้องฟ้าครึ่งเกาะ: ตะวันออกกลางวัน ตะวันตกกลางคืน มีดาว ทางช้างเผือก พระจันทร์ ดาวตก และสิ่งมีชีวิตบนฟ้า (นก เทอโรซอร์ หิ่งห้อย เห็ดเรืองแสง)
 import * as THREE from 'three';
-import { groundY, U, M, SUND, NF, nightAt, slope } from './open-world.js?v=1798397634';
+import { groundY, U, M, SUND, NF, nightAt, slope } from './open-world.js?v=1798399834';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random();
 
 export function createSky(FOG) {
@@ -29,7 +29,7 @@ export function createSky(FOG) {
         vec3 s=star(e,46.,.34,.105)+star(e.zxy,88.,.40,.115)*.75+star(e.yzx,150.,.30+.5*bd,.15)*.5; s*=smoothstep(.0,.16,y)*(1.-.55*du);
         g+=mw*smoothstep(0.,.16,y)*1.7+s*1.35;
         // เนบิวลาสีและแสงเหนือพาดขอบฟ้า
-        { float az=atan(e.x,e.z), n1=fb(e.xz*1.8+e.y*2.4+11.), n3=fb(e.zy*2.6+n1*1.6+4.); g+=(vec3(.17,.035,.21)*smoothstep(.45,.85,n1)+vec3(.015,.11,.19)*smoothstep(.45,.85,n3))*(1.-.5*y);
+        { float az=atan(e.x,e.z), n1=fb(e.xz*1.8+e.y*2.4+11.), n3=fb(e.zy*2.6+n1*1.6+4.); g+=(vec3(.045,.03,.075)*smoothstep(.45,.85,n1)+vec3(.010,.05,.095)*smoothstep(.45,.85,n3))*(1.-.5*y);
           float azw=.5*smoothstep(2.4,3.14159,abs(az)), aS=az>0.?-6.28318:6.28318; for(int ai=0;ai<2;ai++){ float aw=ai==0?1.-azw:azw; if(aw>.001){ float aZ=az+(ai==0?0.:aS); float cv=n(vec2(aZ*2.2+uT*.012,uT*.02))*.5+n(vec2(aZ*5.+7.,uT*.03))*.22, h0=.085+.17*cv, k2=(y-h0)/.26, ry=.45+.55*n(vec2(aZ*46.+uT*.18,uT*.10)); float au=smoothstep(0.,.10,k2)*exp(-max(k2,0.)*3.4)*ry*smoothstep(.36,.62,n(vec2(aZ*1.4+3.+uT*.01,2.))); g+=mix(vec3(.05,.85,.42),vec3(.42,.14,.80),smoothstep(.05,.75,k2))*au*.62*aw; } } }
         // ดาวตก
         float ti=floor(uT/6.5), tf=fract(uT/6.5)*6.5; vec3 r=h3(vec3(ti,3.,7.)); vec3 p0=normalize(vec3(-.8+.9*r.x,.34+.35*r.y,-1.+2.*r.z)), dr=normalize(cross(p0,vec3(.3,1.,.2))+vec3(0.,-.45,0.)); float sp=tf*.62; vec3 pe=e-p0; float al=dot(pe,dr), pd=length(pe-dr*al); g+=vec3(.8,.92,1.)*smoothstep(.0035,0.,pd)*smoothstep(sp-.22,sp,al)*step(al,sp)*(1.-smoothstep(.35,.95,tf))*2.2;
@@ -37,8 +37,6 @@ export function createSky(FOG) {
         float md=acos(clamp(dot(e,uS),-1.,1.)); vec3 mx=normalize(cross(uS,vec3(0.,1.,0.))), my=cross(mx,uS); vec2 mp=vec2(dot(e,mx),dot(e,my))/.040; float mr=length(mp), disc=smoothstep(1.,.94,mr); float cr=mr<1.1?fb(mp*1.7+4.)*.6+fb(mp*4.+1.)*.4:0.; g=mix(g,vec3(.92,.94,.98)*(.62+.75*smoothstep(.36,.62,cr))*(1.-.35*mr*mr),disc); g+=vec3(.30,.42,.62)*(exp(-md*22.)*.34+exp(-md*6.)*.085);
         // เมฆบางสะท้อนแสงจันทร์
         float ck=smoothstep(.50,.78,q)*smoothstep(.02,.2,y)*.34; g=mix(g,vec3(.020,.032,.058)+vec3(.10,.13,.18)*li*(.18+pow(su,3.)),ck);
-        vec4 p1=planet(e,normalize(vec3(-.95,.27,.31)),.235,normalize(vec3(.35,.55,.75)),normalize(vec3(.28,.90,.34)),vec3(.62,.27,.16),vec3(.98,.70,.44),vec3(.30,.55,1.),1.), p2=planet(e,normalize(vec3(.42,.26,.87)),.070,normalize(vec3(-.6,.5,-.3)),vec3(0.,1.,0.),vec3(.16,.12,.42),vec3(.55,.35,.85),vec3(.75,.4,1.),0.), p3=planet(e,normalize(vec3(.22,.40,.89)),.024,normalize(vec3(-.6,.5,-.3)),vec3(0.,1.,0.),vec3(.12,.40,.40),vec3(.55,.85,.75),vec3(.4,1.,.9),0.);
-        g=mix(g,p1.rgb*1.15,p1.a); g=mix(g,p2.rgb*1.2,p2.a); g=mix(g,p3.rgb*1.2,p3.a); float pg=max(dot(e,normalize(vec3(-.95,.27,.31))),0.); g+=vec3(.20,.10,.07)*pow(pg,9.)*.55*(1.-p1.a);
         col=mix(day,g,smoothstep(.08,.92,nk)); float tw=4.*nk*(1.-nk); col+=(vec3(.52,.20,.075)*exp(-y*7.)+vec3(.16,.06,.13)*exp(-y*2.6))*tw*.62; }
       if(uE>.5&&e.y<0.) col=vec3(.055,.060,.038);
       gl_FragColor=vec4(col,1.);
@@ -76,7 +74,7 @@ export function createLife({ scene, isle, P, lead, snd }) {
 
   /* ---------- เห็ดและดอกไม้เรืองแสง ฝั่งกลางคืน ---------- */
   const HUE = [['#2ff0d0', .25, 1, .85], ['#5ab4ff', .30, .62, 1], ['#b57bff', .66, .42, 1]], spots = []; { let sd = 991; const rr = (a = 0, b = 1) => (sd = sd * 16807 % 2147483647, a + (b - a) * sd / 2147483647); const solids = []; for (const q in isle.trees) for (const [x, , z, s] of isle.trees[q].L) if (nightAt(x, z) > .7) solids.push([x, z, isle.trees[q].r * s]);
-    for (let i = 0; i < 2600 && spots.length < 44; i++) { const s = solids[rr(0, solids.length) | 0], a = rr(0, TAU), x = s[0] + cos(a) * (s[2] + rr(.25, .8)), z = s[1] + sin(a) * (s[2] + rr(.25, .8)), h = groundY(x, z), [p, q] = slope(x, z); if (nightAt(x, z) < .7 || h < .35 || hypot(p, q) > .8 || spots.some(o => hypot(o.x - x, o.z - z) < 11)) continue; spots.push({ x, y: h, z, c: rr(0, 3) | 0, s: rr(.7, 1.35), a: rr(0, TAU) }); } }
+    for (let i = 0; i < 2600 && spots.length < 16; i++) { const s = solids[rr(0, solids.length) | 0], a = rr(0, TAU), x = s[0] + cos(a) * (s[2] + rr(.25, .8)), z = s[1] + sin(a) * (s[2] + rr(.25, .8)), h = groundY(x, z), [p, q] = slope(x, z); if (nightAt(x, z) < .7 || h < .35 || hypot(p, q) > .8 || spots.some(o => hypot(o.x - x, o.z - z) < 11)) continue; spots.push({ x, y: h, z, c: rr(0, 3) | 0, s: rr(.7, 1.35), a: rr(0, TAU) }); } }
   const cap = new THREE.LatheGeometry([[0, .30], [.06, .295], [.12, .265], [.155, .215], [.162, .19], [.14, .198], [.05, .21], [0, .21]].map(p => new THREE.Vector2(...p)), 18), stem = new THREE.LatheGeometry([[.034, -.05], [.026, .06], [.02, .15], [.024, .215]].map(p => new THREE.Vector2(...p)), 10), NM = spots.length * 5;
   const caps = new THREE.InstancedMesh(cap, M({ color: '#ffffff', roughness: .35, emissive: '#ffffff', emissiveIntensity: 1 }, s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=vColor*vColor*7.5; diffuseColor.rgb*=.4;'); }), NM), stems = new THREE.InstancedMesh(stem, M({ color: '#b9d8d8', roughness: .6, emissive: '#3aa0a0', emissiveIntensity: 1.6 }, () => {}), NM), C = new THREE.Color(); let m = 0; const halo = points(spots.length);
   spots.forEach((q, i) => { for (let j = 0; j < 5; j++) { const a = q.a + j * 2.1, d = j ? .16 + .09 * j : 0, x = q.x + cos(a) * d, z = q.z + sin(a) * d, s = q.s * (j ? .95 - .12 * j : 1.55); O.position.set(x, groundY(x, z) - .01, z); O.rotation.set(.12 * cos(a) * (j ? 1 : 0), a, .16 * sin(a)); O.scale.setScalar(s); O.updateMatrix(); caps.setMatrixAt(m, O.matrix); stems.setMatrixAt(m, O.matrix); caps.setColorAt(m, C.set(HUE[q.c][0])); m++; } const h = HUE[q.c]; halo.p.setXYZ(i, q.x, q.y + .38 * q.s, q.z); halo.c.setXYZW(i, h[1], h[2], h[3], .34); halo.s.setXY(i, 2.6 * q.s, -1); }); caps.count = stems.count = m; caps.frustumCulled = stems.frustumCulled = false; root.add(caps, stems); isle.glow = spots;

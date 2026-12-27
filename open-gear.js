@@ -1,7 +1,7 @@
 // ชิ้นส่วน ยานพาหนะ และชุดเกราะ: เก็บครบชุดแล้วใช้ได้ทันที เร็วขึ้น บินได้ช่วงสั้น และเรืองแสงในที่มืด
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { groundY, M, U, nightAt, lit } from './open-world.js?v=1798397634';
+import { groundY, M, U, nightAt, lit } from './open-world.js?v=1798399834';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sign, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }, cl = (v, a, b) => min(max(v, a), b), R = (a = 0, b = 1) => a + (b - a) * Math.random(), ang = (a, b) => atan2(sin(b - a), cos(b - a));
 
 // ชุดละโซน: ตัวคูณความเร็ว เวลาบิน ความสูงบิน สีแสง

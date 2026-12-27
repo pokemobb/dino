@@ -1,7 +1,7 @@
 // เสียงต่อเนื่องของเกาะ: ดนตรีผจญภัยที่ปรับตามจังหวะเล่น เสียงเครื่องยานและลมปะทะตามความเร็ว เสียงย่ำตามพื้น และเหตุการณ์เล็ก ๆ รอบตัว
 // ดนตรีและเสียงทั้งหมดในไฟล์นี้แต่งและสังเคราะห์เอง
 import * as THREE from 'three';
-import { groundY, nightAt, inCave, coast, lavaAt, FALLS, VOL, SHIPW } from './open-world.js?v=1798397634';
+import { groundY, nightAt, inCave, coast, lavaAt, FALLS, VOL, SHIPW } from './open-world.js?v=1798399834';
 const { sin, cos, exp, min, max, abs, hypot, atan2, floor, pow, tanh, random, PI } = Math, TAU = PI * 2, R = (a, b) => a + random() * (b - a), hz = m => 440 * pow(2, (m - 69) / 12), sm = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const BEAT = .56, BARS = 8;
 // คอร์ดผจญภัย: Dm Bb F C / Dm Gm Bb A
@@ -58,7 +58,7 @@ export function createAudio({ snd, fx, play, view, P, lead, DN, gear, wild, cave
     wave(p) { const a = atan2(p.z, p.x), r = coast(cos(a), sin(a)); say('surge', { gain: .34, rate: R(.75, 1), far: .3 }); for (let i = -2; i < 3; i++) { const q = a + i * .05, x = cos(q) * (r + 3), z = sin(q) * (r + 3); play.puff({ x, y: .3, z }, 4, { c: '#e6f0f2', up: 2.2, sp: 1.4, s: .6, L: 1.1, g: -5, o: .45 }); } },
     storm() { if (scn.flash) scn.flash(); lit = 1; say('thunder', { gain: .34, rate: R(.8, 1.05), when: R(.5, 1.6), far: .5, tune: false }); },
     star() { say('gem', { gain: .12, rate: 1.6, far: .9 }); scn.meteor?.(); } };
-  const pick = p => { const n = nightAt(p.x, p.z), c = inCave(p.x, p.z) > .5; let L; if (c) L = ['drip', 'drip', 'rockfall', 'glow']; else { L = n > .5 ? ['glow', 'gust', 'glow', 'storm'] : ['birds', 'gust', 'birds']; const h = hypot(p.x, p.z), a = atan2(p.z, p.x); if (abs(coast(cos(a), sin(a)) - h) < 22) L.push('wave', 'wave', 'fish'); if (hypot(p.x - SHIPW.x, p.z - SHIPW.z) < 60) L.push('sparks', 'sparks', 'sparks'); if (hypot(p.x - VOL.x, p.z - VOL.z) < 78) L.push('lava', 'lava', 'lava'); if (hypot(p.x - 72, p.z + 26) < 60) L.push('fish', 'fish'); } L = L.filter(k => k !== lastK || L.every(q => q === lastK)); return L[random() * L.length | 0]; };
+  const pick = p => { const n = nightAt(p.x, p.z), c = inCave(p.x, p.z) > .5; let L; if (c) L = ['drip', 'drip', 'rockfall', 'glow']; else { L = n > .5 ? ['glow', 'gust', 'glow', 'storm'] : ['birds', 'gust', 'birds']; const h = hypot(p.x, p.z), a = atan2(p.z, p.x); if (abs(coast(cos(a), sin(a)) - h) < 22) L.push('wave', 'wave', 'fish'); if (hypot(p.x - VOL.x, p.z - VOL.z) < 78) L.push('lava', 'lava', 'lava'); if (hypot(p.x - 72, p.z + 26) < 60) L.push('fish', 'fish'); } L = L.filter(k => k !== lastK || L.every(q => q === lastK)); return L[random() * L.length | 0]; };
   const me = { log, EV, pick, get mus() { return mus; }, get levels() { const o = { vol: mus?.m.gain.value }; for (const k in mus?.L || {}) o[k] = +mus.L[k].gain.value.toFixed(3); for (const k in LP) o['~' + k] = +LP[k].g.gain.value.toFixed(3); return o; },
     // เสียงย่ำตามพื้น: ทราย หญ้า หิน
     step(d, v) { const p = P(d), c = inCave(p.x, p.z) > .4, h = groundY(p.x, p.z), a = atan2(p.z, p.x), s = !c && h < 2.6 && coast(cos(a), sin(a)) - hypot(p.x, p.z) < 26, k = c ? 'stone' : s ? 'sand' : 'grass', L = d === lead(); snd.play(k, { gain: (L ? .30 : .12) * min(1, .5 + v * .15), rate: d.k === 'f' ? 1.4 : d.k === 't' ? .8 : 1, far: c ? .6 : .1 }); },

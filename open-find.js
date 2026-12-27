@@ -1,7 +1,7 @@
 // เกมหาชิ้นส่วน: แต่ละโซนซ่อนชิ้นส่วน 4 ชิ้น กับแกนพลัง 1 อัน ครบแล้วได้ยานหรือชุดเกราะ ซ่อนตามโคนไม้ หลังหิน ใต้น้ำ
 import * as THREE from 'three';
-import { PARTS as MAKE, SETS } from './open-gear.js?v=1798397634';
-import { groundY, ZONES, HOUSE as H, CAVE, inCave, lidY } from './open-world.js?v=1798397634';
+import { PARTS as MAKE, SETS } from './open-gear.js?v=1798399834';
+import { groundY, ZONES, HOUSE as H, CAVE, inCave, lidY } from './open-world.js?v=1798399834';
 const { sin, cos, min, max, abs, hypot, atan2, PI, sqrt } = Math, TAU = PI * 2;
 // [ชนิด สี ชื่อ ที่พิเศษ]
 const LIST = {
@@ -26,6 +26,8 @@ export function createFind({ scene, isle, play, P, lead, snd, toast, DN }) {
     if (sp === 'cave') { for (let i = 0; i < 900; i++) { const q = CAVE[12 + rr(0, CAVE.length - 24) | 0], a = rr(0, TAU), r = rr(1.5, 9), x = q[0] + cos(a) * r, z = q[1] + sin(a) * r, h = groundY(x, z); if (inCave(x, z) > .97 && lidY(x, z) > 0 && h > .5 && isle.free(x, z, .3) && ok(x, z, i < 600 ? 7 : 3)) return [x, h, z]; } }
     for (let i = 0; i < 1500; i++) { const gap = i < 700 ? 9 : 5; let x, z; if (sp === 'water') { const a = rr(0, TAU), r = 17 * sqrt(rr()); x = 74 + cos(a) * r; z = -25 + sin(a) * r; const h = groundY(x, z); if (h < -3.5 && isle.free(x, z, .4) && ok(x, z, 4)) return [x, h, z]; continue; }
       const s = solids[rr(0, solids.length) | 0], a = rr(0, TAU), d = s[3] === 'bush' ? .55 : s[2] + .32; if (hypot(s[0] - Z.x, s[1] - Z.z) > R) continue; x = s[0] + cos(a) * d; z = s[1] + sin(a) * d; const h = groundY(x, z), fl = abs(groundY(x + .6, z) - groundY(x - .6, z)) + abs(groundY(x, z + .6) - groundY(x, z - .6)); if (h < .4 || fl > .7 || sp === 'top' && h < 12.5 || Z.k === 'fall' && !sp && h > 6 || !isle.free(x, z, .02) || !ok(x, z, gap)) continue; return [x, h, z]; }
+    // ป่าโล่ง: ไม่มีโคนไม้เหลือพอ ให้วางในทุ่งหญ้าห่างจากชิ้นอื่น
+    for (let i = 0; i < 1500; i++) { const a = rr(0, TAU), r = R * sqrt(rr(.08, 1)), x = Z.x + cos(a) * r, z = Z.z + sin(a) * r, h = groundY(x, z), fl = abs(groundY(x + .6, z) - groundY(x - .6, z)) + abs(groundY(x, z + .6) - groundY(x, z - .6)); if (h < .5 || fl > .7 || sp === 'top' && h < 12.5 || Z.k === 'fall' && !sp && h > 6 || inCave(x, z) > .02 || !isle.free(x, z, .5) || !ok(x, z, i < 900 ? 8 : 4)) continue; return [x, h, z]; }
     return [Z.x, groundY(Z.x, Z.z), Z.z]; };
   const hideAll = () => { sd = 4001 + S.seed * 977; for (const Z of ZONES) { const used = []; for (const f of finds) if (f.zone === Z.k && f.g) { const p = spot(Z, f.sp, used); used.push(p); f.p.set(...p); f.g.position.copy(f.p); f.g.rotation.set(0, rr(0, TAU), 0); f.g.scale.setScalar(1.3); f.got = S.got[f.id] ? 1 : 0; f.fly = -1; f.g.visible = !f.got; } } };
   for (const Z of ZONES) LIST[Z.k].forEach((q, i) => { const id = `q-${Z.k}-${i}`; if (typeof q === 'string') { const near = play.items.filter(o => o.k === q).sort((a, b) => hypot(a.p.x - Z.x, a.p.z - Z.z) - hypot(b.p.x - Z.x, b.p.z - Z.z)), L = near.filter(o => hypot(o.p.x - Z.x, o.p.z - Z.z) < Z.r + 12); finds.push({ id, zone: Z.k, i, t: q, n: play.KINDS.find(o => o.k === q).n, L: L.length ? L : near.slice(0, 1) }); return; } const f = { id, zone: Z.k, i, t: q[0], c: q[1], n: q[2], sp: q[3], p: new THREE.Vector3() }; f.g = model(f); root.add(f.g); finds.push(f); }); hideAll();

@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { loadBodies } from './geo.js?v=1798223344';
 import { longneck, longGeo } from './longneck.js';
-import { createGiant } from './open-giant.js?v=1798397634';
+import { createGiant } from './open-giant.js?v=1798399834';
 import { createThrill } from './thrill.js';
-import { groundY, M, U, coast, hole } from './open-world.js?v=1798397634';
+import { groundY, M, U, coast, hole } from './open-world.js?v=1798399834';
 import { PH } from './photo.js';
 const { sin, cos, min, max, abs, hypot, atan2, PI, exp } = Math, TAU = PI * 2, V3 = THREE.Vector3, cl = (v, a, b) => min(max(v, a), b), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, ang = (a, b) => atan2(sin(b - a), cos(b - a)), R = (a, b) => a + (b - a) * Math.random();
 

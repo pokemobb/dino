@@ -5,27 +5,27 @@ import { loadPhoto, PH } from './photo.js';
 import { createRex } from './rex.js?v=1798223344';
 import { createTri } from './tri.js';
 import { createFah } from './fah.js';
-import { GAIT, createMover as triMover } from './open-tri-move.js?v=1798397634';
-import { createMover as fahMover } from './open-fah-move.js?v=1798397634';
-import { createRexMover } from './open-rex.js?v=1798397634';
-import { createSound } from './sound.js?v=1798397634';
-import { createIsland, groundY, slope, zoneAt, ZONES, SIZE, HALF, FALLS, U, SUND, PIT, seaR, nightAt, lit, lidY, ceilY, inCave, ISLES, NF } from './open-world.js?v=1798397634';
-import { createSky, createLife } from './open-sky.js?v=1798397634';
-import { createGear, SETS } from './open-gear.js?v=1798397634';
-import { createFuel } from './open-fuel.js?v=1798397634';
-import { createRound } from './open-round.js?v=1798397634';
-import { createBeacon } from './open-beacon.js?v=1798397634';
-import { createPlay, F, low, railR } from './open-play.js?v=1798397634';
-import { createFind } from './open-find.js?v=1798397634';
-import { createWild } from './open-wild.js?v=1798397634';
-import { createDye } from './open-dye.js?v=1798397634';
-import { createFx } from './open-fx.js?v=1798397634';
-import { createAct } from './open-act.js?v=1798397634';
-import { createScene } from './open-scene.js?v=1798397634';
-import { createCave } from './open-cave.js?v=1798397634';
-import { createDeep } from './open-sea.js?v=1798397634';
-import { createTracks } from './open-tracks.js?v=1798397634';
-import { createAudio } from './open-audio.js?v=1798397634';
+import { GAIT, createMover as triMover } from './open-tri-move.js?v=1798399834';
+import { createMover as fahMover } from './open-fah-move.js?v=1798399834';
+import { createRexMover } from './open-rex.js?v=1798399834';
+import { createSound } from './sound.js?v=1798399834';
+import { createIsland, groundY, slope, zoneAt, ZONES, SIZE, HALF, FALLS, U, SUND, PIT, seaR, nightAt, lit, lidY, ceilY, inCave, ISLES, NF } from './open-world.js?v=1798399834';
+import { createSky, createLife } from './open-sky.js?v=1798399834';
+import { createGear, SETS } from './open-gear.js?v=1798399834';
+import { createFuel } from './open-fuel.js?v=1798399834';
+import { createRound } from './open-round.js?v=1798399834';
+import { createBeacon } from './open-beacon.js?v=1798399834';
+import { createPlay, F, low, railR } from './open-play.js?v=1798399834';
+import { createFind } from './open-find.js?v=1798399834';
+import { createWild } from './open-wild.js?v=1798399834';
+import { createDye } from './open-dye.js?v=1798399834';
+import { createFx } from './open-fx.js?v=1798399834';
+import { createAct } from './open-act.js?v=1798399834';
+import { createScene } from './open-scene.js?v=1798399834';
+import { createCave } from './open-cave.js?v=1798399834';
+import { createDeep } from './open-sea.js?v=1798399834';
+import { createTracks } from './open-tracks.js?v=1798399834';
+import { createAudio } from './open-audio.js?v=1798399834';
 const $ = s => document.querySelector(s), { sin, cos, min, max, abs, exp, hypot, atan2, PI } = Math, clamp = (v, a, b) => min(max(v, a), b), angTo = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 const canvas = $('#c'), R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); let pr = min(devicePixelRatio, 2); R.setPixelRatio(pr); R.toneMapping = THREE.CustomToneMapping; R.toneMappingExposure = .74; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -53,7 +53,7 @@ const life = createLife({ scene, isle, P, lead: () => lead, snd });
 const gear = createGear({ scene, P, lead: () => lead, DN, F, snd, play, fx, toast, view, busy: () => !!dyeM?.on, tight: () => { if (lead.ride) return true; if (!lead.deck) return false; const p = P(lead); if (ISLES.some(q => hypot(p.x - q.x, p.z - q.z) < q.r + 2 && p.y > q.y - 3)) return false; for (let i = 0; i < 8; i++) if (abs(F(p.x + sin(i * .785) * 2, p.z + cos(i * .785) * 2, p.y + .5) - p.y) > .7) return true; return hypot(p.x, p.z) < 34 && p.y > groundY(p.x, p.z) + 3; } });
 const wild = await createWild({ fx, scene, isle, P, lead: () => lead, DN, snd, toast, view, isOn: () => on && !dyeM?.on });
 // เดินเข้าประตูดาว = เปิดแผนที่ให้เลือกโซนปลายทาง
-let gateOn = null; const onGate = g => { gateOn = g; showMap(true); toast('ประตูดาว! แตะที่ที่อยากไปบนแผนที่', 3); };
+let gateOn = null; const onGate = g => { gateOn = g; showMap(true); toast('ซุ้มหินเดินทาง แตะที่ที่อยากไปบนแผนที่', 3); };
 const onStar = () => { const L = [find.zone, ...ZONES.map(z => z.k)].flatMap(k => find.of(k)).filter(f => !f.L && !find.done(f)); if (!L.length) { toast('ผลึกดาวส่องแสงไปทั่วเกาะ', 2.5); return; } find.give(L[0]); toast(`ผลึกดาวกลายเป็น${L[0].n}`, 3); };
 const scn = await createScene({ scene, isle, P, lead: () => lead, DN, F, snd, fx, play, toast, isOn: () => on && !dyeM?.on, PH, view, onGate, onStar });
 const cave = createCave({ scene, isle, P, lead: () => lead, DN, F, snd, fx, play, toast, view, scn, isOn: () => on && !dyeM?.on, onStar });
@@ -102,6 +102,8 @@ function followers(dt) {
       VV.set(gx, 0, gz); isle.bump(VV, d.rad); if (lead.deck || d.deck || abs(groundY(gx, gz) - groundY(q[0], q[1])) > .3 && lead.sw < .5 || hypot(VV.x - gx, VV.z - gz) > .05 || (d.tries || 0) > 0) { gx = q[0]; gz = q[1]; }
       // ห่างเกินไป: ไล่ตามรอยทีละช่วง ไม่ตัดตรงข้ามผา
       if (hypot(gx - p.x, gz - p.z) > 4.5) { let bj = j, bd = 1e9; for (let n = j; n < trail.length; n++) { const w = hypot(trail[n][0] - p.x, trail[n][1] - p.z); if (w < bd) { bd = w; bj = n; } } const n = max(j, bj - (bd < 1.5 ? 7 : 2)); d.far = 1; gx = trail[n][0]; gz = trail[n][1]; } else d.far = 0; }
+    // ใต้น้ำ: ว่ายขนาบข้างตัวนำ ไม่ตามหลังจนมาอยู่หน้ากล้อง
+    if (lead.dp > .7 && still <= 1.1 && far0(d) < 9) { const s = sin(lead.yaw), c = cos(lead.yaw), o = side * (2.35 + (d.k === 't' || lead.k === 't' ? .35 : 0)), h = .5 + lead.v * .32; gx = L.x + s * h + c * o; gz = L.z + c * h - s * o; d.far = 0; }
     // ไม่ยืนบังระหว่างกล้องกับตัวนำ
     if (!lead.deck && !d.deck && far0(d) < 9) { const cx = sin(view.yaw), cz = cos(view.yaw), rx = gx - L.x, rz = gz - L.z, dep = rx * cx + rz * cz, lat = rx * cz - rz * cx, w = 1.35 + .35 * small; if (dep > .4 && abs(lat) < w) { const s = abs(lat) < .25 ? side : Math.sign(lat), k = s * w - lat; gx += cz * k; gz -= cx * k; } }
     const dx = gx - p.x, dz = gz - p.z, D = max(hypot(dx, dz), d.far && still <= 1.1 ? 3 : 0), far = hypot(L.x - p.x, L.z - p.z);
