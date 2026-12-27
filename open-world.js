@@ -54,13 +54,15 @@ export const SUND = new THREE.Vector3(-.60, .56, -.57).normalize(); { const C = 
   { float L=length(vFogV), air=1.-step(.0095,fogDensity); vec3 D=vFogV/max(L,.001); float hy=cameraPosition.y+vFogV.y*.6, den=fogDensity*mix(1.,mix(.72,1.35,exp(-max(hy,0.)*.12)),air); float ff=1.-exp(-den*den*L*L); float g=pow(max(dot(D,vec3(${S})),0.),5.); vec3 fc=fogColor+vec3(.40,.37,.29)*g*air; ff=max(ff,air*(1.-exp(-L*.011))*.42*(.35+g)); gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff); }
 #endif`; }
 /* ---------- วัสดุ ---------- */
-export const U = { uT: { value: 0 }, uC: { value: new THREE.Vector2() }, uD: { value: 9 }, uB: { value: 0 }, uH: { value: new THREE.Vector2(1, 1) }, uWet: { value: 0 } };
+export const U = { uT: { value: 0 }, uC: { value: new THREE.Vector2() }, uD: { value: 9 }, uB: { value: 0 }, uH: { value: new THREE.Vector2(1, 1) }, uWet: { value: 0 }, uR: { value: [new THREE.Vector4(), new THREE.Vector4()] } };
 const NOISE = 'float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}';
 // ต้นไม้ที่บังระหว่างกล้องกับตัวหลักจะโปร่งออกเอง
 export const hole = s => { Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uC,uH; uniform float uD,uB;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
   { float dz=vViewPosition.z; vec2 q=(gl_FragCoord.xy-uC)/uH.y*(1.+1.2*uB); float k=(1.-smoothstep(.17,.36,length(q*vec2(1.,.75))))*(1.-smoothstep(uD-2.2,uD-.9,dz)); k=max(k,1.-smoothstep(.9,2.2,dz)); k=max(k,uB*(1.-smoothstep(uD-10.,uD-5.5,dz))); if(k>.01){ float b=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(b<k*1.02) discard; } }`); };
-const wind = (s, amp) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;').replace('#include <begin_vertex>', `#include <begin_vertex>
-  { vec3 wo=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz; float g=.5+.5*sin(uT*.7+wo.x*.05+wo.z*.04); transformed.xz+=vec2(sin(uT*1.6+wo.x*.6+wo.y),cos(uT*1.3+wo.z*.7+wo.y))*${amp.toFixed(3)}*(.35+g)*uv.y; }`); };
+const wind = (s, amp) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT; uniform vec4 uR[2];').replace('#include <begin_vertex>', `#include <begin_vertex>
+  { vec3 wo=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz; float g=.5+.5*sin(uT*.7+wo.x*.05+wo.z*.04); transformed.xz+=vec2(sin(uT*1.6+wo.x*.6+wo.y),cos(uT*1.3+wo.z*.7+wo.y))*${amp.toFixed(3)}*(.35+g)*uv.y;
+    // คลื่นคำรามวิ่งผ่าน: ใบไม้ใบหญ้าลู่ออกแล้วสะบัดกลับ
+    for(int i=0;i<2;i++) if(uR[i].w>.001){ vec2 q=wo.xz-uR[i].xy; float l=length(q)+.01, b=uR[i].z-l, k=uR[i].w*(b<0.?exp(-b*b*.5):exp(-b*.16)*cos(min(b*.75,40.)))*(1.-smoothstep(26.,44.,l)); vec3 a=transpose(mat3(instanceMatrix))*vec3(q.x/l,-.45*abs(k),q.y/l); transformed+=a/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz)*k*${min(.62, amp * 8).toFixed(3)}*uv.y*(.8+.2*sin(uT*31.+wo.x*3.)); } }`); };
 export const M = (o, f) => { const m = new THREE.MeshStandardMaterial({ roughness: .92, envMapIntensity: .35, ...o }); m.onBeforeCompile = f; return m; };
 
 /* ---------- โมเดลต้นไม้: ลำต้น + แผ่นใบจากภาพถ่ายจริง ---------- */

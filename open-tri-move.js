@@ -1,7 +1,7 @@
 // ท่าทางของน้องไทรเซราทอปส์: ทุกท่าคือชุดตัวเลขเดียวกัน ผสมกันด้วยน้ำหนัก จึงต่อกันลื่นทุกคู่
 import * as THREE from 'three';
 import { NT, TOE_ANGLE } from './tri.js';
-import { createLimber } from './limber.js?v=1798223344';
+import { createLimber } from './limber.js';
 const { sin, cos, PI, max, min, abs, exp, sqrt } = Math, V = (...a) => new THREE.Vector3(...a);
 const sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const LEGS = [['fl', 'L', 'arm', 'fore', 'hand'], ['fr', 'R', 'arm', 'fore', 'hand'], ['hl', 'L', 'thigh', 'shin', 'foot'], ['hr', 'R', 'thigh', 'shin', 'foot']];
@@ -26,6 +26,7 @@ const zero = o => { for (const l of ['fl', 'fr', 'hl', 'hr']) o[l + 'x'] = o[l +
 // form: 0 = สัดส่วน/ท่าเดิม, 1 = แบบใหม่ (หัวเล็กลงนิด หลังลาดหาหัว ก้าวยาวหนักแน่น คำรามโถมไปหน้า)
 export const FORM = { k: 0 };
 const mixP = (a, b) => { const k = FORM.k; if (!k) return a; const o = { ...a }; for (const j of new Set([...Object.keys(a), ...Object.keys(b)])) { const z = ZERO[j] ?? 0; o[j] = (a[j] ?? z) + ((b[j] ?? z) - (a[j] ?? z)) * k; } return o; };
+const PK = { k: 0, c: 0 };
 const P = {
   stand: t => ({ flare: .08 * sin(t * .7), sw: .05 * sin(t * .53), toes: .1 * max(0, sin(t * .8)) ** 6, tw: .16 * sin(t * 1.1), hw: .1 * sin(t * .53), hp: .03 * sin(t * .9), hr: .05 * sin(t * .41) }),
   // เดิน: หลังซ้าย หน้าซ้าย หลังขวา หน้าขวา ห่างกันหนึ่งในสี่รอบ ตัวถ่ายน้ำหนักไปขาที่ยืน
@@ -59,6 +60,12 @@ const P = {
   push: t => { const o = { by: -.13, bp: .17, bz: .1, np: .1, hp: .02 + .02 * sin(t * 6), jaw: .35, tw: .12 * sin(t * 2), lid: .8, speed: .3 }, f = t * .5; for (const l of ['fl', 'fr', 'hl', 'hr']) o[l + 'y'] = o[l + 'z'] = o[l + 'p'] = 0; for (const [l, a] of [['hl', 0], ['fl', .75], ['hr', .5], ['fr', .25]]) step(o, l, f + a, .75, .22, .13); for (const l of ['hl', 'hr']) o[l + 'z'] -= .14; return o; },
   carry: t => { const o = P.walk(t); o.np = -.02; o.hp = .02 + .02 * sin(t * PI * 3); o.jaw = .42; o.smile = .2; o.tng = -.6; return o; },
   dig: t => { const f = t * 9, a = sin(f), b = cos(f); return { by: -.12, bp: .2, np: .16, hp: .06 + .03 * a, jaw: .7, flz: .2 + .24 * a, fly: .1 + .1 * b, flp: .5, frz: .2 - .24 * a, fry: .1 - .1 * b, frp: .5, tw: .3 * sin(t * 5), br: .03 * a, st: .1 * a, sw: .07 * a, toes: -.5 + .5 * b, nose: .5, hlx: .06, hrx: -.06, gy: -.2 }; },
+  // ง้างก่อนพุ่ง: ถอยตัว ก้มเขา ตะกุยเท้าหน้าสองที ช้าแล้วกระชาก (PK.k = 0..1 ของช่วงง้าง)
+  paw: t => { const k = PK.k, a = sm(0, .22, k), c = min(k * 2, 1.98) % 1, up = sm(0, .45, c) * (1 - sm(.5, .62, c)), back = sm(.48, .66, c), z = .34 * sm(0, .45, c) - .5 * back + .16 * sm(.8, 1, c), n = sm(.8, 1, k), s = n * sin(t * 60); return { by: -.1 * a - .05 * n, bz: -.13 * a - .1 * n, bp: .1 * a + .03 * n, sp: .1 * a, br: .04 * a * (up - back), np: .3 * a, hp: .3 * a + .06 * n + .01 * s, hw: .05 * sin(k * 9), flare: -.3 * a, nose: 1.4 * a, mt: -.7 * a, brow: -.8 * a, lid: .95, tx: .55 * a, tw: .3 * sin(k * 14) * (1 - n) + .06 * s, flz: .16 * a, flx: .06, frx: -.06, frz: z * a, fry: .36 * up * a, frp: .6 * up * a - .2 * back * a, hlz: -.12 * a, hrz: -.2 * a, toes: a, breath: 2.4, smile: 0 }; },
+  // พุ่ง: ขาควบเร็ว เขานำหน้า หางชี้ตรง
+  ram: t => { const o = P.chase(t); o.np = .34; o.hp = .34; o.bp += .07; o.by -= .05; o.tx = .35; o.tw = 0; o.flare = -.5; o.mt = -.8; o.brow = -.9; o.nose = 1.4; o.smile = 0; return o; },
+  // หยุด: ยุบตัวรับแรง เด้งถอย สะบัดหัวไล่มึน แล้วเชิดหน้าภูมิใจ (PK.c = ชนหินจริง)
+  crash: t => { const c = PK.c, z = sm(0, .05, t) * (1 - sm(.09, .3, t)), b = sm(.08, .2, t) * (1 - sm(.34, .7, t)), e = sm(.26, .4, t) * (1 - sm(.7, .95, t)) * (.45 + .55 * c), w = sm(.62, .8, t) * (1 - sm(1.35, 1.8, t)), s = sin(t * 27) * e; return { by: -.16 * z - .05 * b, bz: .1 * z - .2 * b * (.4 + .6 * c), bp: .14 * z - .16 * b * c - .09 * w, sp: .12 * z - .1 * b, np: .26 * z - .32 * b - .26 * w, hp: .3 * z - .1 * b + .02 * w, hw: .5 * s, nw: .14 * s, hr: .3 * sin(t * 27 - .8) * e, br: .04 * s, flare: 1.2 * w + .8 * s, brow: .8 * w, nose: 1, tx: .3 + .3 * b + .3 * w, tw: .4 * sin(t * 12) * w - .2 * s, lid: 1 - .7 * z, flz: .2 * (z + b), frz: .14 * (z + b) + .2 * w, fry: .3 * w * (1 - sm(1, 1.12, t)), frp: .3 * w, flp: -.2 * z, hlz: .14 * b, hrz: .1 * b, toes: w, tng: .3 * w, smile: w }; },
   // ดีใจกระโดดดึ๋ง ๆ สี่เท้าลอย หางสะบัด
   hop: t => { const f = t * 1.9, k = f % 1, b = k < .62 ? 4 * (k / .62) * (1 - k / .62) : 0, q = k >= .62 ? sin((k - .62) / .38 * PI) : 0, sd = Math.floor(f) % 2 ? 1 : -1; return { by: -.06 + .34 * b - .17 * q, bp: -.1 * b + .05 * q, br: .05 * sd * b, sw: .12 * sd * b, np: -.16 * b + .06 * q, hp: -.05 + .08 * q, hr: .12 * sd, jaw: 1.1, flare: .6 * b, brow: .8, toes: b, fly: .4 * b, flz: .14 * b, flp: .5 * b, fry: .36 * b, frz: .2 * b, frp: .5 * b, hly: .32 * b, hlz: -.14 * b, hlp: .6 * b, hry: .35 * b, hrz: -.08 * b, hrp: .6 * b, tx: .3 * b - .1, tw: .5 * sin(t * 13), smile: 1 }; },
   // กลัว: หมอบต่ำ ตัวสั่น เหลียวซ้ายขวาไว ๆ
@@ -111,17 +118,17 @@ export function createMover(x) {
   const chain = n => { const b = B[n], p = b.parent && b.parent.isBone ? chain(b.parent.name) : null; return W[n] = p ? { p: b.position.clone().applyQuaternion(p.q).add(p.p), q: p.q.clone().multiply(b.quaternion) } : { p: b.position.clone(), q: b.quaternion.clone() }; };
   const ext = { nw: 0, hw: 0, sw: 0, br: 0, tw: 0, jaw: 0 }, GZ0 = { y: 0, p: 0, k: 0 };
   // ไวต่อเหตุการณ์: jo = สะดุ้ง, fear = กลัว (ตัวสั่น), gl = เหลียวมองไว ๆ
-  const jo = { t: 9, k: 0 }, gl = { t: 1, w: 0, p: 0, tw: 0, tp: 0 }; let fearK = 0, drow = 0, shutK = 0; const CALM = new Set(['eat', 'drink', 'sleep', 'back', 'roar', 'bellow', 'scratch']);
+  const jo = { t: 9, k: 0 }, gl = { t: 1, w: 0, p: 0, tw: 0, tp: 0 }; let fearK = 0, drow = 0, shutK = 0; const CALM = new Set(['eat', 'drink', 'sleep', 'back', 'roar', 'bellow', 'scratch', 'paw', 'crash']);
   return {
     fear: 0, soft: false, lip: 0, gz: GZ0, zz: 0, drowse: 0, get yawnT() { return drow > .25 && fw.sleepy > .5 ? fc.sleepy % 6 : 0; }, jolt(k = 1) { if (now === 'sleep' || now === 'back') return; if (jo.t > .3 || k > jo.k) { jo.t = 0; jo.k = k; } }, get jo() { return jo; },
-    limb, busy: false, ext, rate: 1, w, clock, out, poses: P, fw, faces: F, get now() { return now; }, get face() { return face === 'auto' ? cur : face; }, setFace(n) { face = n; if (F[n]) fc[n] = 0; else fT = 0; }, jumpFace(n) { face = n; for (const k in fw) fw[k] = fu[k] = +(k === n); }, to(n) { if (n !== now) { if (w[n] < .02) clock[n] = 0; fi = 0; fT = .15; } now = n; }, jump(n) { for (const k in w) w[k] = u[k] = +(k === n); now = n; },
+    limb, set pawK(v) { PK.k = v; }, set crashK(v) { PK.c = v; }, snap: 0, busy: false, ext, rate: 1, w, clock, out, poses: P, fw, faces: F, get now() { return now; }, get face() { return face === 'auto' ? cur : face; }, setFace(n) { face = n; if (F[n]) fc[n] = 0; else fT = 0; }, jumpFace(n) { face = n; for (const k in fw) fw[k] = fu[k] = +(k === n); }, to(n) { if (n !== now) { if (w[n] < .02) clock[n] = 0; fi = 0; fT = .15; } now = n; }, jump(n) { for (const k in w) w[k] = u[k] = +(k === n); now = n; },
     update(dt) {
-      T += dt; dt = min(dt, .05); let s = 0; const hot = max(this.fear, jo.t < 1.2 ? 1 : 0), e = 1 - exp(-dt * (this.soft ? 3.4 : 10 + 7 * hot));
+      T += dt; dt = min(dt, .05); let s = 0; const hot = max(this.fear, jo.t < 1.2 ? 1 : 0), e = 1 - exp(-dt * (this.soft ? 3.4 : 10 + 7 * hot) * (this.snap || 1));
       for (const k in w) { u[k] += ((k === now) - u[k]) * e; w[k] += (u[k] - w[k]) * e; if (w[k] < 5e-4 && k !== now && u[k] < 5e-4) w[k] = u[k] = 0; s += w[k]; }
-      for (const k of KEYS) out[k] = 0; for (const k in w) if (w[k]) { clock[k] += dt * (k === 'walk' || k === 'chase' || k === 'swim' || k === 'paddle' ? this.rate : CALM.has(k) ? 1 : 1.25); const o = P[k](clock[k]), f = w[k] / s; for (const j of KEYS) out[j] += f * (o[j] ?? ZERO[j]); }
+      for (const k of KEYS) out[k] = 0; for (const k in w) if (w[k]) { clock[k] += dt * (k === 'walk' || k === 'chase' || k === 'ram' || k === 'swim' || k === 'paddle' ? this.rate : CALM.has(k) ? 1 : 1.25); const o = P[k](clock[k]), f = w[k] / s; for (const j of KEYS) out[j] += f * (o[j] ?? ZERO[j]); }
       // ผสมสีหน้าทับท่า
       { fT -= dt; if (fT <= 0) { const m = MOOD[now]; cur = m ? m[fi++ % m.length] : null; if (cur && fw[cur] < .02) fc[cur] = 0; fT = cur === 'sleepy' ? 5 : 2.4 + Math.random() * 1.6; }
-        const lying = this.zz > 0 && (now === 'sleep' || now === 'back'), pick = this.fear ? face : lying ? null : drow > .25 ? 'sleepy' : face === 'auto' ? cur : face, e3 = 1 - exp(-dt * (drow > .05 ? 3 : 11)); let tot = 0; for (const k in fw) { fu[k] += ((k === pick) - fu[k]) * e3; fw[k] += (fu[k] - fw[k]) * e3; tot += fw[k]; }
+        const lying = this.zz > 0 && (now === 'sleep' || now === 'back'), pick = this.fear ? face : lying || now === 'paw' || now === 'ram' ? null : now === 'crash' ? (clock.crash > .6 ? 'excited' : null) : drow > .25 ? 'sleepy' : face === 'auto' ? cur : face, e3 = 1 - exp(-dt * (drow > .05 ? 3 : 11)); let tot = 0; for (const k in fw) { fu[k] += ((k === pick) - fu[k]) * e3; fw[k] += (fu[k] - fw[k]) * e3; tot += fw[k]; }
         AF.ah = AF.aw = AF.ar = 0; if (tot > .001) { const n = max(1, tot), mix = Object.fromEntries(FACEKEYS.map(k => [k, out[k] * (1 - min(tot, 1))])); for (const k in fw) if (fw[k] > .001) { fc[k] += dt; const q = F[k](fc[k]), f = fw[k] / n; for (const j of FACEKEYS) mix[j] += f * (q[j] ?? ZERO[j]); for (const j in AF) AF[j] += f * (q[j] || 0); } { let own = 0; for (const k of ['roar', 'bellow', 'eat', 'drink', 'carry']) own += w[k] / s; for (const j of ['jaw', 'tng', 'tout', 'smile']) mix[j] += (out[j] - mix[j]) * own; } for (const j of FACEKEYS) out[j] = mix[j]; } }
       out.hp += AF.ah; out.hw += AF.aw; out.hr += AF.ar; { const g = this.gz, q = 1 - g.k; for (const k in ext) out[k] += k === 'hw' ? ext.hw * q : k === 'jaw' ? 0 : ext[k]; out.hw = out.hw * (1 - .55 * g.k) + g.y; out.hp += g.p * .8; out.np += g.p * .3; }
       { const calm = CALM.has(now); if ((gl.t -= dt) < 0) { gl.t = .7 + Math.random() * 1.9; gl.tw = calm ? 0 : (Math.random() - .5) * .62; gl.tp = calm ? 0 : (Math.random() - .5) * .2; } const q = 1 - exp(-dt * 15); if (calm) gl.tw = gl.tp = 0; gl.w += (gl.tw - gl.w) * q; gl.p += (gl.tp - gl.p) * q; { const q2 = 1 - .85 * this.gz.k; out.hw += gl.w * q2; out.hp += gl.p * q2; } out.gx += (gl.tw - gl.w) * 1.4 + gl.tw * .35; }

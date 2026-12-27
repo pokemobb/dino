@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 import { loadBodies } from './geo.js?v=1798223344';
 import { longneck, longGeo } from './longneck.js';
-import { createGiant } from './open-giant.js?v=1798383644';
+import { createGiant } from './open-giant.js?v=1798386168';
 import { createThrill } from './thrill.js';
-import { createSea } from './sea-swim.js?v=1798383644';
+import { createSea } from './sea-swim.js?v=1798386168';
 import { U as DU } from './deep.js?v=1798252016';
-import { groundY, M, U, SEAC, hole } from './open-world.js?v=1798383644';
+import { groundY, M, U, SEAC, hole } from './open-world.js?v=1798386168';
 import { PH } from './photo.js';
 const { sin, cos, min, max, abs, hypot, atan2, PI, exp } = Math, TAU = PI * 2, V3 = THREE.Vector3, cl = (v, a, b) => min(max(v, a), b), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, ang = (a, b) => atan2(sin(b - a), cos(b - a)), R = (a, b) => a + (b - a) * Math.random();
 
@@ -14,7 +14,7 @@ const { sin, cos, min, max, abs, hypot, atan2, PI, exp } = Math, TAU = PI * 2, V
 const see = (m, big) => { const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m); m.customProgramCacheKey = () => 'see' + big + key; m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.uniforms.uC = U.uC; s.uniforms.uH = U.uH; s.uniforms.uD = U.uD; s.uniforms.uB = U.uB; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uC,uH; uniform float uD,uB;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
   { float dz=vViewPosition.z; vec2 q=(gl_FragCoord.xy-uC)/uH.y*(1.+1.2*uB); float k=(1.-smoothstep(${big ? '.07,.15' : '.15,.30'},length(q*vec2(1.,.75))))*(1.-smoothstep(uD-1.6,uD-.6,dz)); { float tr=clamp(uB*(1.-uB)*5.,0.,1.); k=max(k,1.-smoothstep(2.4+8.*tr,6.+10.*tr,dz)); } if(k>.01){ float b=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(b<k*1.02) discard; } }`); }; };
 
-export async function createWild({ scene, isle, P, lead, DN, snd, toast, view, isOn }) {
+export async function createWild({ scene, isle, P, lead, DN, snd, toast, view, isOn, fx }) {
   /* ---------- ฝูงคอยาว ---------- */
   await loadBodies('long'); for (const _ of longGeo()); const herd = []; 
   const shore = a => { for (let r = 14; r < 60; r += .3) { const x = 72 + sin(a) * r, z = -26 + cos(a) * r; if (groundY(x, z) > -.25) return r; } return 34; };
@@ -50,8 +50,8 @@ export async function createWild({ scene, isle, P, lead, DN, snd, toast, view, i
 
   /* ---------- ทีเร็กซ์ยักษ์ ---------- */
   const LAIR = [[44, 80], [68, 72], [26, 98], [86, 46], [42, 60], [8, 92]], rex = { on: true, x: 44, z: 80, yaw: 2.6, v: 0, mode: 'roam', t: 0, i: 0, lunge: 0, jaw: 0, cool: 12, side: 1, sn: 0, w: 0, st: 0, prey: null, hc: 45 };
-  const gi = createGiant(scene, groundY, p => { const L = P(lead()), d = hypot(p.x - L.x, p.z - L.z); if (d < 60) snd.play('thud', { gain: .5 * (1 - d / 62) ** 1.5, rate: .55, far: .25 }); return 1; }); gi.wild = true; gi.ground = groundY; gi.hunt(0); gi.g.traverse(o => { if (o.isMesh) { if (o.isSkinnedMesh) o.boundingSphere = new THREE.Sphere(new V3(0, 1.1, 0), 3); else o.frustumCulled = false; if (!o.material.isMeshBasicMaterial) { o.castShadow = true; } } }); { const S = new Set(); gi.g.traverse(o => { for (const m of [].concat(o.material || [])) if (m.isMaterial && !m.isShaderMaterial && !S.has(m) && !(m.isMeshBasicMaterial && m.polygonOffset)) { S.add(m); see(m, 1); } }); }
-  const thrill = createThrill(snd), set = (m, t = 0) => { rex.mode = m; rex.t = t; }, roar = (d = 2.6) => { gi.yell(d); snd.play('bellow', { gain: .8, rate: .62, far: .15 }); };
+  const gi = createGiant(scene, groundY, p => { const L = P(lead()), d = hypot(p.x - L.x, p.z - L.z); if (d < 60) { snd.play('thud', { gain: .5 * (1 - d / 62) ** 1.5, rate: .55, far: .25 }); if (d < 30) { fx?.say('stomp2', { gain: .55 * (1 - d / 31) ** 1.4, rate: .8 }); fx?.kick(.36 * (1 - d / 32)); if (d < 14) fx?.buzz(18); } } return 1; }); gi.wild = true; gi.ground = groundY; gi.hunt(0); gi.g.traverse(o => { if (o.isMesh) { if (o.isSkinnedMesh) o.boundingSphere = new THREE.Sphere(new V3(0, 1.1, 0), 3); else o.frustumCulled = false; if (!o.material.isMeshBasicMaterial) { o.castShadow = true; } } }); { const S = new Set(); gi.g.traverse(o => { for (const m of [].concat(o.material || [])) if (m.isMaterial && !m.isShaderMaterial && !S.has(m) && !(m.isMeshBasicMaterial && m.polygonOffset)) { S.add(m); see(m, 1); } }); }
+  const thrill = createThrill(snd), set = (m, t = 0) => { rex.mode = m; rex.t = t; }, roar = (d = 2.6) => { gi.yell(d + .5); setTimeout(() => fx?.roar({ x: rex.x, y: 0, z: rex.z }, rex.yaw, 2.4, gi.x.bones.head), 260); };
   const chasing = () => rex.mode === 'chase' || rex.mode === 'notice';
   const done = (msg, m = 'rest') => { set(m); rex.cool = 40; if (msg) { toast(msg, 3.4); for (const d of DN) d.joy = max(d.joy, 2.2); } };
   function tyrant(dt) {
@@ -61,7 +61,7 @@ export async function createWild({ scene, isle, P, lead, DN, snd, toast, view, i
       else if (r.hc < 0) { const h = herd.map(h => [hypot(h.x - r.x, h.z - r.z), h]).sort((p, q) => p[0] - q[0])[0]; r.hc = 20; if (h[0] < 42) { r.prey = h[1]; set('hunt'); r.hc = 70; if (D < 70) roar(2); } } }
     else if (r.mode === 'hunt') { const h = r.prey, q = hypot(h.x - r.x, h.z - r.z); a = atan2(h.x - r.x, h.z - r.z); want = q > 9 ? 4.7 : 2.6; tw = 1.5; if (r.t > 11) { set('rest'); if (D < 60) roar(); } if (isOn() && D < 18 && !safe && r.cool < 0) { set('notice'); roar(); toast('ทีเร็กซ์ยักษ์หันมาทางนี้แล้ว วิ่ง!', 3); } }
     else if (r.mode === 'rest') { if (r.t > (r.cool > 20 ? 6 : 4)) set('roam'); a = r.cool > 20 && D < 40 ? atan2(dx, dz) : r.yaw; tw = .8; }
-    else if (r.mode === 'notice') { a = atan2(dx, dz); tw = 1.8; if (r.t > 1.3) { set('chase'); r.sn = 2.5; } if (safe) done('ตรงนี้ปลอดภัยแล้ว'); }
+    else if (r.mode === 'notice') { a = atan2(dx, dz); tw = 1.8; if (r.t > 1.9) { set('chase'); r.sn = 2.5; } if (safe) done('ตรงนี้ปลอดภัยแล้ว'); }
     else if (r.mode === 'chase') { // วิ่งตามหลังเยื้องข้าง ให้เห็นตัวเต็ม ๆ ข้างหลัง
       const c = view.yaw + PI, lat = -dx * cos(c) + dz * sin(c); if (abs(lat) > 1.5) r.side = Math.sign(lat); const bx = L.x - sin(c) * 3.4 + cos(c) * 4.3 * r.side, bz = L.z - cos(c) * 3.4 - sin(c) * 4.3 * r.side, ex = bx - r.x, ez = bz - r.z, Q = hypot(ex, ez), fw = ex * sin(r.yaw) + ez * cos(r.yaw), run = l.v > 2.5; a = Q > 7 ? atan2(ex, ez) : run ? atan2(ex + sin(l.yaw) * 9, ez + cos(l.yaw) * 9) : atan2(dx, dz); tw = 2.4; want = cl(l.v + fw * .8, run ? 1.5 : D > 7 ? 3.2 : .6, Q > 11 ? 7.7 : Q > 5 ? 6.5 : 5.7) * (r.t > 9 ? max(.5, 1 - (r.t - 9) * .07) : 1);
       if ((r.sn -= dt) < 0 && D < 9) { r.sn = R(2.6, 3.8); r.lt = .95; snd.play('growl', { gain: .5, rate: .7 }); }
@@ -73,7 +73,7 @@ export async function createWild({ scene, isle, P, lead, DN, snd, toast, view, i
     const e = ang(r.yaw, a); r.w += (cl(e * 2.2, -tw, tw) - r.w) * (1 - exp(-dt * 4)); r.yaw += r.w * dt; r.v += (want * max(.2, cos(e)) - r.v) * (1 - exp(-dt * (want > r.v ? 1.8 : 2.6))); const o = { x: r.x + sin(r.yaw) * r.v * dt, z: r.z + cos(r.yaw) * r.v * dt }, bx = r.x, bz = r.z; if (!(r.pass > 0)) isle.bump(o, r.mode === 'chase' ? .5 : 1.15); r.pass -= dt; r.x = o.x; r.z = o.z; r.st = want > 1 && hypot(r.x - bx, r.z - bz) < want * dt * .3 ? r.st + dt : 0; if (r.st > (r.mode === 'chase' ? .35 : 1.6)) { r.st = 0; r.pass = 1.5; }
     r.lt = max(0, (r.lt || 0) - dt); const q = r.lt > 0 ? sin(PI * sm(0, .95, .95 - r.lt)) : 0; r.lunge += (q - r.lunge) * (1 - exp(-dt * 14)); r.jaw += ((r.lt > .42 ? 1 : 0) - r.jaw) * (1 - exp(-dt * (r.lt > .42 ? 9 : 22)));
     gi.g.visible = r.on = true; { const mv = ((r.x - (r.lx ?? r.x)) * sin(r.yaw) + (r.z - (r.lz ?? r.z)) * cos(r.yaw)) / max(dt, .004); r.lx = r.x; r.lz = r.z; r.mv = (r.mv || 0) + (cl(mv, 0, 9) - (r.mv || 0)) * (1 - exp(-dt * 20)); } if (D < 110) { gi.pose(dt, r.x, r.z, r.yaw, max(r.mv, r.v < .6 ? abs(r.w) * .9 : 0), r.lunge * .8, r.jaw); gi.update(dt); } else { gi.g.visible = false; for (const p of gi.pads) p.visible = false; }
-    const c = rex.mode === 'chase' || rex.mode === 'stun' && D < 30; if (isOn() && !safe && (c || r.mode === 'notice' || r.mode === 'hunt' && D < 24 && r.v > 2.4)) r.bv = 1.6; r.bv = safe ? 0 : (r.bv || 0) - dt; view.chase = r.bv > 0 ? 1 : 0; if (c) { const q = hypot(L.x - r.x, L.z - r.z); if (q < 3.4) { r.x -= (L.x - r.x) / (q || 1) * (3.4 - q) * min(1, dt * 6); r.z -= (L.z - r.z) / (q || 1) * (3.4 - q) * min(1, dt * 6); } } thrill.step(dt, { quiet: !isOn(), shock: r.mode === 'notice', run: c ? cl(1.15 - D / 40, .35, .95) : 0, wild: false });
+    const c = rex.mode === 'chase' || rex.mode === 'stun' && D < 30; if (isOn() && !safe && (c || r.mode === 'notice' || r.mode === 'hunt' && D < 24 && r.v > 2.4)) r.bv = 1.6; r.bv = safe ? 0 : (r.bv || 0) - dt; view.chase = r.bv > 0 && r.mode !== 'notice' ? 1 : 0; view.face = r.mode === 'notice' && isOn() ? atan2(-dx, -dz) + PI : null; if (c) { const q = hypot(L.x - r.x, L.z - r.z); if (q < 3.4) { r.x -= (L.x - r.x) / (q || 1) * (3.4 - q) * min(1, dt * 6); r.z -= (L.z - r.z) / (q || 1) * (3.4 - q) * min(1, dt * 6); } } thrill.step(dt, { quiet: !isOn(), shock: r.mode === 'notice', run: c ? cl(1.15 - D / 40, .35, .95) : 0, wild: false });
   }
 
   /* ---------- ทะเลลึก: พื้นลาดลงไป สาหร่ายสูง และสัตว์ยักษ์หกชนิด ---------- */
@@ -99,7 +99,7 @@ export async function createWild({ scene, isle, P, lead, DN, snd, toast, view, i
   }
   const api = { herd, rex, gi, fauna, chasing, sea, get chase() { return rex.mode; },
     // ท่าเด่น: ส้มคำรามหรือเขียวพุ่งชน ทำให้ทีเร็กซ์ยักษ์ชะงักแล้วถอย
-    act(d) { const p = P(d), D = hypot(p.x - rex.x, p.z - rex.z); if ((rex.mode === 'chase' || rex.mode === 'notice') && (d.k === 'r' && D < 20 || d.k === 't' && D < 9)) { set('stun'); rex.st0 = 2.2; rex.tired = 1; rex.hit = 0; } },
+    act(d) { const p = P(d), D = hypot(p.x - rex.x, p.z - rex.z); if ((rex.mode === 'chase' || rex.mode === 'notice') && (d.k === 'r' && D < 20 || d.k === 't' && D < 9)) { set('stun'); rex.st0 = 2.2; rex.tired = 1; rex.hit = 0; gi.yell(1.5); } },
     wall(p, r) { const out = (x, z, q) => { const dx = p.x - x, dz = p.z - z, d = hypot(dx, dz) || .01; if (d < q + r) { p.x += dx / d * (q + r - d); p.z += dz / d * (q + r - d); } }; if (p.y < -1) { for (const f of fauna) if (f.s.mesh.visible) { if (f.sp) for (let i = 0; i < f.sp.N * .75; i += 4) { const q = f.sp.P[i], R0 = f.S * (i < f.sp.N * .45 ? .085 : .055); if (abs(q.y - p.y - .8) < R0 + .6) out(q.x, q.z, R0); } else if (abs(f.s.p.y - p.y) < f.S * .25) out(f.s.p.x, f.s.p.z, f.S * .2); } return; } for (const h of herd) if (abs(h.x - p.x) < 9 && abs(h.z - p.z) < 9) { const s = h.s; out(h.x + sin(h.yaw) * .4 * s, h.z + cos(h.yaw) * .4 * s, .48 * s); out(h.x - sin(h.yaw) * .4 * s, h.z - cos(h.yaw) * .4 * s, .5 * s); } if (rex.mode !== 'chase') out(rex.x, rex.z, 1.7); },
     warm() { sea.visible = true; for (const f of fauna) f.s.mesh.visible = true; }, tick(dt, T, wet, cam) { herds(dt, T); tyrant(dt); deepSea(dt, wet, cam); } };
   return Object.assign(api, { clock });

@@ -1,7 +1,7 @@
 // เกมหาของ: แต่ละโซนมีของนักสำรวจทำหล่น 4 ชิ้น กับของบนเกาะ 1 ชิ้น ซ่อนตามโคนไม้ หลังหิน ใต้น้ำ
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { groundY, M, ZONES, HOUSE as H } from './open-world.js?v=1798383644';
+import { groundY, M, ZONES, HOUSE as H } from './open-world.js?v=1798386168';
 const { sin, cos, min, max, abs, hypot, atan2, PI, sqrt } = Math, TAU = PI * 2;
 // [ชนิด สี ชื่อ ที่พิเศษ]
 const LIST = {
