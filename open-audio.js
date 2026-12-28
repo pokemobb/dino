@@ -1,7 +1,7 @@
 // เสียงต่อเนื่องของเกาะ: ดนตรีผจญภัยที่ปรับตามจังหวะเล่น เสียงเครื่องยานและลมปะทะตามความเร็ว เสียงย่ำตามพื้น และเหตุการณ์เล็ก ๆ รอบตัว
 // ดนตรีและเสียงทั้งหมดในไฟล์นี้แต่งและสังเคราะห์เอง
 import * as THREE from 'three';
-import { groundY, nightAt, inCave, coast, lavaAt, FALLS, VOL, SHIPW } from './open-world.js?v=1798414508';
+import { groundY, nightAt, inCave, coast, lavaAt, FALLS, VOL, SHIPW } from './open-world.js?v=1798416296';
 const { sin, cos, exp, min, max, abs, hypot, atan2, floor, pow, tanh, random, PI } = Math, TAU = PI * 2, R = (a, b) => a + random() * (b - a), hz = m => 440 * pow(2, (m - 69) / 12), sm = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const BEAT = .56, BARS = 8;
 // คอร์ดผจญภัย: Dm Bb F C / Dm Gm Bb A

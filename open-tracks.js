@@ -1,6 +1,6 @@
 // รอยเท้าและรอยยานบนทรายกับพื้นดิน: เป็นหลุมนูนต่ำจริงที่รับแสงตามทิศแดด/แสงจันทร์ คูณลงบนสีพื้นเดิม แล้วค่อย ๆ เลือนหาย
 import * as THREE from 'three';
-import { groundY, slope, inCave } from './open-world.js?v=1798414508';
+import { groundY, slope, inCave } from './open-world.js?v=1798416296';
 const { sin, cos, min, max, abs, hypot, atan2, PI } = Math, V3 = THREE.Vector3, C = 128, K = 8;
 // ปลายนิ้วชี้ขึ้น [x, y, กว้าง, ยาว, เอียง] / 3 รอยเท้า ล้อรถลุย รางรถไฟ ท้องเรือ ลมเป่า
 const FEET = {
