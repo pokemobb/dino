@@ -1,6 +1,6 @@
 // ท้องฟ้าครึ่งเกาะ: ตะวันออกกลางวัน ตะวันตกกลางคืน มีดาว ทางช้างเผือก พระจันทร์ ดาวตก และสิ่งมีชีวิตบนฟ้า (นก เทอโรซอร์ หิ่งห้อย เห็ดเรืองแสง)
 import * as THREE from 'three';
-import { groundY, U, M, SUND, NF, nightAt, slope } from './open-world.js?v=1798416296';
+import { groundY, U, M, SUND, NF, nightAt, slope } from './open-world.js?v=1798417644';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random();
 
 export function createSky(FOG) {
