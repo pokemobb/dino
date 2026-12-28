@@ -1,11 +1,11 @@
 // ท้องฟ้าครึ่งเกาะ: ตะวันออกกลางวัน ตะวันตกกลางคืน มีดาว ทางช้างเผือก พระจันทร์ ดาวตก และสิ่งมีชีวิตบนฟ้า (นก เทอโรซอร์ หิ่งห้อย เห็ดเรืองแสง)
 import * as THREE from 'three';
-import { groundY, U, M, SUND, NF, nightAt, slope } from './open-world.js?v=1798450704';
+import { groundY, U, M, SUND, NF, nightAt, slope } from './open-world.js?v=1798469809';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random();
 
 export function createSky(FOG) {
-  const skyU = { uF: { value: FOG }, uT: { value: 0 }, uS: { value: SUND.clone() }, uE: { value: 0 } };
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 32), new THREE.ShaderMaterial({ side: 1, depthWrite: false, uniforms: skyU, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }', fragmentShader: `varying vec3 d; uniform vec3 uF,uS; uniform float uT,uE; ${NF}
+  const skyU = { uF: { value: FOG }, uT: { value: 0 }, uS: { value: SUND.clone() }, uE: { value: 0 }, uL: { value: new THREE.Vector4(0, 0, 0, 0) } };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 48, 32), new THREE.ShaderMaterial({ side: 1, depthWrite: false, uniforms: skyU, vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }', fragmentShader: `varying vec3 d; uniform vec3 uF,uS; uniform vec4 uL; uniform float uT,uE; ${NF}
     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);} float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.62,1.22,-1.22,1.62)*p+7.1;a*=.5;}return s;}
     vec3 h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.xxy+p.yxx)*p.zyx); }
     vec3 star(vec3 e,float S,float den,float sz){ vec3 p=e*S,i=floor(p),q=h3(i); if(q.x>den) return vec3(0.); vec3 r=h3(i+17.); vec3 f=fract(p)-.5-(r-.5)*.7; float m=pow(q.y,5.)*1.0+.10, a=smoothstep(sz*(.6+m),0.,length(f)); float tw=.72+.28*sin(uT*(1.5+4.*q.z)+q.y*40.); return mix(vec3(1.,.80,.62),vec3(.70,.84,1.),q.z)*a*(.35+3.4*m)*tw; }
@@ -40,6 +40,8 @@ export function createSky(FOG) {
         // เมฆบางสะท้อนแสงจันทร์
         float ck=smoothstep(.50,.78,q)*smoothstep(.02,.2,y)*.34; g=mix(g,vec3(.020,.032,.058)+vec3(.10,.13,.18)*li*(.18+pow(su,3.)),ck);
         col=mix(day,g,smoothstep(.08,.92,nk)); float tw=4.*nk*(1.-nk); col+=(vec3(.52,.20,.075)*exp(-y*7.)+vec3(.16,.06,.13)*exp(-y*2.6))*tw*.62; }
+      // หมอกฝุ่นหรือหมอกชื้นของสนามล่า กลืนขอบฟ้าเข้ากับหมอกบนพื้น
+      if(uL.w>.001&&uE<.5){ float m=uL.w*(.35+.65*exp(-y*3.2)), v=fb(e.xz/(y+.22)*1.1+vec2(uT*.03,uT*.011)); col=mix(col,uL.rgb*(.72+.5*v)*(1.+.25*(1.-y)),clamp(m*(.82+.36*v),0.,1.)); col+=uL.rgb*pow(su,5.)*.5*uL.w; }
       if(uE>.5&&e.y<0.) col=vec3(.055,.060,.038);
       gl_FragColor=vec4(col,1.);
       #include <tonemapping_fragment>

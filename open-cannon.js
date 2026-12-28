@@ -1,0 +1,25 @@
+// ปืนใหญ่ของบอส: ปั้นใน Blender (tex/guns.bin) ผิวโลหะด้าน สีถลอกตามขอบ คราบในซอก
+import * as THREE from 'three';
+const B = {}; let ready = null;
+export const loadGuns = () => ready ||= fetch(new URL('./tex/guns.bin', import.meta.url)).then(r => r.arrayBuffer()).then(b => { const n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); for (const e of H) { let o = 4 + n + e.o; const q = new Int16Array(b, o, e.v * 3); o += e.v * 6; const N = new Int8Array(b, o, e.v * 3); o += e.v * 3; const X = new Uint8Array(b, o, e.v * 2); o += e.v * 2; o += -(o - 4 - n) & 3; const I = e.s === 2 ? new Uint16Array(b, o, e.i) : new Uint32Array(b, o, e.i), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(q, v => v / 4000), 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('aS', new THREE.BufferAttribute(X, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); B[e.n] = g; } });
+export const GUN = { buster: { y: .27, m: 1.94 }, beam: { y: .23, m: 1.38 }, howit: { y: .26, m: .84, p: -.34 }, gat: { y: .22, m: 1.14, spin: 1 }, rack: { y: .22, m: .46 }, twin: { y: .14, m: 1.16, two: .105 } };
+// a สีเกราะ  b สีรอง  e แสงในรังเพลิง
+export function gunMat(a, b, e) { const C = c => ({ value: new THREE.Color(c) }), u = { uA: C(a), uB: C(b), uE: C(e), uK: { value: 1 } };
+  const m = new THREE.MeshStandardMaterial({ color: '#fff', roughness: .6, metalness: .3, envMapIntensity: .75 }); m.userData.u = u; m.customProgramCacheKey = () => 'bossgun1';
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aS; varying vec2 vS; varying vec3 vO,vNo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvS=aS; vO=position; vNo=normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vS; varying vec3 vO,vNo; uniform vec3 uA,uB,uE; uniform float uK; float gR,gM; vec3 gE;
+      float h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); } float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+      .replace('#include <color_fragment>', `
+      float s=floor(vS.y+.5), ao=vS.x/255., a=n3(vO*4.3+7.), b=n3(vO*19.), f=n3(vO*vec3(70.,70.,16.)), dr=n3(vec3(vO.x*34.,vO.y*3.,vO.z*34.));
+      bool pB=s==1.||s==8., ed=s==6.||s==8., pt=s<.5||s==1.||ed; vec3 P=pB?uB:uA, c; vec3 bare=vec3(.30,.31,.32)*(.75+.5*f);
+      if(pt){ float chip=ed?smoothstep(.34,.52,b*.55+a*.35+f*.2):smoothstep(.74,.79,b*.62+a*.28+f*.16); c=P*(.74+.42*a)*(.93+.14*f); c=mix(c,P*.45,smoothstep(.55,.85,dr)*.35); c=mix(c,vec3(.05,.045,.04),smoothstep(0.,.22,chip)*(1.-chip)*.8); c=mix(c,bare,chip); gR=mix(.66+.12*(b-.5),.42,chip); gM=mix(.12,.85,chip); }
+      else if(s==2.){ c=vec3(.032,.034,.038)*(.7+.7*b); gR=.58; gM=.45; } else if(s==3.){ c=mix(vec3(.25,.255,.27),vec3(.16,.13,.10),smoothstep(.5,.8,a))*(.7+.5*f); gR=.40+.2*b; gM=.88; }
+      else if(s==4.||s==7.){ c=vec3(.01); gR=.4; gM=0.; } else { c=vec3(.018)*(.8+.5*b); gR=.86; gM=0.; }
+      // คราบน้ำมันและฝุ่นสะสมในซอก ฝุ่นจับด้านบน
+      float o2=smoothstep(.15,.95,ao); if(s!=4.&&s!=7.){ c*=mix(.30,1.,o2); c=mix(c,vec3(.17,.14,.105),(1.-o2)*.22+.13*smoothstep(.45,.95,vNo.y)*a); gR=mix(.85,gR,o2); }
+      gE=s==4.?uE*uK:s==7.?vec3(1.,.85,.6)*uK:vec3(0.); diffuseColor.rgb=c;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gE;').replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=mix(.35,1.,o2); reflectedLight.indirectSpecular*=mix(.2,1.,o2);'); }; return m; }
+// ปืนหนึ่งกระบอก: h ฐาน  tr หันได้  rec ลำกล้องถีบ  muz ปากกระบอก
+export function makeGun(kind, mat) { const D = GUN[kind], h = new THREE.Group(), tr = new THREE.Group(), rec = new THREE.Group(), muz = new THREE.Object3D(), mk = (n, p) => { const o = new THREE.Mesh(B[kind + n], mat); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; p.add(o); return o; }; mk('_b', h); tr.position.y = D.y; h.add(tr); mk('_t', tr); tr.add(rec); mk('_r', rec); muz.position.z = D.m; rec.add(muz);
+  const g = { h, tr, rec, muz, kind, kick: 0, spin: 0, sd: 1, p0: D.p || 0, step(dt) { g.kick *= Math.exp(-dt * (D.spin ? 5 : 6.5)); if (D.spin) { g.spin += ((g.kick > .02 ? 26 : 0) - g.spin) * (1 - Math.exp(-dt * (g.kick > .02 ? 9 : 1.6))); rec.rotation.z += g.spin * dt; rec.position.z = -.03 * g.kick; } else rec.position.z = -(kind === 'rack' ? .02 : kind === 'howit' ? .16 : .20) * g.kick; }, fire() { g.kick = 1; if (D.two) { g.sd = -g.sd; muz.position.x = D.two * g.sd; } } }; return g; }

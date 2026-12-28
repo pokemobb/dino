@@ -1,6 +1,6 @@
 // แรงกระแทกของเกาะไดโน: เสียงคำรามซ้อนชั้น คลื่นลมพัดใบไม้ ฝุ่น ใบไม้ร่วง นกแตกฝูง น้ำกระจาย กล้องสะเทือน มือถือสั่น
 import * as THREE from 'three';
-import { groundY, U, MS as M } from './open-world.js?v=1798450704';
+import { groundY, U, MS as M } from './open-world.js?v=1798469809';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, tanh, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random(), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const SP = 30;   // ความเร็วคลื่นเสียงที่วิ่งผ่านป่า (เมตร/วินาที)
 export function createFx({ scene, isle, P, lead, snd, view, cam }) {
@@ -58,7 +58,7 @@ export function createFx({ scene, isle, P, lead, snd, view, cam }) {
   const me = { ready: false, shaken: 0, say,
     kick(k) { tr = min(1, max(tr, k)); },
     // แรงผลักกล้องครั้งเดียวแล้วคืนที่นุ่ม ๆ ไม่สั่นไปมา ใช้กับปืนทุกแบบ
-    punch(k) { pv = min(pv + k * 4.2, 4.6); }, buzz(p) { try { if (view.on !== false) navigator.vibrate?.(p); } catch {} },
+    punch(k) { pv = min(pv + k * 4.2, 4.6); }, buzz(p) { try { if (view.on !== false && view.vib !== false) navigator.vibrate?.(p); } catch {} },
     // ภาพหยุดกึกหรือช้าลงแวบเดียวตอนแรงปะทะ
     hit(sec, k = .05) { ts = sec; tsK = k; }, time(raw) { if (ts > 0) { ts -= raw; return raw * tsK; } return raw; },
     dust(p, a, n = 8, v = 2, c) { if (!dry(p.x, p.z)) return; const y = p.y + .12; for (let i = 0; i < n; i++) { const b = a + R(-.75, .75), s = v * R(.4, 1.2); cloud(p.x + sin(b) * .3 + R(-.25, .25), y + R(0, .15), p.z + cos(b) * .3 + R(-.25, .25), sin(b) * s, R(.3, 1.1), cos(b) * s, R(.55, 1.15), R(.6, 1.15), .42, c || soil(p.x, p.z)); } },

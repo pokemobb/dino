@@ -1,6 +1,6 @@
 // อารมณ์การล่า: ตัวเลขความแรง ป้ายอวัยวะแตก ชื่อบอสตอนเปิดตัว สรุปผลตอนชนะ และการพุ่งหลบ
 import * as THREE from 'three';
-import { groundY } from './open-world.js?v=1798450704';
+import { groundY } from './open-world.js?v=1798469809';
 const { sin, cos, min, max, hypot, exp, random, PI } = Math, V3 = THREE.Vector3;
 export function createHunt({ P, cam, lead, gear, guns, snd, fx, play, stick }) {
   const root = document.createElement('div'); root.id = 'hunt'; root.innerHTML = '<div id="hbig"><b></b><span></span></div><div id="htag"></div>'; document.body.append(root);
