@@ -10,3 +10,10 @@ bg-night   raoul_slayer 203598 "CricketsandTawnyOwl"
 jungle     RTB45 473570 "Amazon Jungle - Night" (CC-BY 4.0)
 
 เสียงคำรามของน้องสร้างด้วยโค้ดของสวนนี้ (growl.js) เสียงพูดอังกฤษเป็นเสียงอ่านที่มีในเครื่องของผู้เล่น
+suitup     HydroGene "Determination - Anime Style Music" (CC0) https://opengameart.org/content/determination-anime-style-music
+
+เสียงเอฟเฟกต์ในเกาะไดโน (snd/fx.bin ตัดและปรับแต่งแล้ว) จาก Pixabay ใช้ตาม Pixabay Content License
+floraphonic, u_886nnea2gb, freesound_community, skilashu, soundreality, universfield, daviddumaisaudio, dragon-studio, lordsonny,
+tommasomotteran, soundshelfstudio, benvibrant, ksjsbwuil, vadim_makes_sound
+เสียงเดิน ว่ายน้ำ บิน ฉาก และเสียงร้องสัตว์ (Pixabay เช่นกัน): alex_jauk, audiopapkin, bubu07audio, flutie8211, joentnt, solarmusic, lyocrypt, soumages, yodguard,
+phoenix_connection_brazil และผู้ทำท่านอื่นบน Pixabay
