@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { fuse } from './open-lite.js?v=1798450704';
 import { groundY, zoneAt, M, hole, HOUSE as H, SLIDE, SHROOMS, ISLES, U, lidY, NF } from './open-world.js?v=1798469809';
 import { createFish } from './open-fish.js?v=1798469809';
-import { core, lat, glow, mats } from './open-gear.js?v=1798469809';
+import { core, lat, glow, mats } from './open-gear.js?v=1798472396';
 const { sin, cos, min, max, abs, hypot, atan2, PI, exp, floor, sqrt } = Math, TAU = PI * 2, V3 = THREE.Vector3, clamp = (v, a, b) => min(max(v, a), b), ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 /* ---------- พื้นยกสูง: ทางเวียนรอบต้นไม้กับลานบนบ้าน ---------- */
@@ -16,8 +16,8 @@ export const railR = (p, nx, nz) => { const r = hypot(p.x - H.x, p.z - H.z), q =
 
 export const KINDS = [
   { k: 'pearl', n: 'แกนพลังน้ำ', w: 'ใต้ทะเลสาบและน้ำรอบเกาะ', c: '#4fd8ff' }, { k: 'shell', n: 'แกนพลังทราย', w: 'หาดทรายเงียบ', c: '#ff9a5c' }, { k: 'fruit', n: 'แกนพลังลม', w: 'บ้านต้นไม้ เห็ดเด้ง ยอดผา', c: '#ff5f8f' },
-  { k: 'fossil', n: 'แกนพลังหิน', w: 'ในหินร้าว ให้พี่เขียวชน', c: '#ffc247' }, { k: 'gem', n: 'แกนพลังสายฟ้า', w: 'ในกองดิน ให้น้องฟ้าดม', c: '#8d8bff' }, { k: 'egg', n: 'แกนพลังไฟ', w: 'ในพุ่มหนาม ให้พี่ส้มคำราม', c: '#ff4a2e' } ];
-const NEED = { fossil: 't', gem: 'f', egg: 'r' };
+  { k: 'fossil', n: 'แกนพลังหิน', w: 'ในหินร้าว ยิงให้แตก', c: '#ffc247' }, { k: 'gem', n: 'แกนพลังสายฟ้า', w: 'ในกองดิน ยิงให้กระจาย', c: '#8d8bff' }, { k: 'egg', n: 'แกนพลังไฟ', w: 'ในพุ่มหนาม ยิงให้ขาด', c: '#ff4a2e' } ];
+const NEED = { fossil: 1, gem: 1, egg: 1 };
 
 export function createPlay({ scene, isle, DN, P, lead, snd, photo, toast, save = true, slot, fx }) {
   let sd = 77123; const rr = (a = 0, b = 1) => (sd = sd * 16807 % 2147483647, a + (b - a) * sd / 2147483647);
@@ -87,40 +87,28 @@ export function createPlay({ scene, isle, DN, P, lead, snd, photo, toast, save =
   const nm = k => KINDS.find(q => q.k === k).n;
   const take = it => { it.got = 1; it.fly = 0; S.got[it.id] = 1; store(); const n = count(it.k), t = total(it.k); puff(it.p, 14, { c: KINDS.find(q => q.k === it.k).c, up: 2.2 }); snd.play('got', { gain: .85, rate: 1 + min(n, 8) * .025 }); place(it.k); for (const d of DN) d.joy = max(d.joy, 1); if (count() === items.length) toast('เก็บครบทั้งเกาะแล้ว เก่งที่สุดเลย', 5); else if (n === t) toast(`${nm(it.k)}ครบแล้ว! ไปดูที่ลานบ้านนะ`, 4.5); else toast(`${nm(it.k)} ${n}/${t}`); me.changed = true; };
 
-  /* ---------- ท่าเด่นของแต่ละตัว ---------- */
-  const near = (k, p, r) => items.filter(i => i.k === k && i.hid && hypot(i.p.x - p.x, i.p.z - p.z) < r), bits = (it, m, n, s) => { for (let i = 0; i < n; i++) { const c = mk(chunkG, m, s * rr(.5, 1.2)); c.position.set(it.p.x + rr(-.7, .7), it.p.y + rr(.2, 1.3), it.p.z + rr(-.7, .7)); c.v = new V3(c.position.x - it.p.x, 0, c.position.z - it.p.z).multiplyScalar(3.2); c.v.y = rr(2, 5); c.t = 0; root.add(c); chunks.push(c); } };
-  const trailD = Array.from({ length: 26 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotT, color: '#8fe0ff', transparent: true, depthWrite: false, opacity: 0 })); s.scale.setScalar(.42); s.renderOrder = 6; root.add(s); return s; }); let smell = null;
+  /* ---------- เศษแตกของที่ซ่อนของไว้ ---------- */
+  const bits = (it, m, n, s) => { for (let i = 0; i < n; i++) { const c = mk(chunkG, m, s * rr(.5, 1.2)); c.position.set(it.p.x + rr(-.7, .7), it.p.y + rr(.2, 1.3), it.p.z + rr(-.7, .7)); c.v = new V3(c.position.x - it.p.x, 0, c.position.z - it.p.z).multiplyScalar(3.2); c.v.y = rr(2, 5); c.t = 0; root.add(c); chunks.push(c); } };
+
   const shrink = [];
-  const scent = p => items.filter(i => !i.got && i.p.y > -1).sort((a, b) => hypot(a.p.x - p.x, a.p.z - p.z) * (a.k === 'gem' ? .5 : 1) - hypot(b.p.x - p.x, b.p.z - p.z) * (b.k === 'gem' ? .5 : 1))[0], teased = [];
-  const act = d => { const p = P(d);
-    if (d.k === 'r') { for (const it of near('egg', p, 7.5)) { uncover(it); it.cov.rotation.z = 0; shrink.push([it.cov, 0, .22]); bits(it, vine, 26, .13); puff(it.p, 16, { c: '#a9c27a', s: .35, sp: 3, up: 2.6 }); snd.play('snap2', { gain: .5 }); } }
-    else if (d.k === 't') { d.dash = .95; d.joy = 0; snd.play('charge', { gain: .5 }); }
-    else { const g = near('gem', p, 2.4)[0]; if (g) { uncover(g); bits(g, dirt, 9, .12); shrink.push([g.cov, 0]); snd.play('rustle', { gain: .4 }); puff(g.p, 8, { c: '#8a6a4c', s: .45, o: .6 }); return; }
-      const L = scent(p); if (L) { smell = { it: L, t: 0 }; toast(`ได้กลิ่น${nm(L.k)} ตามแสงไปเลย`); } else toast('บนบกเก็บครบแล้ว ลองดำน้ำดูสิ'); } };
   const breakRock = it => { uncover(it); it.cov.visible = false; bits(it, rockS, 24, .27); puff(it.p, 18, { c: '#b5a894', s: .9, o: .55, up: 1.6, sp: 3 }); snd.play('slam', { gain: .8 }); fx?.say('stomp2', { gain: .7 }); fx?.hit(.085, .03); fx?.kick(.7); fx?.buzz([25, 20, 90]); fx?.shed(it.p, .2); };
 
   const blast = (p, r) => { let n = 0; for (const it of [...wall, ...items]) if (it.hid && it.k && hypot(it.p.x - p.x, it.p.z - p.z) < r + (it.r || .6) && abs(it.p.y - p.y) < 5) { n++; if (it.k === 'fossil') breakRock(it); else { const e = it.k === 'egg'; uncover(it); if (it.cov) shrink.push([it.cov, 0, .22]); bits(it, e ? vine : dirt, 14, .13); snd.play(e ? 'snap2' : 'rustle', { gain: .5 }); } } return n; };
   const FO = new THREE.Object3D(); let tipT = 0, T = 0;
-  const me = { blast, items, shelf, chest, count, total, KINDS, act, changed: true, model, puff, home, shr, save: S, store, peek(d) { const g = near('gem', P(d), 2.4)[0], L = g || scent(P(d)); return L && { p: L.p, dig: g?.p }; }, aim(d) { const p = P(d); return near('fossil', p, 7.5).filter(i => abs(i.p.y - p.y) < 2).map(i => { const a = atan2(i.p.x - p.x, i.p.z - p.z) - d.yaw; return [abs(atan2(sin(a), cos(a))), i.p]; }).filter(q => q[0] < 1.1).sort((a, b) => a[0] - b[0])[0]?.[1]; }, tease(k, p, r, L) { for (const it of near(k, p, r)) teased.push([it, 0, L]); },
+  const me = { blast, items, shelf, chest, count, total, KINDS, changed: true, model, puff, home, shr, save: S, store,
     // กันเดินทะลุหินร้าวและพุ่มหนาม
     wall(p, r) { for (const it of wall) { const dx = p.x - it.p.x, dz = p.z - it.p.z, q = hypot(dx, dz) || .01, k = it.r + r; if (q < k && abs(p.y - it.p.y) < 2.4) { p.x += dx / q * (k - q); p.z += dz / q * (k - q); } } },
     tick(dt, wet, cam) { T += dt; tipT -= dt; under.visible = wet; if (wet) lid.material.uniforms.uF.value.copy(scene.fog.color), lid.material.uniforms.uD.value = scene.fog.density ** 2 + .8 * (scene.userData.mist || 0) ** 3, lid.material.uniforms.uQ.value.set(scene.userData.mist || 0, scene.userData.mistN || 0); const L = lead(), l = P(L);
       for (const q of pool) if (q.visible) { q.t += dt; if (q.t > q.L) { q.visible = false; continue; } q.v.y += q.g * dt; q.position.addScaledVector(q.v, dt); const k = q.t / q.L; q.scale.setScalar(q.s * (1 + k)); q.material.opacity = q.o * (1 - k) * min(1, k * 12); }
       for (let i = chunks.length; i--;) { const c = chunks[i]; c.t += dt; c.v.y -= 14 * dt; c.position.addScaledVector(c.v, dt); c.rotation.x += c.v.z * dt * 2; c.rotation.z += c.v.x * dt * 2; const h = groundY(c.position.x, c.position.z) + .06; if (c.position.y < h) { c.position.y = h; c.v.y *= -.3; c.v.x *= .5; c.v.z *= .5; } if (c.t > 1.6) c.scale.multiplyScalar(exp(-dt * 6)); if (c.t > 2.4) { root.remove(c); chunks.splice(i, 1); } }
       for (let i = shrink.length; i--;) { const q = shrink[i]; q[1] += dt / (q[2] || .6); const k = 1 - ease(q[1]); q[0].scale.set(1 + .3 * (1 - k), max(.001, k), 1 + .3 * (1 - k)); if (q[1] >= 1) { q[0].visible = false; shrink.splice(i, 1); } }
-      // พุ่มหนามสั่นตอนส้มสูดลม
-      for (let i = teased.length; i--;) { const q = teased[i]; q[1] += dt; const k = q[1] / q[2]; q[0].cov.rotation.z = .07 * k * k * sin(T * 55); if (k >= 1) { q[0].cov.rotation.z = 0; teased.splice(i, 1); } }
       for (const it of items) { const far = hypot(it.p.x - l.x, it.p.z - l.z); if (it.fly >= 0) { it.fly += dt / .7; const k = it.fly; it.g.position.y = 1.7 * ease(k); it.g.rotation.y += dt * 14; it.n.scale.setScalar(max(.001, 1 + .5 * sin(PI * min(1, k)) - ease(max(0, k * 2 - 1)))); if (k >= 1) { it.fly = -1; it.n.visible = false; } continue; } if (it.got) continue; const vis = far < 75; if (it.cov && !it.gone) it.cov.visible = vis; it.n.visible = vis && !(it.hid && it.k !== 'egg'); if (!vis) continue;
         it.g.rotation.y += dt * .9; it.g.position.y = .1 + .07 * sin(T * 2 + it.p.x); it.halo.material.opacity = .2 + .14 * sin(T * 2.6 + it.p.z); if (it.gone && it.gone < 1.6) { it.gone += dt; continue; }
-        if (!it.hid) { for (const d of DN) { const p = P(d); if (hypot(p.x - it.p.x, p.z - it.p.z) < 1.05 + d.rad * .5 && abs(p.y + .7 - it.p.y) < (it.p.y < -1 ? 1.7 : 1.5)) { take(it); break; } } } else if (far < 4.5 && tipT < 0 && L.k !== { fossil: 't', gem: 'f', egg: 'r' }[it.k]) { tipT = 9; toast({ fossil: 'หินร้าว! เปลี่ยนเป็นพี่เขียวแล้วพุ่งชน', gem: 'มีอะไรฝังอยู่ ให้น้องฟ้าดมดู', egg: 'หนามเต็มเลย ให้พี่ส้มคำรามใส่' }[it.k], 3.5); } }
-      // พี่เขียวพุ่งชนหิน
-      for (const d of DN) if (d.dash > 0) { const p = P(d), hx = p.x + sin(d.yaw) * .9, hz = p.z + cos(d.yaw) * .9, it = items.find(i => i.k === 'fossil' && i.hid && hypot(i.p.x - hx, i.p.z - hz) < 1.75); if (it) { breakRock(it); d.dash = 0; d.crash = 1; d.v = d.drive ? d.v * .4 : -1.6; } }
+        if (!it.hid) { for (const d of DN) { const p = P(d); if (hypot(p.x - it.p.x, p.z - it.p.z) < 1.05 + d.rad * .5 && abs(p.y + .7 - it.p.y) < (it.p.y < -1 ? 1.7 : 1.5)) { take(it); break; } } } else if (far < 4.5 && tipT < 0) { tipT = 9; toast({ fossil: 'หินร้าว! ', gem: 'มีอะไรฝังอยู่ในดิน ', egg: 'มีของอยู่ในพุ่มหนาม ' }[it.k] + (me.armed?.() ? 'ยิงเปิดได้เลย' : 'ใส่เกราะแล้วยิงเปิด'), 3); } }
       // เห็ดเด้ง
       for (const s of shr) { s.q += dt; const w = s.q < .9 ? cos(s.q * 22) * exp(-s.q * 5) * .4 : 0; s.g.scale.set(1.05 + w * .5, 1.05 - w, 1.05 + w * .5); for (const d of DN) { const p = P(d); if (s.q > .18 && !d.ride && hypot(p.x - s.x, p.z - s.z) < 1 && p.y - s.y < .5 && d.vy <= 0) { d.vy = d.k === 'f' ? 11 : 10; d.y = max(d.y, s.y + .3); d.air = true; d.airT = 0; d.v *= .45; s.q = 0; d.joy = 1.2; snd.play('whoosh', { gain: .3, rate: 1.5 }); } } }
       // หีบสมบัติใต้น้ำ
       if (!chest.open) for (const d of DN) if (P(d).distanceTo(chest.p) < 2.4) { chest.open = 1; S.chest = 1; store(); chest.gold.visible = true; puff(chest.p, 24, { c: '#ffd977', up: 2.4, g: -.4, L: 1.6 }); snd.play('gotAll', { gain: .85 }); toast('เจอหีบสมบัติใต้น้ำแล้ว!', 4); me.changed = true; } chest.k += (chest.open - chest.k) * (1 - exp(-dt * 4)); chest.top.rotation.x = -1.75 * chest.k;
-      // กลิ่นนำทาง: จุดแสงจากน้องฟ้าไปหาของ
-      if (smell) { smell.t += dt; const it = smell.it, D = hypot(it.p.x - l.x, it.p.z - l.z); if (smell.t > 14 || it.got || D < 2) smell = null; else trailD.forEach((s, i) => { const u = (i + (T * 1.6) % 1) * 1.05 + 1.2, k = u / max(D, .1), x = l.x + (it.p.x - l.x) * k, z = l.z + (it.p.z - l.z) * k; s.position.set(x + .35 * sin(u * .9), max(groundY(x, z), 0) + .55 + .12 * sin(u * 2 - T * 3), z + .35 * cos(u * .8)); s.material.opacity = k < 1 ? .85 * min(1, smell.t * 2) * min(1, (14 - smell.t)) * (1 - i / 30) : 0; }); } if (!smell) for (const s of trailD) s.material.opacity = 0;
       if (wet) fish.tick(dt, T);
     } };
   return me;

@@ -1,6 +1,6 @@
 // โถงโชว์เกราะ: ผนังโค้ง 12 ช่อง แถบไฟตั้ง บานเกล็ดเหล็ก เกราะทุกชุดยืนเรียงรอบห้อง แท่นวงแสง พื้นตะแกรง
 import * as THREE from 'three';
-import { TOOL } from './open-gear.js?v=1798469809';
+import { TOOL } from './open-gear.js?v=1798472396';
 import { MS as M } from './open-world.js?v=1798469809';
 const { sin, cos, min, max, abs, hypot, PI } = Math, TAU = PI * 2, H = PI / 2, N = 12, STEP = TAU / N;
 export const RAD = 9.6, ZC = -.75;   // รัศมีห้อง และจุดกลางห้อง (แกน z)
