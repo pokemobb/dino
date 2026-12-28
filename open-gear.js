@@ -1,13 +1,13 @@
 // ชุดเกราะพลังงาน: เปลือกโลหะแนบตัว (tex/fit.bin) + ชิ้นเด่นของแต่ละชุด (tex/kit.bin) บินได้ มีพลังเฉพาะตัว เปลี่ยนสีได้
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { groundY, MS as M0, U, nightAt, lit } from './open-world.js?v=1798442570';
+import { groundY, MS as M0, U, nightAt, lit } from './open-world.js?v=1798450704';
 // แสงสตูดิโอชุดเดียวกับห้องแต่งตัว เกราะสะท้อนภาพนี้ทุกที่ สีจึงเงาและสดเท่ากันทั้งในห้องและข้างนอก
 export const STUDIO = { t: null, L: new Set(), u: { value: new THREE.Vector4(.42, .66, 1.18, .8) } }; export function studio(GL) { const TAU = Math.PI * 2, { sin, cos } = Math; const s = new THREE.Scene(), a = (c, k, p, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(...z), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: 2 })); m.position.set(...p); m.lookAt(0, 1, 0); s.add(m); }; s.background = new THREE.Color('#141a1f'); for (let i = 0; i < 8; i++) { const q = (i + .5) / 8 * TAU; a('#f2f9ff', 7, [sin(q) * 9, 2.6, cos(q) * 9], [.42, 5.4]); } a('#ffffff', 9, [0, 9, 3], [9, 3.4]); a('#dcecff', 7, [-9, 4, 2], [2.2, 8]); a('#fff0dc', 6, [9, 4, 1], [2.0, 8]); a('#bfe0ff', 5, [0, 5, -10], [12, 1.6]); a('#ffffff', 3.4, [3, 2.4, 10], [1.2, 6]); a('#20282d', 1, [0, -6, 0], [30, 30]); const pm = new THREE.PMREMGenerator(GL); STUDIO.t = pm.fromScene(s, .025).texture; pm.dispose(); }
 // uAL: แสงฟุ้งรอบตัว แดดตรง ความสดของสี ความแรงแสงสะท้อน (ข้างนอกแสงฟุ้งแรงจนสีซีด จึงลดเฉพาะบนเกราะ ฉากไม่เปลี่ยน)
 const M = (o, f) => { const m = M0(o, (s, r) => { f?.(s, r); s.uniforms.uAL = STUDIO.u; s.fragmentShader = 'uniform vec4 uAL;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
   reflectedLight.indirectDiffuse*=uAL.x; reflectedLight.directDiffuse*=uAL.y; reflectedLight.indirectSpecular*=uAL.w; { float gy=dot(reflectedLight.directDiffuse,vec3(.3,.59,.11)); reflectedLight.directDiffuse=max(vec3(0.),mix(vec3(gy),reflectedLight.directDiffuse,uAL.z)); gy=dot(reflectedLight.indirectDiffuse,vec3(.3,.59,.11)); reflectedLight.indirectDiffuse=max(vec3(0.),mix(vec3(gy),reflectedLight.indirectDiffuse,uAL.z)); }`); }), key = 'arm' + f; m.customProgramCacheKey = () => key; m.envMap = STUDIO.t; STUDIO.L.add(m); return m; };
-import { hasWing, wingGeo } from './open-wings.js?v=1798442570';
+import { hasWing, wingGeo } from './open-wings.js?v=1798450704';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sign, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }, cl = (v, a, b) => min(max(v, a), b), R = (a = 0, b = 1) => a + (b - a) * Math.random(), ang = (a, b) => atan2(sin(b - a), cos(b - a));
 
 // ชุดละโซน: kit ชิ้นเด่น, k ความเร็ว, fly วินาทีบิน, alt ความสูง, สี a หลัก b รอง m โลหะ c แสง, pt แบบแบ่งสี, dive ชุดดำน้ำ (sk ความเร็วในน้ำ)

@@ -1,7 +1,7 @@
 // ปืนพิเศษสิบแบบ ได้จากการชนะบอส สุ่มแบบไม่ซ้ำ ติดบนไหล่เกราะ หันหาเป้าได้รอบตัว
 // รูปทรงและภาพทั้งหมดในไฟล์นี้ปั้นเอง
 import * as THREE from 'three';
-import { groundY, lit } from './open-world.js?v=1798442570';
+import { groundY, lit } from './open-world.js?v=1798450704';
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a));
 
 // ค่าเดียวกับปืนประจำชุด (ดู GUNS)  fx ความสามารถ  c สีกระสุน  sc ขนาดกระสุน  snd เสียงสองชั้น [ชื่อ, ดัง, เร็ว]

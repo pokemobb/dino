@@ -1,8 +1,8 @@
 // แรงระเบิดของปืนเกราะ: พื้นแตกเป็นรอยเรืองแสง คลื่นกระแทก หินกระเด็น ฝุ่น โดมพลังงาน
 // แรงของแต่ละปืนไม่เท่ากัน ปืนยิงรัวเบา ปืนนัดเดียวหนัก สะเทือนที่พื้นกับเศษหิน กล้องถูกผลักครั้งเดียว ไม่สั่น
 import * as THREE from 'three';
-import { groundY, U } from './open-world.js?v=1798442570';
-import { createBurst } from './open-burst.js?v=1798442570';
+import { groundY, U } from './open-world.js?v=1798450704';
+import { createBurst } from './open-burst.js?v=1798450704';
 const { sin, cos, min, max, hypot, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random();
 // pw แรงกระแทก, r ขนาด, n เส้นแสง, cr รัศมีพื้นแตก, rk หิน, sl แผ่นหินแตก, snd เสียงระเบิด, ps แรงผลักกล้อง
 export const BOOM = {
@@ -11,6 +11,7 @@ export const BOOM = {
   sonar: { pw: .6, r: 2.64, n: 26, rk: 6, sl: 2, ps: .16, snd: 'boom_wave' }, saw: { pw: .4, r: 1.15, n: 12, cr: 1.3, rk: 6, sl: 2, ps: .16, snd: 'boom_metal' }, spear: { pw: .8, r: 1.98, n: 24, cr: 2, rk: 9, sl: 6, ps: .36, snd: 'boom_steam' }, jelly: { pw: .35, r: 1.57, n: 26, cr: 1.2, rk: 3, ps: .1, snd: 'boom_zap' },
   end: { pw: 1.5, r: 4.12, n: 90, cr: 3.8, rk: 20, sl: 12, ps: .55, snd: 'boom_fire' } };
 
+let dkT = 0;
 export function createBoom({ scene, fx, play, snd, isUnder }) {
   const B$ = createBurst({ scene });
   const root = new THREE.Group(); root.name = 'boom'; scene.add(root);
@@ -48,7 +49,7 @@ export function createBoom({ scene, fx, play, snd, isUnder }) {
       if (sea) { play.puff(p, 8 + B.pw * 8 | 0, { c: '#dff6ff', sp: 2.6, up: 2.2, s: .2, L: 1.1, g: .5, o: .6 }); fx.wave(p, c, 2 + B.pw * 3); }
       // พื้น: คลื่นกระแทกวิ่งออก หินกับแผ่นพื้นแตกกระเด็น ฝุ่นคลุ้งแล้วจาง
       else if (low) { const f = () => { g.set(p.x, gy, p.z); fx.quake(g, B.pw * near); if (B.pw > .5) fx.wave(g, '#fff1dc', 2.4 + B.pw * 3); fx.rocks(g, B.rk, B.pw, B.lift || 0); if (B.sl) B$.slabs(g, B.sl, B.pw, B.lift || 0); if (B.pw > .3) B$.smoke({ x: g.x, y: gy, z: g.z }, .7 + B.pw * .75, 3 + B.pw * 5 | 0, k === 'spear' ? '#dfe3e2' : '#a89c88', { o: .62, up: .25, v: 1.7, L: 1.8 }); if (B.cr && T - last > .24) { last = T; crack(g.x, g.z, B.cr, fire ? '#ff8a2a' : c); } if (B.pw > .7) fx.rocks({ x: s.x, y: s.y, z: s.z }, 6, .32, 0, 3.4); }; k === 'grav' ? later(.28, f) : f(); }
-      if (B.ps) fx.punch(B.ps * (.45 + .55 * near)); if (B.snd) snd.play(B.snd, { gain: .62 * min(1, .35 + B.pw * .6) * (.4 + .6 * near), rate: R(.93, 1.07) }); if (B.pw > .7) fx.buzz(B.pw > .95 ? [45, 25, 30] : 28); },
+      if (B.ps) fx.punch(B.ps * (.45 + .55 * near)); if (B.snd) snd.play(B.snd, { gain: .62 * min(1, .35 + B.pw * .6) * (.4 + .6 * near), rate: R(.93, 1.07) }); if (B.pw > .7 && near > .3 && snd.duck) { /* เสียงรอบข้างวูบลงแวบเดียว แรงระเบิดจึงเด่น */ clearTimeout(dkT); snd.duck(true); dkT = setTimeout(() => snd.duck(false), 260); } if (B.pw > .7) fx.buzz(B.pw > .95 ? [45, 25, 30] : 28); },
     crack, dome,
     clear() { B$.clear(); for (const m of [...DEC, ...DOM]) { m.t = 9; m.visible = false; } pend = []; },
     tick(dt, p) { T += dt; B$.tick(dt, p); for (const m of DEC) if (m.visible) { m.t += dt; m.material.uniforms.uA.value = m.t; if (m.t > 4.6) m.visible = false; } for (const m of DOM) if (m.visible) { m.t += dt; const k = m.t / m.L; if (k >= 1) { m.visible = false; continue; } m.material.uniforms.uK.value = k; m.scale.setScalar(m.r * (.15 + .85 * (1 - (1 - k) ** 3))); } if (pend.length) pend = pend.filter(q => (q[0] -= dt) > 0 || (q[1](), 0)); } };

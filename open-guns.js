@@ -1,9 +1,9 @@
 // ปืนประจำเกราะ: สิบสองแบบ กระสุน จังหวะ และเสียงไม่ซ้ำกัน ใช้แถบพลังงานร่วมกัน เติมด้วยถังหรือยืนนิ่ง ๆ
 // ภาพและเสียงทั้งหมดในไฟล์นี้สร้างเอง
 import * as THREE from 'three';
-import { createBoom } from './open-boom.js?v=1798442570';
-import { ARMS } from './open-arms.js?v=1798442570';
-import { groundY, slope, inCave, SEAS } from './open-world.js?v=1798442570';
+import { createBoom } from './open-boom.js?v=1798450704';
+import { ARMS } from './open-arms.js?v=1798450704';
+import { groundY, slope, inCave, SEAS } from './open-world.js?v=1798450704';
 const { sin, cos, min, max, abs, hypot, atan2, exp, tanh, floor, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a));
 
 // cad วินาทีต่อชุด, dmg ต่อนัด, use พลังงานต่อชุด, v ความเร็ว, shots นัดต่อชุด, sp กระจาย, home เลี้ยวตามเป้า, arc โค้งตก, top ใช้ปากกระบอกบน
@@ -107,7 +107,7 @@ export function createGuns({ scene, isle, P, lead, DN, gear, play, snd, fx, toas
     if (K.fx === 'leech' && L.length) { const l = P(lead()); add(1.5); F.beam({ x: p.x, y: p.y, z: p.z }, { x: l.x, y: l.y + 1.1, z: l.z }, K.c, .03, .16); }
     if (K.fx === 'chain' && foes) { let a = p, n = 0; const used = new Set(L); for (const q of foes.list) { if (n > 1 || !q.alive || used.has(q) || q.dist(a) > 11) continue; const v = volts.find(v => v.t > .13); if (!v) break; used.add(q); v.t = -.05 * ++n; v.w = 1.2; v.a.copy(a); q.chest(v.b); v.m.material.color.set(K.c).lerp(new THREE.Color('#fff'), .5); q.hurt(K.dmg * .6, v.b, 0); a = v.b; } }
     if (K.fx === 'pull' && foes) for (const q of foes.list) if (q.alive && !q.boss && q.dist(p) < 9) { const x = p.x - q.p.x, z = p.z - q.p.z, m = hypot(x, z) || 1; q.kx += x / m * 3; q.kz += z / m * 3; } };
-  const hit = (p, K, f, w) => { const HL = [], c = K.c || gear.set?.c || '#fff', dm = K.dmg * (w ? .3 : 1); let n = 0; if (foes) for (const q of foes.list) { if (!q.alive) continue; const d = q.dist(p); if (q === f && d < K.r + .8 || d < K.r * .8) { q.hurt(dm * (q === f || d < 1 ? 1 : .55), p, K.push || 0); n++; HL.push(q); } }
+  const hit = (p, K, f, w) => { const HL = [], c = K.c || gear.set?.c || '#fff', dm = K.dmg * (me.pw || 1) * (w ? .3 : 1); let n = 0; if (foes) for (const q of foes.list) { if (!q.alive) continue; const d = q.dist(p); if (q === f && d < K.r + .8 || d < K.r * .8) { q.hurt(dm * (q === f || d < 1 ? 1 : .55), p, K.push || 0); n++; HL.push(q); } }
     extra(p, K, f, w, HL);
     boom.at(K.k, p, K.k === 'ember' ? '#ff9a3a' : c, P(lead()), w);
     // สายฟ้าฟาดลงจากฟ้าทุกสามนัด
@@ -128,14 +128,15 @@ export function createGuns({ scene, isle, P, lead, DN, gear, play, snd, fx, toas
   const add = (v, x) => { const was = Z.en; Z.en = cl(Z.en + v, 0, 100); if (x && Z.en > was) { play.puff(x, 14, { c: '#7fdcff', up: 2, sp: 2.4, s: .18, L: .6 }); snd.play('got', { gain: .85, rate: 1.12 }); fx.buzz(18); } };
 
   const me = { GUNS, cans, live, get en() { return Z.en; }, enOf: k => S0.ens[k] ?? 100, useOf: k => (ARMS[arms?.fitOf(k)] || GUNS[k]).use, swap() { cd = min(cd, .12); emptyT = 0; Q.length = 0; stillT = 0; }, spare: null, set hold(v) { hold = v; if (v) emptyT = 0; }, get hold() { return hold; }, get firing() { return hold && gear.on || firedT < .35; }, bind(f) { foes = f; }, add,
-    drain(v) { Z.en = max(0, Z.en - v); firedT = min(firedT, .4); }, drop(p) { const c = cans.find(c => c.tmp && !c.on) || (cans.length < CN - 1 && cans[cans.push({ tmp: 1, s: 0, r: R(0, 6) }) - 1]); if (c) Object.assign(c, { x: p.x, y: p.sea ? p.y : groundY(p.x, p.z) + .95, z: p.z, on: 1, t: 0 }); },
+    drain(v) { Z.en = max(0, Z.en - v * (me.arm || 1)); firedT = min(firedT, .4); }, drop(p) { const c = cans.find(c => c.tmp && !c.on) || (cans.length < CN - 1 && cans[cans.push({ tmp: 1, s: 0, r: R(0, 6) }) - 1]); if (c) Object.assign(c, { x: p.x, y: p.sea ? p.y : groundY(p.x, p.z) + .95, z: p.z, on: 1, t: 0 }); },
     get near() { if (Z.en > 35 || !gear.on) return null; const p = P(lead()); let b = null, bd = 90; for (const c of cans) if (c.on) { const d = hypot(c.x - p.x, c.z - p.z); if (d < bd) { bd = d; b = c; } } return b; },
     clear() { for (const s of live) { s.on = 0; s.g.visible = false; } live.length = 0; Q.length = 0; hold = false; boom.clear(); },
     // ก่อนขยับตัว: หันหน้าเข้าหาเป้าแล้วลั่นไก
     pre(dt) { cd -= dt; firedT += dt; emptyT -= dt; const l = lead(); if (!isOn() || !gear.on || l.ride || l.lift) { hold = false; return; } const K = gunOf(); if (!hold) { const f = foes?.target(13); if (f && l.want < .05 && !l.air) { const p = P(l); l.yaw += ang(l.yaw, atan2(f.p.x - p.x, f.p.z - p.z)) * (1 - exp(-dt * 4)); l.wyaw = l.yaw; } return; }
       const f = foes?.target(62); if (f || l.want < .05) { free(l, a0); const p = P(l), a = atan2(a0.x - p.x, a0.z - p.z); if (l.want < .05) { l.yaw += ang(l.yaw, a) * (1 - exp(-dt * 10)); l.wyaw = l.yaw; } }
       if (cd > 0) return; if (Z.en < K.use) { if (emptyT <= 0) { emptyT = 1.1; snd.play('gun_none', { gain: .6 }); toast(me.spare?.() ? 'ชุดนี้พลังงานหมด สลับชุดแล้วยิงต่อได้เลย' : 'พลังงานหมด ยืนนิ่ง ๆ หรือเก็บถังสีฟ้า', 1.8); } return; }
-      cd = K.cad; firedT = 0; Z.en -= K.use; pull(l, 0); },
+      cd = K.cad; firedT = 0; Z.en -= K.use * (me.eco || 1); pull(l, 0); },
+    /* ปั้นกระสุนทุกแบบไว้ก่อนตอนโหลด นัดแรกจึงไม่ค้าง */ prime() { for (const k in SHAPE) { const s = take(k, '#9fe8ff'); if (s) { s.on = 0; s.g.visible = false; } } },
     boom, tick(dt, t) { arms?.tick(dt); boom.tick(dt, P(lead())); const l = lead(), p = P(l), on = isOn() && gear.on; for (let i = Q.length; i--;) { const q = Q[i]; q.t -= dt; if (q.t <= 0) { Q.splice(i, 1); if (gear.on) shot(q); } }
       // กระบอกปืนล็อกเป้าเองตลอด แม้กำลังวิ่งหรือยังไม่กดยิง
       if (gear.on) for (const d of DN) if (gear.suits[d.k]) { const f = on && foes?.target(62); let q = null; if (f) f.chest(q = a0); else if (on && d === l && me.firing) { free(l, a0); q = a0; } gear.aim(d, q, dt); arms?.aim(d, q, dt); }

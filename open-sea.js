@@ -1,8 +1,8 @@
 // สัตว์ยักษ์ในทะเลรอบเกาะ: เลวีอาธานพุ่งทะลุผิวน้ำ งูทะเลยักษ์ว่ายเป็นลอนรอบเกาะ และเงายักษ์ใต้น้ำนอกแนวที่ว่ายได้ (ไม่มีเสียงคำราม)
 import * as THREE from 'three';
-import { createSea } from './sea-swim.js?v=1798442570';
+import { createSea } from './sea-swim.js?v=1798450704';
 import { U as DU } from './deep.js?v=1798252016';
-import { groundY, seaR, nightAt } from './open-world.js?v=1798442570';
+import { groundY, seaR, nightAt } from './open-world.js?v=1798450704';
 const { sin, cos, min, max, abs, hypot, atan2, PI, exp } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random(), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }, ang = (a, b) => atan2(sin(b - a), cos(b - a));
 export function createDeep({ scene, P, lead, snd, fx, play, view, toast, isOn, deepIn = () => null }) {
   const root = new THREE.Group(); scene.add(root); const fogS = { value: new THREE.Color() }, fogD = { value: .006 }, air = { value: 1 };

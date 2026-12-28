@@ -1,6 +1,6 @@
 // อารมณ์การล่า: ตัวเลขความแรง ป้ายอวัยวะแตก ชื่อบอสตอนเปิดตัว สรุปผลตอนชนะ และการพุ่งหลบ
 import * as THREE from 'three';
-import { groundY } from './open-world.js?v=1798442570';
+import { groundY } from './open-world.js?v=1798450704';
 const { sin, cos, min, max, hypot, exp, random, PI } = Math, V3 = THREE.Vector3;
 export function createHunt({ P, cam, lead, gear, guns, snd, fx, play, stick }) {
   const root = document.createElement('div'); root.id = 'hunt'; root.innerHTML = '<div id="hbig"><b></b><span></span></div><div id="htag"></div>'; document.body.append(root);
@@ -9,8 +9,8 @@ export function createHunt({ P, cam, lead, gear, guns, snd, fx, play, stick }) {
   const me = { get buff() { return buff > 0 ? 1.25 : 1; },
     // รวมกระสุนถี่ ๆ เป็นตัวเลขเดียว อ่านง่าย ไม่รก
     num(k, q, dm, hot) { let a = acc.get(k); if (!a) acc.set(k, a = { n: 0, t: 0, p: new V3() }); if (!a.n) a.t = .13; a.n += dm; a.hot = hot; a.p.set(q.x, q.y, q.z); },
-    tag(s, c) { tagB.textContent = s; tagB.style.color = c || '#ffd46a'; tagB.classList.remove('on'); void tagB.offsetWidth; tagB.classList.add('on'); tT = 1.7; },
-    intro(n) { big.className = 'on'; big.querySelector('b').textContent = n; big.querySelector('span').textContent = 'เริ่มการล่า'; bT = 3; T0 = T; broke = []; },
+    tag(s, c) { if (snd.has?.('bossSting') && /โกรธ|ล้มแล้ว|มึน/.test(s)) snd.play('bossSting', { gain: .62, rate: /โกรธ/.test(s) ? 1.1 : .9 }); tagB.textContent = s; tagB.style.color = c || '#ffd46a'; tagB.classList.remove('on'); void tagB.offsetWidth; tagB.classList.add('on'); tT = 1.7; },
+    intro(n) { /* เปิดศึก: แตรยักษ์กับกลองใหญ่ */ if (snd.has?.('bossBraam')) { snd.play('bossBraam', { gain: .85 }); snd.duck?.(true); setTimeout(() => snd.duck?.(false), 1500); } big.className = 'on'; big.querySelector('b').textContent = n; big.querySelector('span').textContent = 'เริ่มการล่า'; bT = 3; T0 = T; broke = []; },
     part(n) { broke.push(n); me.tag(n + 'แตก!'); snd.play('boom_rail', { gain: .45, rate: 1.5 }); fx.hit?.(.09, .2); },
     clear() { const s = Math.round(T - T0), m = s / 60 | 0; big.className = 'on win'; big.querySelector('b').textContent = 'ล่าสำเร็จ'; big.querySelector('span').textContent = `เวลา ${m}:${String(s % 60).padStart(2, '0')}` + (broke.length ? ` · ${[...new Set(broke)].join(' ')}แตก` : ''); bT = 4.6; },
     // พุ่งหลบ: ไอพ่นดันตัวไปตามทิศที่เดิน ช่วงสั้น ๆ โดนอะไรก็ไม่เจ็บ

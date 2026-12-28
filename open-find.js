@@ -1,7 +1,7 @@
 // เกมหาชิ้นส่วน: ครบ 5 ชิ้นในโซนไหนได้ชุดเกราะของโซนนั้น ซ่อนตามโคนไม้ หลังหิน ในถ้ำ และในฉากใต้น้ำลึก
 import * as THREE from 'three';
-import { PARTS as MAKE, SETS } from './open-gear.js?v=1798442570';
-import { groundY, ZONES as LAND, SEAS, HOUSE as H, CAVE, inCave, lidY } from './open-world.js?v=1798442570';
+import { PARTS as MAKE, SETS } from './open-gear.js?v=1798450704';
+import { groundY, ZONES as LAND, SEAS, HOUSE as H, CAVE, inCave, lidY } from './open-world.js?v=1798450704';
 const ZONES = [...LAND, ...SEAS];
 const { sin, cos, min, max, abs, hypot, atan2, PI, sqrt } = Math, TAU = PI * 2;
 // [ชนิด สี ชื่อ ที่พิเศษ]
