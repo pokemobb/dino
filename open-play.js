@@ -1,8 +1,8 @@
 // กิจกรรมบนเกาะ: ของสะสม ดำน้ำ บ้านต้นไม้ สไลเดอร์ เห็ดเด้ง หินแตก พุ่มหนาม กองดิน และของแต่งบ้าน
 import * as THREE from 'three';
-import { groundY, zoneAt, M, hole, HOUSE as H, SLIDE, SHROOMS, ISLES, U, lidY, NF } from './open-world.js?v=1798417644';
-import { createFish } from './open-fish.js?v=1798417644';
-import { core, lat, glow, mats } from './open-gear.js?v=1798417644';
+import { groundY, zoneAt, M, hole, HOUSE as H, SLIDE, SHROOMS, ISLES, U, lidY, NF } from './open-world.js?v=1798442570';
+import { createFish } from './open-fish.js?v=1798442570';
+import { core, lat, glow, mats } from './open-gear.js?v=1798442570';
 const { sin, cos, min, max, abs, hypot, atan2, PI, exp, floor, sqrt } = Math, TAU = PI * 2, V3 = THREE.Vector3, clamp = (v, a, b) => min(max(v, a), b), ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 /* ---------- พื้นยกสูง: ทางเวียนรอบต้นไม้กับลานบนบ้าน ---------- */
@@ -93,7 +93,7 @@ export function createPlay({ scene, isle, DN, P, lead, snd, photo, toast, save =
   const uncover = it => { if (!it.hid) return; it.hid = null; it.gone = 1; it.n.visible = true; const i = wall.indexOf(it); if (i >= 0) wall.splice(i, 1); };
   for (const it of items) if (S.got[it.id]) { it.got = 1; it.n.visible = false; if (it.cov) { uncover(it); it.cov.visible = it.n.visible = false; } } for (const q of KINDS) place(q.k); if (S.chest) { chest.open = chest.k = 1; chest.gold.visible = true; }
   const nm = k => KINDS.find(q => q.k === k).n;
-  const take = it => { it.got = 1; it.fly = 0; S.got[it.id] = 1; store(); const n = count(it.k), t = total(it.k); puff(it.p, 14, { c: KINDS.find(q => q.k === it.k).c, up: 2.2 }); snd.play('ping', { gain: .45, rate: 1 + n * .06 }); place(it.k); for (const d of DN) d.joy = max(d.joy, 1); if (count() === items.length) toast('เก็บครบทั้งเกาะแล้ว เก่งที่สุดเลย', 5); else if (n === t) toast(`${nm(it.k)}ครบแล้ว! ไปดูที่ลานบ้านนะ`, 4.5); else toast(`${nm(it.k)} ${n}/${t}`); me.changed = true; };
+  const take = it => { it.got = 1; it.fly = 0; S.got[it.id] = 1; store(); const n = count(it.k), t = total(it.k); puff(it.p, 14, { c: KINDS.find(q => q.k === it.k).c, up: 2.2 }); snd.play('got', { gain: .85, rate: 1 + min(n, 8) * .025 }); place(it.k); for (const d of DN) d.joy = max(d.joy, 1); if (count() === items.length) toast('เก็บครบทั้งเกาะแล้ว เก่งที่สุดเลย', 5); else if (n === t) toast(`${nm(it.k)}ครบแล้ว! ไปดูที่ลานบ้านนะ`, 4.5); else toast(`${nm(it.k)} ${n}/${t}`); me.changed = true; };
 
   /* ---------- ท่าเด่นของแต่ละตัว ---------- */
   const near = (k, p, r) => items.filter(i => i.k === k && i.hid && hypot(i.p.x - p.x, i.p.z - p.z) < r), bits = (it, m, n, s) => { for (let i = 0; i < n; i++) { const c = mk(chunkG, m, s * rr(.5, 1.2)); c.position.set(it.p.x + rr(-.7, .7), it.p.y + rr(.2, 1.3), it.p.z + rr(-.7, .7)); c.v = new V3(c.position.x - it.p.x, 0, c.position.z - it.p.z).multiplyScalar(3.2); c.v.y = rr(2, 5); c.t = 0; root.add(c); chunks.push(c); } };
@@ -126,7 +126,7 @@ export function createPlay({ scene, isle, DN, P, lead, snd, photo, toast, save =
       // เห็ดเด้ง
       for (const s of shr) { s.q += dt; const w = s.q < .9 ? cos(s.q * 22) * exp(-s.q * 5) * .4 : 0; s.g.scale.set(1.05 + w * .5, 1.05 - w, 1.05 + w * .5); for (const d of DN) { const p = P(d); if (s.q > .18 && !d.ride && hypot(p.x - s.x, p.z - s.z) < 1 && p.y - s.y < .5 && d.vy <= 0) { d.vy = d.k === 'f' ? 11 : 10; d.y = max(d.y, s.y + .3); d.air = true; d.airT = 0; d.v *= .45; s.q = 0; d.joy = 1.2; snd.play('whoosh', { gain: .3, rate: 1.5 }); } } }
       // หีบสมบัติใต้น้ำ
-      if (!chest.open) for (const d of DN) if (P(d).distanceTo(chest.p) < 2.4) { chest.open = 1; S.chest = 1; store(); chest.gold.visible = true; puff(chest.p, 24, { c: '#ffd977', up: 2.4, g: -.4, L: 1.6 }); snd.play('ping', { gain: .5, rate: .8 }); toast('เจอหีบสมบัติใต้น้ำแล้ว!', 4); me.changed = true; } chest.k += (chest.open - chest.k) * (1 - exp(-dt * 4)); chest.top.rotation.x = -1.75 * chest.k;
+      if (!chest.open) for (const d of DN) if (P(d).distanceTo(chest.p) < 2.4) { chest.open = 1; S.chest = 1; store(); chest.gold.visible = true; puff(chest.p, 24, { c: '#ffd977', up: 2.4, g: -.4, L: 1.6 }); snd.play('gotAll', { gain: .85 }); toast('เจอหีบสมบัติใต้น้ำแล้ว!', 4); me.changed = true; } chest.k += (chest.open - chest.k) * (1 - exp(-dt * 4)); chest.top.rotation.x = -1.75 * chest.k;
       // กลิ่นนำทาง: จุดแสงจากน้องฟ้าไปหาของ
       if (smell) { smell.t += dt; const it = smell.it, D = hypot(it.p.x - l.x, it.p.z - l.z); if (smell.t > 14 || it.got || D < 2) smell = null; else trailD.forEach((s, i) => { const u = (i + (T * 1.6) % 1) * 1.05 + 1.2, k = u / max(D, .1), x = l.x + (it.p.x - l.x) * k, z = l.z + (it.p.z - l.z) * k; s.position.set(x + .35 * sin(u * .9), max(groundY(x, z), 0) + .55 + .12 * sin(u * 2 - T * 3), z + .35 * cos(u * .8)); s.material.opacity = k < 1 ? .85 * min(1, smell.t * 2) * min(1, (14 - smell.t)) * (1 - i / 30) : 0; }); } if (!smell) for (const s of trailD) s.material.opacity = 0;
       if (wet) fish.tick(dt, T);

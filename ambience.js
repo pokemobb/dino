@@ -33,7 +33,7 @@ export function makers(SR) {
 }
 // พื้นเสียงสังเคราะห์ของฉากที่ไฟล์เดิมมีเสียงนกยุคปัจจุบันปน คำนวณทีละท่อนไม่ให้ภาพสะดุด (24 วินาทีต่อรอบ)
 export const SYN = {};   // ทุกฉากใช้เสียงอัดจริง ฟังแล้วรู้ว่าอยู่ที่ไหน (bed ด้านล่างเก็บไว้เผื่อใช้)
-const LV = { meadow: 2.2, burrow: 1.6, tree: .6, fall: .85, cave: 1.6, stream: 1.3, beach: 1.25, night: 2 };   // ปรับแต่ละไฟล์ให้ดังใกล้กัน
+export const LV = { meadow: 2.2, burrow: 1.6, tree: .6, fall: .85, cave: 1.6, stream: 1.3, beach: 1.25, night: 2 };   // ปรับแต่ละไฟล์ให้ดังใกล้กัน
 const LOUD = { forest: .046, meadow: .043, tree: .047, beach: .086, night: .038 };
 export async function bed(SR, kind) {
   const D = 24, n = SR * D, X = SR * 1.5 | 0, o = new Float32Array(n + X), lp = fc => { const k = 1 - exp(-TAU * fc / SR); let y = 0; return x => y += (x - y) * k; }, bpf = (fc, q) => { let lo = 0, b = 0; const w = 2 * sin(PI * fc / SR); return x => { lo += w * b; b += w * (x - lo - b / q); return b; }; }, slow = (p, a) => t => .5 + .5 * sin(TAU * t * p / D + a), N = () => random() * 2 - 1;
@@ -49,7 +49,7 @@ export async function bed(SR, kind) {
   const q = new Float32Array(n); for (let i = 0; i < n; i++) q[i] = i < X ? o[i] * sqrt(i / X) + o[n + i] * sqrt(1 - i / X) : o[i]; return level(q, LOUD[kind]);
 }
 // เสียงอัดจริงประจำฉาก (CC0 ดู snd/CREDITS.txt): ชื่อไฟล์ snd/bg-*.m4a กับความยาวหนึ่งรอบเป็นวินาที
-export const BG = { meadow: 36, burrow: 36, tree: 40, fall: 34, cave: 40, stream: 36, beach: 44, night: 40 };
+export const BG = { meadow: 36, burrow: 36, tree: 40, fall: 34, cave: 40, stream: 36, beach: 44, night: 40, shore: 40, lap: 36, lava: 32, pine: 40, reef: 40, deep: 40 };
 // แต่ละฉากมีเสียงของตัวเองล้วน ๆ ไล่ทับกันเฉพาะช่วงรอยต่อ ป่าเดิมได้ยินแค่ที่บ้านกับช่วงแรกของทาง
 export const mix = s => { const b = (a, wa, z, wz) => sm(a - wa, a + wa, s) * (1 - sm(z - wz, z + wz, s));
   const meadow = b(23, 5, 58, 2.5), burrow = b(58, 2.5, 71, 2.5), tree = b(71, 2.5, 104, 6), fall = b(106, 8, 145, 5), cave = b(146, 5, 194, 5) * (1 - .6 * sm(165, 171, s)), stream = b(168, 4, 197, 5), beach = b(197, 6, 229, 6), night = b(230, 6, 279, 5), tun = b(258, 3, 276, 3);

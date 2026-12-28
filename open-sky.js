@@ -1,6 +1,6 @@
 // ท้องฟ้าครึ่งเกาะ: ตะวันออกกลางวัน ตะวันตกกลางคืน มีดาว ทางช้างเผือก พระจันทร์ ดาวตก และสิ่งมีชีวิตบนฟ้า (นก เทอโรซอร์ หิ่งห้อย เห็ดเรืองแสง)
 import * as THREE from 'three';
-import { groundY, U, M, SUND, NF, nightAt, slope } from './open-world.js?v=1798417644';
+import { groundY, U, M, SUND, NF, nightAt, slope } from './open-world.js?v=1798442570';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random();
 
 export function createSky(FOG) {
@@ -18,9 +18,11 @@ export function createSky(FOG) {
       float nk=nf(cameraPosition.xz+e.xz*26.*(1.-y*.7)); if(uE>.5) nk=0.;
       // กลางวัน: ฟ้าเข้มด้านบน ขอบฟ้าอมหมอก เมฆสองชั้นมีเงาในตัว
       vec3 c=mix(uF,vec3(.070,.165,.330),1.-pow(1.-y,2.6)); c+=vec3(.42,.36,.27)*pow(su,6.)*(1.-smoothstep(0.,.6,y))*.8;
-      vec2 u=e.xz/(y+.13)*.95+uT*.0035; float q=fb(u), q2=fb(u+uS.xz*.16), q3=fb(u*2.7+3.); float k=smoothstep(.45,.66,q+(q3-.5)*.16)*smoothstep(.015,.17,y); float li=clamp(.50+(q-q2)*4.6,0.,1.);
+      vec2 u=e.xz/(y+.13)*.95+uT*.0035; float q=fb(u), q2=fb(u+uS.xz*.16), q3=fb(u*2.7+3.); float k=smoothstep(.34,.60,q+(q3-.5)*.16)*smoothstep(.015,.17,y); float li=clamp(.50+(q-q2)*4.6,0.,1.);
       vec3 cl=mix(vec3(.17,.215,.27),vec3(.80,.79,.77),li)*(1.-.35*smoothstep(.62,.85,q)); cl+=vec3(1.,.86,.66)*pow(su,8.)*.5*(1.-k*.6); vec3 day=mix(c,mix(uF,cl,smoothstep(.0,.28,y)*.8+.2),k*.92);
       day+=vec3(1.,.93,.80)*(pow(su,14.)*.10+pow(su,900.)*6.)*(1.-k*.75);
+      // ฟ้าครึ้มก่อนพายุ: เมฆหนาเทาเข้ม แดดลอดเป็นหย่อม
+      { float g0=dot(day,vec3(.2126,.7152,.0722)); day=mix(day,g0*vec3(.80,.96,1.08),.72)*mix(.42,.66,smoothstep(.45,0.,y)); day+=vec3(1.,.80,.52)*(pow(su,5.)*.30+pow(su,40.)*.45)*(1.-.45*k); }
       vec3 col=day;
       if(nk>.003){ // กลางคืน
         vec3 g=mix(vec3(.014,.030,.062),vec3(.0035,.0080,.024),smoothstep(0.,.55,y));
@@ -30,7 +32,7 @@ export function createSky(FOG) {
         g+=mw*smoothstep(0.,.16,y)*1.7+s*1.35;
         // เนบิวลาสีและแสงเหนือพาดขอบฟ้า
         { float az=atan(e.x,e.z), n1=fb(e.xz*1.8+e.y*2.4+11.), n3=fb(e.zy*2.6+n1*1.6+4.); g+=(vec3(.045,.03,.075)*smoothstep(.45,.85,n1)+vec3(.010,.05,.095)*smoothstep(.45,.85,n3))*(1.-.5*y);
-          float azw=.5*smoothstep(2.4,3.14159,abs(az)), aS=az>0.?-6.28318:6.28318; for(int ai=0;ai<2;ai++){ float aw=ai==0?1.-azw:azw; if(aw>.001){ float aZ=az+(ai==0?0.:aS); float cv=n(vec2(aZ*2.2+uT*.012,uT*.02))*.5+n(vec2(aZ*5.+7.,uT*.03))*.22, h0=.085+.17*cv, k2=(y-h0)/.26, ry=.45+.55*n(vec2(aZ*46.+uT*.18,uT*.10)); float au=smoothstep(0.,.10,k2)*exp(-max(k2,0.)*3.4)*ry*smoothstep(.36,.62,n(vec2(aZ*1.4+3.+uT*.01,2.))); g+=mix(vec3(.05,.85,.42),vec3(.42,.14,.80),smoothstep(.05,.75,k2))*au*.62*aw; } } }
+          float azw=.5*smoothstep(2.4,3.14159,abs(az)), aS=az>0.?-6.28318:6.28318; for(int ai=0;ai<2;ai++){ float aw=ai==0?1.-azw:azw; if(aw>.001){ float aZ=az+(ai==0?0.:aS); float cv=n(vec2(aZ*2.2+uT*.012,uT*.02))*.5+n(vec2(aZ*5.+7.,uT*.03))*.22, h0=.085+.17*cv, k2=(y-h0)/.26, ry=.45+.55*n(vec2(aZ*46.+uT*.18,uT*.10)); float au=smoothstep(0.,.10,k2)*exp(-max(k2,0.)*3.4)*ry*smoothstep(.36,.62,n(vec2(aZ*1.4+3.+uT*.01,2.))); g+=mix(vec3(.05,.85,.42),vec3(.42,.14,.80),smoothstep(.05,.75,k2))*au*.36*aw; } } }
         // ดาวตก
         float ti=floor(uT/6.5), tf=fract(uT/6.5)*6.5; vec3 r=h3(vec3(ti,3.,7.)); vec3 p0=normalize(vec3(-.8+.9*r.x,.34+.35*r.y,-1.+2.*r.z)), dr=normalize(cross(p0,vec3(.3,1.,.2))+vec3(0.,-.45,0.)); float sp=tf*.62; vec3 pe=e-p0; float al=dot(pe,dr), pd=length(pe-dr*al); g+=vec3(.8,.92,1.)*smoothstep(.0035,0.,pd)*smoothstep(sp-.22,sp,al)*step(al,sp)*(1.-smoothstep(.35,.95,tf))*2.2;
         // พระจันทร์

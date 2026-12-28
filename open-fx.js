@@ -1,6 +1,6 @@
 // แรงกระแทกของเกาะไดโน: เสียงคำรามซ้อนชั้น คลื่นลมพัดใบไม้ ฝุ่น ใบไม้ร่วง นกแตกฝูง น้ำกระจาย กล้องสะเทือน มือถือสั่น
 import * as THREE from 'three';
-import { groundY, U, M } from './open-world.js?v=1798417644';
+import { groundY, U, MS as M } from './open-world.js?v=1798442570';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, tanh, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random(), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const SP = 30;   // ความเร็วคลื่นเสียงที่วิ่งผ่านป่า (เมตร/วินาที)
 export function createFx({ scene, isle, P, lead, snd, view, cam }) {
@@ -17,10 +17,15 @@ export function createFx({ scene, isle, P, lead, snd, view, cam }) {
       // คำรามของส้ม: เสียงใหญ่ย่อส่วนเป็นแกน + เสียงส้ม + แรงอัด / ของตัวยักษ์: ทุ้มสองชั้นลากยาว
       snd.VO.somRoar = () => { const r = R(.96, 1.05); return peak(lay(2.3, [[B.big, 1, 1.42 * r], [B.som, .75, .92 * r], [boom(150, 62, .5), .55, 1]]).map(v => tanh(v * 1.9)), .97); };
       snd.VO.giantRoar = () => { const r = R(.95, 1.03); return peak(lay(4.4, [[B.big, 1, .92 * r], [B.deep, .7, .85 * r, .03], [B.long, .5, 1.05 * r, .1], [boom(110, 44, .9), .7, 1]]).map(v => tanh(v * 2)), .97); };
+      // คำรามของเขียว ทุ้มแน่นลากยาว / ของฟ้า แหลมดุสั้น ใช้ตอนแปลงร่างเสร็จ
+      snd.VO.khiaoRoar = () => { const r = R(.97, 1.03); return peak(lay(2.6, [[B.deep, 1, 1.18 * r], [B.big, .6, 1.08 * r, .03], [B.kWin, .45, .8 * r], [boom(130, 50, .6), .6, 1]]).map(v => tanh(v * 1.9)), .95); };
+      snd.VO.fahRoar = () => { const r = R(.97, 1.04); return peak(lay(1.8, [[B.big, 1, 2.05 * r], [B.long, .4, 2.2 * r, .02], [B.fJoy, .5, .85 * r], [boom(220, 95, .3), .4, 1]]).map(v => tanh(v * 1.8)), .9); };
+      // แรปเตอร์ป่า: แหลมแตกพร่า มีลมหายใจ
+      snd.VO.rapCry = () => { const r = R(.96, 1.05); return peak(lay(1.5, [[B.big, 1, 1.72 * r], [B.long, .55, 1.95 * r, .03], [B.deep, .3, 1.5 * r, .06]]).map((v, i) => tanh(v * 2.1) * (.82 + .18 * sin(i * .0125))), .92); };
       snd.VO.khiaoGo = () => B.kGo.slice(); snd.VO.khiaoWin = () => B.kWin.slice(); snd.VO.fahHey = () => B.fHey.slice(); snd.VO.fahJoy = () => B.fJoy.slice(); snd.VO.somJoy = () => B.sJoy.slice(); snd.VO.stomp2 = () => peak(lay(1, [[B.stomp, 1, 1], [boom(120, 48, .4), .5, 1]]), .9); me.ready = true; }).catch(e => console.warn('open-snd', e)); }
 
   // ระหว่างรอไฟล์เสียงโหลด ใช้เสียงเดิมแทนไปก่อน
-  const FB = { somRoar: 'roar', giantRoar: 'bellow', khiaoGo: 'snort', khiaoWin: 'snort', fahHey: 'chirp1', fahJoy: 'chirp1', somJoy: 'chirp1', stomp2: 'thud' }, say = (k, o) => snd.play(me.ready ? k : FB[k] || k, o);
+  const FB = { somRoar: 'roar', khiaoRoar: 'bellow', fahRoar: 'roar', giantRoar: 'bellow', khiaoGo: 'snort', khiaoWin: 'snort', fahHey: 'chirp1', fahJoy: 'chirp1', somJoy: 'chirp1', stomp2: 'thud', rapCry: 'roar' }, say = (k, o) => snd.play(me.ready ? k : FB[k] || k, o);
 
   /* ---------- ละอองนุ่ม ---------- */
   const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 15 * sqrt(i / 22), X = 32 + cos(a) * r, Y = 32 + sin(a) * r, h = q.createRadialGradient(X, Y, 0, X, Y, 15); h.addColorStop(0, 'rgba(255,255,255,.34)'); h.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = h; q.fillRect(0, 0, 64, 64); } return new THREE.CanvasTexture(c); })();
@@ -47,15 +52,17 @@ export function createFx({ scene, isle, P, lead, snd, view, cam }) {
   /* ---------- หยดน้ำ ---------- */
   const ND = 70, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), new THREE.MeshStandardMaterial({ color: '#dcebea', roughness: .08, transparent: true, opacity: .8, envMapIntensity: 1.3 }), ND), DR = Array.from({ length: ND }, () => ({ t: 9, p: new V3(), v: new V3() })); drops.frustumCulled = false; drops.visible = false; root.add(drops); let di = 0;
   // เศษดินจากการขุด
-  const NG = 40, clods = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), M({ color: '#6b4d36' }, () => {}), NG), CL = Array.from({ length: NG }, () => ({ t: 9, p: new V3(), v: new V3() })); clods.frustumCulled = false; clods.visible = false; clods.castShadow = true; root.add(clods); let ci = 0;
+  const NG = 130, clods = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), M({ color: '#ffffff' }, () => {}), NG), CL = Array.from({ length: NG }, () => ({ t: 9, p: new V3(), v: new V3() })); clods.frustumCulled = false; clods.visible = false; clods.castShadow = true; root.add(clods); let ci = 0; const clC = ['#6b4d36', '#7d7468', '#5c5650', '#8a7f6c'].map(c => new THREE.Color(c)); for (let i = 0; i < NG; i++) clods.setColorAt(i, clC[0]);
 
-  let tr = 0, T = 0, ts = 0, tsK = 1, now = 0; const w = [{ t: 99 }, { t: 99 }], q0 = new THREE.Quaternion(), h = new V3(), f = new V3(), ZX = new V3(0, 0, 1); let brT = 0;
+  let px = 0, pv = 0, tr = 0, T = 0, ts = 0, tsK = 1, now = 0; const w = [{ t: 99 }, { t: 99 }], q0 = new THREE.Quaternion(), h = new V3(), f = new V3(), ZX = new V3(0, 0, 1); let brT = 0;
   const me = { ready: false, shaken: 0, say,
-    kick(k) { tr = min(1, max(tr, k)); }, buzz(p) { try { if (view.on !== false) navigator.vibrate?.(p); } catch {} },
+    kick(k) { tr = min(1, max(tr, k)); },
+    // แรงผลักกล้องครั้งเดียวแล้วคืนที่นุ่ม ๆ ไม่สั่นไปมา ใช้กับปืนทุกแบบ
+    punch(k) { pv = min(pv + k * 4.2, 4.6); }, buzz(p) { try { if (view.on !== false) navigator.vibrate?.(p); } catch {} },
     // ภาพหยุดกึกหรือช้าลงแวบเดียวตอนแรงปะทะ
     hit(sec, k = .05) { ts = sec; tsK = k; }, time(raw) { if (ts > 0) { ts -= raw; return raw * tsK; } return raw; },
     dust(p, a, n = 8, v = 2, c) { if (!dry(p.x, p.z)) return; const y = p.y + .12; for (let i = 0; i < n; i++) { const b = a + R(-.75, .75), s = v * R(.4, 1.2); cloud(p.x + sin(b) * .3 + R(-.25, .25), y + R(0, .15), p.z + cos(b) * .3 + R(-.25, .25), sin(b) * s, R(.3, 1.1), cos(b) * s, R(.55, 1.15), R(.6, 1.15), .42, c || soil(p.x, p.z)); } },
-    dirt(g, a) { for (let i = 0; i < 4; i++) { const c = CL[ci = (ci + 1) % NG], b = a + R(-.45, .45), v = R(2, 4.2); c.p.set(g.x + R(-.3, .3), g.y + .25, g.z + R(-.3, .3)); c.v.set(sin(b) * v, R(2.4, 4.4), cos(b) * v); c.t = 0; c.s = R(.05, .12); } me.dust(g, a, 2, 1.6, '#8a6a4c'); },
+    dirt(g, a) { for (let i = 0; i < 4; i++) { const c = CL[ci = (ci + 1) % NG], b = a + R(-.45, .45); c.up = 0; clods.setColorAt(ci, clC[0]); clods.instanceColor.needsUpdate = true; const v = R(2, 4.2); c.p.set(g.x + R(-.3, .3), g.y + .25, g.z + R(-.3, .3)); c.v.set(sin(b) * v, R(2.4, 4.4), cos(b) * v); c.t = 0; c.s = R(.05, .12); } me.dust(g, a, 2, 1.6, '#8a6a4c'); },
     nose(d, n = 5) { if (n < 1 && Math.random() > n) return; n = max(1, n | 0); d.x.bones.head.getWorldPosition(h); for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, b = d.yaw + s * .5; cloud(h.x + sin(d.yaw) * .6, h.y - .05, h.z + cos(d.yaw) * .6, sin(b) * 1.5, -.3, cos(b) * 1.5, .3, .5, .4, '#eef2ee'); } },
     breath(d, dt, k) { if ((brT -= dt) > 0) return; brT = .035; d.x.bones.head.getWorldPosition(h); const a = d.yaw + R(-.22, .22), v = R(5, 8) * k; cloud(h.x + sin(d.yaw) * .7 * d.s, h.y - .05, h.z + cos(d.yaw) * .7 * d.s, sin(a) * v, R(-.2, .9), cos(a) * v, R(.4, .8) * k, R(.4, .65), .3, '#f1f5f2', 0, 2.8); },
     // คลื่นคำราม: big = 1 ส้ม, 2.4 = ตัวยักษ์
@@ -64,20 +71,25 @@ export function createFx({ scene, isle, P, lead, snd, view, cam }) {
       head.getWorldPosition(h); f.set(sin(yaw), .06, cos(yaw)); q0.setFromUnitVectors(ZX, f.clone().normalize()); h.addScaledVector(f, .7 * big); for (let i = 0; i < 3; i++) ring(h, q0, { r0: .2 * big, r1: (1.2 + .5 * i) * big, L: .3 + .05 * i, o: .2, c: '#eef6f4', v: f.clone().multiplyScalar(13 * (giant ? 1.5 : 1)), wait: i * .11 });
       const G = h.clone().set(p.x, groundY(p.x, p.z) + .2, p.z); ring(G, FLAT, { r0: .6 * big, r1: 9 * big, L: .62 * sqrt(big), o: .3, c: '#fff6e2' }); const n = giant ? 30 : 22; if (dry(p.x, p.z)) for (let i = 0; i < n; i++) { const a = i / n * TAU + R(-.1, .1), v = R(6, 9) * sqrt(big), r = .8 * big, x = p.x + sin(a) * r, z = p.z + cos(a) * r; cloud(x, groundY(x, z) + .2, z, sin(a) * v, R(.2, .8), cos(a) * v, R(.8, 1.4) * sqrt(big), R(.7, 1.2), .42, soil(p.x, p.z), 0, 2.1); }
       shed(p, giant ? 1 : .6); flock(p, giant ? 14 : 9, giant ? 50 : 38); me.kick((giant ? .95 : .62) * fall); if (fall > .3) me.buzz(giant ? [90, 40, 160, 40, 120] : [40, 30, 130]); if (!giant) me.hit(.09, .15); },
+    cloud, ring,
+    // หินแตกกระเด็น  up = ลอยค้างกี่วินาทีก่อนตก  r = กระจายรอบจุด
+    rocks(p, n, k, up = 0, r = .7) { if (!dry(p.x, p.z)) return; for (let i = 0; i < n; i++) { const c = CL[ci = (ci + 1) % NG], b = R(0, TAU), q = r * (r > 1 ? sqrt(R(.1, 1)) : R(.3, 1)), v = (r > 1 ? .4 : R(1.4, 4.2)) * sqrt(k), x = p.x + sin(b) * q * (up ? 2.4 : 1), z = p.z + cos(b) * q * (up ? 2.4 : 1); c.p.set(x, groundY(x, z) + .06, z); c.v.set(sin(b) * v * (up ? -.25 : 1), up ? R(1.6, 3.4) : R(3, 7) * sqrt(k), cos(b) * v * (up ? -.25 : 1)); c.t = 0; c.up = up ? up + R(0, .15) : 0; c.s = r > 1 ? R(.025, .055) : R(.06, .19) * (.6 + .4 * k); c.ry = b; clods.setColorAt(ci, clC[1 + i % 3]); } clods.instanceColor.needsUpdate = true; },
+    // พื้นสะเทือน: หญ้าไหวเป็นวงออกไป
+    quake(p, k) { const o = w[0]; if (k < .3 || o.t < o.L && o.big * (1 - o.t / o.L) > k) return; Object.assign(o, { t: 0, x: p.x, z: p.z, big: k, L: .9 + .5 * k }); },
     // คลื่นพลังสีบนพื้น
     wave(p, c, r = 8) { h.set(p.x, p.y < -1.2 ? p.y + .7 : max(p.y, groundY(p.x, p.z), 0) + .15, p.z); ring(h, FLAT, { r0: .4, r1: r, L: .5 + r * .03, o: .75, c }); ring(h, FLAT, { r0: .2, r1: r * .7, L: .5 + r * .03, o: .5, c: '#ffffff', wait: .08 }); },
     // ลงน้ำ: วงน้ำสองวง มงกุฎหยดน้ำ และไอน้ำ
     splash(p, k = 1) { h.set(p.x, .05, p.z); ring(h, FLAT, { r0: .3, r1: 2.6 * k, L: 1, o: .6, c: '#eef8f7' }); ring(h, FLAT, { r0: .2, r1: 1.7 * k, L: 1.2, o: .45, c: '#eef8f7', wait: .16 }); const n = 26 * k | 0; for (let i = 0; i < n; i++) { const d = DR[di = (di + 1) % ND], a = i / n * TAU + R(-.2, .2), v = R(1.2, 3) * sqrt(k); d.p.set(p.x + cos(a) * .45, .05, p.z + sin(a) * .45); d.v.set(cos(a) * v, R(2.8, 6.2) * sqrt(k), sin(a) * v); d.t = 0; d.s = R(.03, .085); } for (let i = 0; i < 7 * k; i++) { const a = R(0, TAU); cloud(p.x + cos(a) * .4, .2, p.z + sin(a) * .4, cos(a) * 1.3, R(1, 2.6), sin(a) * 1.3, R(.7, 1.2), R(.5, .8), .5, '#eef6f6', -3); } },
     ripple(p, k = 1) { h.set(p.x, .04, p.z); ring(h, FLAT, { r0: .25, r1: 1.5 * k, L: .9, o: .38, c: '#eef8f7' }); }, flock, shed,
     // เรียกหลังวางกล้อง
-    shake(dt) { tr = max(0, tr - dt * (tr > .5 ? .75 : .95)); const k = tr * tr, d = min(1.7, .5 + (view.d || 10) * .055); me.shaken = k; if (k < 1e-4) return; const t = T, x = sin(t * 47) * .6 + sin(t * 31 + 1) * .4, y = sin(t * 53 + 2) * .6 + sin(t * 37) * .4, z = sin(t * 29 + 4); cam.translateX(x * k * .34 * d); cam.translateY(y * k * .3 * d); cam.rotateZ(z * k * .022); cam.updateMatrixWorld(); },
-    tick(dt) { T += dt; for (let i = 0; i < 2; i++) { const o = w[i], u = U.uR.value[i]; if (o.t < o.L) { o.t += dt; u.set(o.x, o.z, o.t * SP, (o.big > 1.5 ? 1.5 : 1) * (1 - sm(.35, 1, o.t / o.L))); } else u.w = 0; }
+    shake(dt) { { const e = min(dt, .034), W = 15; pv += (-2 * W * pv - W * W * px) * e; px = min(.13, max(0, px + pv * e)); if (px > .0008) { cam.translateZ(px); cam.updateMatrixWorld(); } } tr = max(0, tr - dt * (tr > .5 ? .75 : .95)); const k = tr * tr, d = min(1.7, .5 + (view.d || 10) * .055); me.shaken = k; if (k < 1e-4) return; const t = T, x = sin(t * 47) * .6 + sin(t * 31 + 1) * .4, y = sin(t * 53 + 2) * .6 + sin(t * 37) * .4, z = sin(t * 29 + 4); cam.translateX(x * k * .34 * d); cam.translateY(y * k * .3 * d); cam.rotateZ(z * k * .022); cam.updateMatrixWorld(); },
+    tick(dt) { T += dt; for (let i = 0; i < 2; i++) { const o = w[i], u = U.uR.value[i]; if (o.t < o.L) { o.t += dt; u.set(o.x, o.z, o.t * SP, (o.big > 1.5 ? 1.5 : min(1, o.big)) * (1 - sm(.35, 1, o.t / o.L))); } else u.w = 0; }
       for (const s of pool) if (s.visible) { s.t += dt; if (s.t > s.L) { s.visible = false; continue; } const k = s.t / s.L; s.v.multiplyScalar(exp(-dt * s.dg)); s.v.y += s.g * dt; s.position.addScaledVector(s.v, dt); s.scale.setScalar(s.z * (.55 + 1.5 * sqrt(k))); s.material.opacity = s.o * min(1, k * 9) * (1 - k) ** 1.5; }
       for (const m of rings) { if (m.t > m.L) { m.visible = false; continue; } m.t += dt; m.visible = m.t > 0 && m.t < m.L; if (!m.visible) continue; const k = m.t / m.L, e = 1 - (1 - k) ** 2.2; m.position.addScaledVector(m.v, dt * (1 - k * .5)); m.scale.setScalar(m.r0 + (m.r1 - m.r0) * e); m.material.uniforms.o.value = m.o * (1 - k) ** 1.4; }
       const body = (I, L, life, step) => { let live = false; L.forEach((l, i) => { if (l.t < life) { l.t += dt; live = true; if (l.t > 0) step(l, i); } O.position.copy(l.p); O.scale.setScalar(l.t > 0 && l.t < life ? l.s * min(1, (life - l.t) * 3) : 0); O.rotation.set(l.rx || 0, l.ry || 0, l.rz || 0); O.updateMatrix(); I.setMatrixAt(i, O.matrix); }); I.visible = live; if (live) I.instanceMatrix.needsUpdate = true; };
       if (leaves.visible || LV.some(l => l.t < 6)) body(leaves, LV, 6, l => { const g = max(groundY(l.p.x, l.p.z), 0) + .04; if (l.p.y > g) { const e = exp(-dt * 1.3); l.v.x *= e; l.v.z *= e; l.v.y += (-1.5 - l.v.y) * (1 - exp(-dt * 1.6)); const s = sin(l.t * l.w + l.a); l.p.x += (l.v.x + cos(l.a) * s * 1.1) * dt; l.p.z += (l.v.z + sin(l.a) * s * 1.1) * dt; l.p.y += (l.v.y + .5 * abs(s)) * dt; l.rx = .9 * s; l.ry = l.a + l.t * .8; l.rz = .8 * cos(l.t * l.w); } else { l.p.y = g; l.rx = -PI / 2; l.rz = 0; } });
       if (birds.visible || BD.some(l => l.t < 7)) body(birds, BD, 7, l => { const c = cos(l.w * dt), s = sin(l.w * dt), x = l.v.x; l.v.x = x * c + l.v.z * s; l.v.z = l.v.z * c - x * s; l.v.y += (1.3 - l.v.y) * dt * .5; l.p.addScaledVector(l.v, dt); l.ry = atan2(l.v.x, l.v.z); l.rx = -.25; });
       if (drops.visible || DR.some(l => l.t < 1.4)) body(drops, DR, 1.4, l => { l.v.y -= 12 * dt; l.p.addScaledVector(l.v, dt); if (l.p.y < -.1) l.t = 9; });
-      if (clods.visible || CL.some(l => l.t < 1.6)) body(clods, CL, 1.6, l => { l.v.y -= 13 * dt; l.p.addScaledVector(l.v, dt); const g = groundY(l.p.x, l.p.z) + .04; if (l.p.y < g) { l.p.y = g; l.v.y *= -.3; l.v.x *= .5; l.v.z *= .5; } l.rx = l.t * 7; }); } };
+      if (clods.visible || CL.some(l => l.t < 4.5)) body(clods, CL, 4.5, l => { if (l.t < l.up) l.v.y += (.3 - l.v.y) * min(1, dt * 5); else l.v.y -= 15 * dt; l.p.addScaledVector(l.v, dt); const g = groundY(l.p.x, l.p.z) + .04; if (l.p.y < g) { l.p.y = g; l.v.y *= -.3; l.v.x *= .5; l.v.z *= .5; } if (abs(l.v.y) > .5) l.rx = (l.rx || 0) + dt * 7; }); } };
   return me;
 }

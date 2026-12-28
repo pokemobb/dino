@@ -1,6 +1,6 @@
 // รอยเท้าและรอยยานบนทรายกับพื้นดิน: เป็นหลุมนูนต่ำจริงที่รับแสงตามทิศแดด/แสงจันทร์ คูณลงบนสีพื้นเดิม แล้วค่อย ๆ เลือนหาย
 import * as THREE from 'three';
-import { groundY, slope, inCave } from './open-world.js?v=1798417644';
+import { groundY, slope, inCave } from './open-world.js?v=1798442570';
 const { sin, cos, min, max, abs, hypot, atan2, PI } = Math, V3 = THREE.Vector3, C = 128, K = 8;
 // ปลายนิ้วชี้ขึ้น [x, y, กว้าง, ยาว, เอียง] / 3 รอยเท้า ล้อรถลุย รางรถไฟ ท้องเรือ ลมเป่า
 const FEET = {
@@ -11,7 +11,7 @@ const SIZE = { r: .92, t: .62, f: .46 }, CELL = { r: 0, t: 1, f: 2, tyre: 3, rai
 function atlas() {
   const H = new Float32Array(C * K * C).fill(0), c = document.createElement('canvas'); c.width = c.height = C; const g = c.getContext('2d', { willReadFrequently: true });
   const soft = (L, k, b) => { g.filter = 'none'; g.fillStyle = '#000'; g.fillRect(0, 0, C, C); g.filter = `blur(${b}px)`; g.fillStyle = '#fff'; for (const [x, y, a, w, r] of L) { g.beginPath(); g.ellipse((x * .80 + .5) * C, (y * .80 + .5) * C, a * .80 * C * k, w * .80 * C * k, r, 0, 7); g.fill(); } const d = g.getImageData(0, 0, C, C).data, o = new Float32Array(C * C); for (let i = 0; i < o.length; i++) o[i] = d[i * 4] / 255; return o; };
-  ['r', 't', 'f'].forEach((k, n) => { const a = soft(FEET[k], 1, 2.6), b = soft(FEET[k], 1.16, 5); for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) { const i = y * C + x; H[y * C * K + n * C + x] = -a[i] + .55 * max(0, b[i] - a[i]); } });
+  ['r', 't', 'f'].forEach((k, n) => { const a = soft(FEET[k], 1, 2.6), b = soft(FEET[k], 1.16, 5); for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) { const i = (C - 1 - y) * C + x; /* แถวแรกของลาย = ส้นเท้า */ H[y * C * K + n * C + x] = -a[i] + .55 * max(0, b[i] - a[i]); } });
   const sm = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, tri = v => abs(v - Math.floor(v) - .5) * 2;
   for (let y = 0; y < C; y++) for (let x = 0; x < C; x++) { const u = (x + .5) / C * 2 - 1, v = y / C, e = abs(u), q = (n, h) => { H[y * C * K + n * C + x] = h; }, rim = (a, b) => .5 * sm(a, (a + b) / 2, e) * (1 - sm((a + b) / 2, b, e));
     { const inn = 1 - sm(.60, .70, e), lug = sm(.35, .6, tri(v * 4 + e * .9 + (u > 0 ? .5 : 0))), mid = 1 - sm(.05, .12, e); q(3, -inn * (.40 + .6 * max(lug, mid * .7)) + rim(.68, .96)); }
@@ -19,7 +19,7 @@ function atlas() {
     q(6, (.34 * sin((v * 3 + .22 * sin(u * 5)) * 2 * PI) - .22) * (1 - sm(.35, .97, e)) + .35 * rim(.7, .98)); }
   const D = new Uint8Array(C * K * C); for (let i = 0; i < D.length; i++) D[i] = min(255, max(0, (H[i] * .5 + .6) * 255)); const t = new THREE.DataTexture(D, C * K, C, THREE.RedFormat, THREE.UnsignedByteType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
-export function createTracks({ scene, DN, P, F, gear, play, sun }) {
+export function createTracks({ onStep, scene, DN, P, F, gear, play, sun }) {
   const N = 1100, geo = new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2).rotateY(PI), A = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4), U = { tH: { value: atlas() }, uN: { value: 0 }, uL: { value: new V3(.4, .8, .4) } }; geo.setAttribute('aI', A);
   const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, toneMapped: false,
     vertexShader: 'attribute vec4 aI; uniform float uN; varying vec3 vU; varying vec3 vX,vZ; varying float vA; void main(){ float a=uN-aI.x; vU=vec3(uv,aI.y); vX=normalize(instanceMatrix[0].xyz); vZ=normalize(instanceMatrix[2].xyz); vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); vA=aI.z*step(.5,aI.w)*(1.-smoothstep(aI.w*.55,aI.w,a))*(1.-smoothstep(26.,44.,-p.z)); gl_Position=vA>.004?projectionMatrix*p:vec4(2.,2.,2.,1.); }',
@@ -38,7 +38,7 @@ export function createTracks({ scene, DN, P, F, gear, play, sun }) {
     giant(p, yaw, s = 3.2) { const q = soft(p.x, p.z, groundY(p.x, p.z)); if (q) stamp('r', p.x, p.z, yaw, s, s, q, 70, Math.random() < .5); },
     tick(dt) { now += dt; U.uN.value = now; U.uL.value.copy(sun()).normalize(); M.visible = live > now;
       for (const d of DN) { const s = feet[d.k] ||= bones(d).map(b => ({ b, x: 0, z: 0, v: 9, up: 0, px: 99, pz: 99, new: 1 })); if (d.seat || d.drive || d.air || d.sw > .3 || !d.g.visible) { for (const f of s) f.new = 1; continue; } const sc = d.s0 || 1;
-        s.forEach((f, j) => { v.setFromMatrixPosition(f.b.matrixWorld); if (f.new) { f.new = 0; f.x = v.x; f.z = v.z; f.v = 9; f.up = 1; return; } const sp = hypot(v.x - f.x, v.z - f.z) / max(dt, .004); f.x = v.x; f.z = v.z; f.v += (min(sp, 9) - f.v) * .6; const go = max(.7, d.v * .8), st = max(.38, d.v * .42); if (f.v > go) f.up = 1; if (!f.up || f.v > st) return; const h = groundY(v.x, v.z); if (abs(v.y - h) > .5) return; f.up = 0; if (hypot(v.x - f.px, v.z - f.pz) < .16) return; f.px = v.x; f.pz = v.z; const q = soft(v.x, v.z, v.y), k = d.k === 'r' ? .1 : .04; if (q) stamp(d.k, v.x + sin(d.yaw) * k, v.z + cos(d.yaw) * k, d.yaw, SIZE[d.k], SIZE[d.k], q, 48, j % 2); }); }
+        s.forEach((f, j) => { v.setFromMatrixPosition(f.b.matrixWorld); if (f.new) { f.new = 0; f.x = v.x; f.z = v.z; f.v = 9; f.up = 1; return; } const sp = hypot(v.x - f.x, v.z - f.z) / max(dt, .004); f.x = v.x; f.z = v.z; f.v += (min(sp, 9) - f.v) * .6; const go = max(.7, d.v * .8), st = max(.38, d.v * .42); if (f.v > go) f.up = 1; if (!f.up || f.v > st) return; const h = groundY(v.x, v.z); if (abs(v.y - h) > .5) return; f.up = 0; if (now - (s.t || 0) > .09) { s.t = now; onStep?.(d, j); } if (hypot(v.x - f.px, v.z - f.pz) < .16) return; f.px = v.x; f.pz = v.z; const q = soft(v.x, v.z, v.y), k = d.k === 'r' ? .1 : .04; if (q) stamp(d.k, v.x + sin(d.yaw) * k, v.z + cos(d.yaw) * k, d.yaw, SIZE[d.k], SIZE[d.k], q, 48, j % 2); }); }
     } };
   return me;
 }

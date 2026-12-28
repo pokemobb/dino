@@ -1,6 +1,6 @@
 // พืชและโขดหินใต้ทะเลรอบเกาะ
 import * as THREE from 'three';
-import { groundY, M, coast, hole } from './open-world.js?v=1798417644';
+import { groundY, M, coast, hole } from './open-world.js?v=1798442570';
 import { PH } from './photo.js';
 const { sin, cos, min } = Math, TAU = Math.PI * 2, R = (a, b) => a + (b - a) * Math.random();
 
