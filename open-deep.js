@@ -1,8 +1,8 @@
 // ศัตรูและบอสในทะเลลึก: ปลาตะเกียงนักล่ามาเป็นกลุ่ม และสัตว์ยักษ์ประจำทะเลที่ตื่นมาสู้ (ไม่มีเสียงคำรามใต้น้ำ)
 import * as THREE from 'three';
-import { groundY } from './open-world.js?v=1798469809';
-import { createSea } from './sea-swim.js?v=1798469809';
-import { armSea } from './open-fang.js?v=1798469809';
+import { groundY } from './open-world.js?v=1798475539';
+import { createSea } from './sea-swim.js?v=1798475539';
+import { armSea } from './open-fang.js?v=1798475539';
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // บอสประจำทะเล: ตัวไหนในฉาก ชื่อ พลัง ความเร็ว ความอ้วน สีลูกพลัง (ทะเลกระเบนไม่มีบอส ไว้ว่ายเล่น)
 const BOSS = { shark: { i: 0, n: 'เจ้าสมุทรเกราะเหล็ก', hp: 1600, v: 6.2, fat: .10, c: '#ff9a4a' }, abyss: { i: 1, n: 'ราชาตะเกียงทมิฬ', hp: 1450, v: 5.4, fat: .20, c: '#6dffd0' }, jelly: { i: 0, n: 'มังกรทะเลหนามม่วง', hp: 1750, v: 7, fat: .05, c: '#c58bff' } };

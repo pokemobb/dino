@@ -1,46 +1,46 @@
 // เกาะไดโน: โลกกว้างเดินเองได้ เลือกตัวนำหนึ่งตัว อีกสองตัววิ่งตาม
 import * as THREE from 'three';
-import { loadBodies } from './geo.js?v=1798223344';
+import { loadBodies } from './geo.js?v=1798475539';
 import { shadows, shade, noTiny, glue, weld, teeth, spines, speed, bench } from './open-lite.js?v=1798450704';
-import { loadPhoto, PH } from './photo.js';
-import { createRex } from './rex.js?v=1798223344';
-import { createTri } from './tri.js';
-import { createFah } from './fah.js';
-import { GAIT, createMover as triMover } from './open-tri-move.js?v=1798450704';
+import { loadPhoto, PH } from './photo.js?v=1798475539';
+import { createRex } from './rex.js?v=1798475539';
+import { createTri } from './tri.js?v=1798475539';
+import { createFah } from './fah.js?v=1798475539';
+import { GAIT, createMover as triMover } from './open-tri-move.js?v=1798475539';
 import { createMover as fahMover } from './open-fah-move.js?v=1798469809';
 import { createRexMover } from './open-rex.js?v=1798469809';
 import { createSound } from './sound.js?v=1798469809';
-import { createIsland, groundY, slope, zoneAt, ZONES, SIZE, HALF, FALLS, U, SUND, PIT, seaR, nightAt, lit, lidY, ceilY, inCave, ISLES, NF, SEAS } from './open-world.js?v=1798469809';
-import { createSky, createLife } from './open-sky.js?v=1798469809';
-import { studio, STUDIO, createGear, SETS, SKINS } from './open-gear.js?v=1798472396';
-import { createRound } from './open-round.js?v=1798469809';
-import { createBeacon } from './open-beacon.js?v=1798472396';
-import { createPlay, F, low, railR } from './open-play.js?v=1798472396';
-import { createFind } from './open-find.js?v=1798472396';
-import { createWild } from './open-wild.js?v=1798469809';
+import { createIsland, groundY, slope, zoneAt, ZONES, SIZE, HALF, FALLS, U, SUND, PIT, seaR, nightAt, lit, lidY, ceilY, inCave, ISLES, NF, SEAS } from './open-world.js?v=1798475539';
+import { createSky, createLife } from './open-sky.js?v=1798475539';
+import { studio, STUDIO, createGear, SETS, SKINS } from './open-gear.js?v=1798475539';
+import { createRound } from './open-round.js?v=1798475539';
+import { createBeacon } from './open-beacon.js?v=1798475539';
+import { createPlay, F, low, railR } from './open-play.js?v=1798475539';
+import { createFind } from './open-find.js?v=1798475539';
+import { createWild } from './open-wild.js?v=1798475539';
 import { createDye } from './open-dye.js?v=1798450704';
-import { createFx } from './open-fx.js?v=1798469809';
-import { createScene } from './open-scene.js?v=1798472396';
-import { createCave } from './open-cave.js?v=1798472396';
-import { createDeep } from './open-sea.js?v=1798469809';
-import { createHunt } from './open-hunt.js?v=1798469809';
-import { createLands } from './open-lands.js?v=1798469809';
-import { createCraft } from './open-craft.js?v=1798469809';
-import { createDeep as createDeepFoes } from './open-deep.js?v=1798472396';
-import { createAbyss } from './open-abyss.js?v=1798469809';
+import { createFx } from './open-fx.js?v=1798475539';
+import { createScene } from './open-scene.js?v=1798475539';
+import { createCave } from './open-cave.js?v=1798475539';
+import { createDeep } from './open-sea.js?v=1798475539';
+import { createHunt } from './open-hunt.js?v=1798475539';
+import { createLands } from './open-lands.js?v=1798475539';
+import { createCraft } from './open-craft.js?v=1798475539';
+import { createDeep as createDeepFoes } from './open-deep.js?v=1798475539';
+import { createAbyss } from './open-abyss.js?v=1798475539';
 import { createSub } from './open-sub.js?v=1798469809';
 import { createWarn } from './open-warn.js?v=1798469809';
-import { createShow } from './open-show.js?v=1798472396';
-import { createTracks } from './open-tracks.js?v=1798469809';
-import { createAudio } from './open-audio.js?v=1798469809';
+import { createShow } from './open-show.js?v=1798475539';
+import { createTracks } from './open-tracks.js?v=1798475539';
+import { createAudio } from './open-audio.js?v=1798475539';
 import { BG } from './ambience.js?v=1798450704';
-import { createArms } from './open-arms.js?v=1798469809';
-import { createGuns, GUNS } from './open-guns.js?v=1798472396';
-import { createFoes } from './open-foes.js?v=1798472396';
+import { createArms } from './open-arms.js?v=1798475539';
+import { createGuns, GUNS } from './open-guns.js?v=1798475539';
+import { createFoes } from './open-foes.js?v=1798475539';
 import { createVita } from './open-life.js?v=1798469809';
-import { ARENA } from './open-boss.js?v=1798472396';
-import { createRoute } from './open-route.js?v=1798469809';
-import { createMapUI } from './open-map.js?v=1798469809';
+import { ARENA } from './open-boss.js?v=1798475539';
+import { createRoute } from './open-route.js?v=1798475539';
+import { createMapUI } from './open-map.js?v=1798475539';
 import { createSet } from './open-set.js?v=1798469809';
 const $ = s => document.querySelector(s), { sin, cos, min, max, abs, exp, hypot, atan2, PI } = Math, clamp = (v, a, b) => min(max(v, a), b), angTo = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
@@ -84,8 +84,9 @@ const tracks = createTracks({ onStep: (d, j) => { if (P(d).y >= -.05 && (d === l
 // ปืนของเกราะกับแรปเตอร์ป่า
 const arms = createArms({ scene, DN, P, lead: () => lead, gear, save: play.save, store: play.store, dive: s => !!SETS[s]?.dive, all: /[?&]all/.test(location.search) && location.hostname === 'localhost' }); arms.beam = (p, c, t) => { const F = guns.boom?.burst; if (!F) return; F.beam({ x: p.x, y: p.y - 1, z: p.z }, { x: p.x, y: p.y + 14, z: p.z }, c, .4, .1); F.glow(p, 1.1 + .15 * Math.sin(t * 5), c, .12, .35); F.sparks(p, 1, c, 1.2, { up: 2.4, L: 1, g: -1 }); }; arms.onGet = (k, p) => { const A = arms.ARMS[k]; snd.play('gotAll', { gain: 1 }); fx.buzz([30, 30, 60]); guns.boom.burst.glow(p, 2.4, A.c, .5); guns.boom.burst.shell(p, 3, A.c, .5); hunt.tag('ได้ปืนพิเศษ ' + A.n, '#ffd46a'); toast(`ติดบนไหล่ให้ทุกชุดที่ยังว่างแล้ว ${A.w}`, 5); };
 const guns = createGuns({ arms, scene, isle, P, lead: () => lead, DN, gear, play, snd, fx, toast, view, cam, isOn: () => on && !dyeM?.on }), hunt = createHunt({ P, cam, lead: () => lead, gear, guns, snd, fx, play }), lands = createLands({ scene, isle, P, lead: () => lead, DN, snd, fx, play, toast, view, sun, hemi, sky, FOG, AIRD, trail: (x, z) => { trail.length = 0; trail.push([x, z]); }, warm: () => R.compileAsync(scene, cam).catch(() => {}) }), foes = createFoes({ hunt, arms, lands, loot: (k, n) => craft.loot(k, n), power: () => 1 + .05 * min(10, craft.kills), scene, isle, P, lead: () => lead, DN, gear, guns, play, snd, fx, toast, view, cam, busy: () => !!abyss?.in || cave.B.on || lands.busy, isOn: () => on && !dyeM?.on, deep: () => deepF, warm: () => R.compileAsync(scene, cam).catch(() => {}) }); guns.bind(foes); hunt.foe = () => foes.tgt; lands.mon = foes.mons; let deepF = null;
+/* ไฟบนชุดบอกพลังงานจริง ในห้องชุดโชว์แบบเต็ม */ gear.pow = () => show.on ? 1 : guns.en / 100;
 const afar = () => !!(abyss?.in || lands.in), noFly = f => { foes.clear(); guns.clear(); return f(); }, craft = createCraft({ save: play.save, store: play.store, snd, toast, guns, lands, seas: SEAS.filter(s => ['shark', 'abyss', 'jelly'].includes(s.k)), sea: () => abyss?.in?.k, ready: k => { if (lead.ride || lead.lift || lead.seat || abyss?.busy || lands.busy || cave.B.on) { toast('กลับมายืนบนเกาะก่อน แล้วค่อยออกล่า', 2.6); return false; } return true; }, go: k => noFly(async () => { if (SEAS.some(s => s.k === k)) { abyss.enter(k); setTimeout(() => toast(gear.on && !guns.ok() ? guns.why() : gear.on ? 'จุดแดงบนแผนที่คือบอส ว่ายเข้าใกล้แล้วมันจะตื่น' : 'ใส่ชุดเกราะก่อนถึงจะยิงได้ แตะรูปกระเป๋ามุมขวาบน', 4.6), 3200); return; } await lands.enter(k); if (lands.in) { if (!gear.on) toast('ใส่ชุดเกราะก่อนถึงจะยิงได้ แตะปุ่มชุดด้านล่าง', 4); else if (!play.save.hunt.tip) { play.save.hunt.tip = 1; play.store(); toast('จุดแดงบนแผนที่คือตัวยักษ์ แตะแผนที่เพื่อกลับเกาะ', 4.6); } } }), back: () => noFly(() => abyss?.in ? abyss.home() : lands.leave()) }); play.loot = (k, n) => craft.loot(k, n);
-function warp(k) { foes.clear(); guns.clear(); const g = scn.gates.find(q => q.k === k), a = g.a; fx.wave(P(lead), '#7fd4ff', 9); snd.play('charge', { gain: .5 }); DN.forEach((d, i) => { const n = d === lead ? 0 : i % 2 ? 1 : -1, p = P(d); d.lift = null; d.ride = null; p.x = g.x + sin(a) * 3.2 + cos(a) * n * 1.7; p.z = g.z + cos(a) * 3.2 - sin(a) * n * 1.7; d.y = p.y = max(groundY(p.x, p.z), -d.fl); d.oy = d.y; d.px = p.x; d.pz = p.z; d.v = d.vy = d.dep = d.dp = d.sw = 0; d.air = false; d.yaw = d.wyaw = a; d.joy = 1.5; }); trail.length = 0; trail.push([P(lead).x, P(lead).z]); view.yaw = a + PI; view.by = lead.y; view.f.set(P(lead).x, lead.y + 1.35, P(lead).z); fx.wave(P(lead), '#7fd4ff', 9); play.puff(P(lead), 30, { c: '#9fe0ff', up: 3, sp: 3 }); }
+function warp(k) { foes.clear(); guns.clear(); const g = scn.gates.find(q => q.k === k), a = g.a; fx.wave(P(lead), '#7fd4ff', 9); snd.play('charge', { gain: .5 }); let sd = 1; DN.forEach(d => { /* คนละฝั่งเสมอ ไม่ว่าใครเป็นตัวนำ */ const n = d === lead ? 0 : (sd = -sd), bk = n ? -.9 : 0, p = P(d); d.lift = null; d.ride = null; p.x = g.x + sin(a) * (3.6 + bk) + cos(a) * n * 2.5; p.z = g.z + cos(a) * (3.6 + bk) - sin(a) * n * 2.5; d.y = p.y = max(groundY(p.x, p.z), -d.fl); d.oy = d.y; d.px = p.x; d.pz = p.z; d.v = d.vy = d.dep = d.dp = d.sw = 0; d.air = false; d.yaw = d.wyaw = a; d.joy = 1.5; }); trail.length = 0; trail.push([P(lead).x, P(lead).z]); view.yaw = a + PI; view.by = lead.y; view.f.set(P(lead).x, lead.y + 1.35, P(lead).z); fx.wave(P(lead), '#7fd4ff', 9); play.puff(P(lead), 30, { c: '#9fe0ff', up: 3, sp: 3 }); }
 /* ---------- เคลื่อนที่ ---------- */
 let edgeT = 0; const deep = d => groundY(P(d).x, P(d).z) < -d.fl - 1.6;
 function moveOne(d, dt) {
@@ -127,16 +128,17 @@ let wy = null; function wing(dt) {
     g.k = min(1, g.k + dt / 1.2); const e = 1 - exp(-dt * 2.6 * g.k), R1 = 3.25 + .3 * (d.k === 't' || lead.k === 't' ? 1 : 0); g.f += (-1.1 - .5 * i - g.f) * e; g.r += (g.side * R1 - g.r) * e; g.y += (-.3 + .16 * sin(T * 1.3 + i * 2) - g.y) * e; g.a += -g.a * (1 - exp(-dt * 4));
     p.x = L.x + s * g.f + c * g.r; p.z = L.z + c * g.f - s * g.r; if (d.y - groundY(p.x, p.z) < 15) isle.bump(p, d.rad, false); d.y = max(lead.y + g.y, groundY(p.x, p.z) + .3); p.y = d.y + (d.hy || 0); d.oy = p.y; d.vy = lead.vy; d.v = lead.v; d.w = 0; d.yaw = d.wyaw = wy + g.a; d.g.rotation.y = d.yaw + (d.hz || 0); d.px = p.x; d.pz = p.z; });
 }
+/* ออกวิ่งแล้วใครอยู่ฝั่งไหนก็ตามฝั่งนั้น ไม่ตัดหน้ากัน */ let runK = 0;
 function followers(dt) {
   const L = P(lead), last = trail[0]; if (!last || hypot(L.x - last[0], L.z - last[1]) > .3) { trail.unshift([L.x, L.z, lead.y]); if (trail.length > 260) trail.pop(); } still = lead.want > .05 ? 0 : still + dt;
   const pals = DN.filter(d => d !== lead);
   // หยุดนิ่ง: ใครอยู่ข้างไหนก็ยืนข้างนั้น ไม่เดินสวนตัดหน้าตัวนำ
-  if (still <= 1.1) sideK = 0; else if (!sideK) { const lat = d => (P(d).x - L.x) * cos(lead.yaw) - (P(d).z - L.z) * sin(lead.yaw); sideK = lat(pals[0]) >= lat(pals[1]) ? 1 : -1; pals.forEach(d => { d.wt = 0; }); }
-  pals.forEach((d, i) => { if (d.lift || d.seat || d.ride && !(d.ride.wait > 0)) return; const p = P(d), small = lead.k === 'f' ? 1 : 0, gw = gear.on ? .5 : 0, gap = 1.25 + i * .75 + small * .5 + gw, side = (i ? -1 : 1) * (still > 1.1 ? sideK || 1 : 1); let gx, gz; d.dep = lead.dep > 0 && deep(d) ? max(.8, lead.dep - .3 + .5 * i) : 0; if (d.dash > 0) return;
+  if (still <= 1.1) { sideK = 0; if (lead.v < .6 || !runK) { const lat = d => (P(d).x - L.x) * cos(lead.wyaw) - (P(d).z - L.z) * sin(lead.wyaw); runK = lat(pals[0]) >= lat(pals[1]) ? 1 : -1; } } else if (!sideK) { const lat = d => (P(d).x - L.x) * cos(lead.yaw) - (P(d).z - L.z) * sin(lead.yaw); sideK = lat(pals[0]) >= lat(pals[1]) ? 1 : -1; pals.forEach(d => { d.wt = 0; }); }
+  pals.forEach((d, i) => { if (d.lift || d.seat || d.ride && !(d.ride.wait > 0)) return; const p = P(d), small = lead.k === 'f' ? 1 : 0, gw = gear.on ? .5 : 0, file = d.file = (d.file || 0) + ((d.nar ? 1 : 0) - (d.file || 0)) * (1 - exp(-dt * 3)), gap = 1.25 + i * .75 + small * .5 + gw + file * (.5 + i * 1.7), side = (i ? -1 : 1) * (still > 1.1 ? sideK || 1 : runK || 1); let gx, gz; d.dep = lead.dep > 0 && deep(d) ? max(.8, lead.dep - .3 + .5 * i) : 0; if (d.dash > 0) return;
     if (still > 1.1) { const dy = dyeM?.on, a = lead.yaw + side * (dy ? 2.75 : 1.3 + .12 * i), R1 = (dy ? 3.6 : 2.05 + gw * 2.7) + .35 * (d.k === 't' || lead.k === 't' ? 1 : 0); gx = L.x + sin(a) * R1; gz = L.z + cos(a) * R1; if (abs(F(gx, gz, lead.y) - F(L.x, L.z, lead.y)) > 1.3 && lead.sw < .5 || lead.deck || d.deck && far0(d) < 5) { gx = p.x; gz = p.z; } }
     else { let acc = hypot(L.x - trail[0][0], L.z - trail[0][1]), j = 0; while (j < trail.length - 1 && acc < gap) { acc += hypot(trail[j + 1][0] - trail[j][0], trail[j + 1][1] - trail[j][1]); j++; } const q0 = trail[j], qp = trail[max(0, j - 1)], fq = j ? clamp((acc - gap) / (hypot(q0[0] - qp[0], q0[1] - qp[1]) || 1), 0, 1) : 0, q = [q0[0] + (qp[0] - q0[0]) * fq, q0[1] + (qp[1] - q0[1]) * fq, q0[2]], q1 = trail[max(0, j - 4)], a = atan2(q1[0] - q[0], q1[1] - q[1]), o = side * (d.k === 't' || lead.k === 't' ? 1.4 : 1.2) * (1 + .45 * small) + side * gw * .8; gx = q[0] + cos(a) * o; gz = q[1] - sin(a) * o;
       // ข้างทางเป็นผาหรือมีต้นไม้: ชิดเข้ามาเดินบนรอยของตัวนำ
-      VV.set(gx, 0, gz); isle.bump(VV, d.rad); if (lead.deck || d.deck || abs(groundY(gx, gz) - groundY(q[0], q[1])) > .3 && lead.sw < .5 || hypot(VV.x - gx, VV.z - gz) > .05 || (d.tries || 0) > 0) { gx = q[0]; gz = q[1]; }
+      VV.set(gx, 0, gz); isle.bump(VV, d.rad); d.nar = lead.deck || d.deck || abs(groundY(gx, gz) - groundY(q[0], q[1])) > .3 && lead.sw < .5 || hypot(VV.x - gx, VV.z - gz) > .05 || (d.tries || 0) > 0; if (d.nar) { /* ทางแคบ: เรียงเดี่ยว เว้นช่วงไม่ให้ตัวซ้อนกัน */ gx = q[0]; gz = q[1]; }
       // ห่างเกินไป: ไล่ตามรอยทีละช่วง ไม่ตัดตรงข้ามผา
       if (hypot(gx - p.x, gz - p.z) > 4.5) { let bj = j, bd = 1e9; for (let n = j; n < trail.length; n++) { const w = hypot(trail[n][0] - p.x, trail[n][1] - p.z); if (w < bd) { bd = w; bj = n; } } const n = max(j, bj - (bd < 1.5 ? 7 : 2)); d.far = 1; gx = trail[n][0]; gz = trail[n][1]; } else d.far = 0; }
     // ใต้น้ำ: ว่ายขนาบข้างตัวนำ ไม่ตามหลังจนมาอยู่หน้ากล้อง
@@ -158,7 +160,7 @@ function followers(dt) {
     if (lead.air && lead.airT < .05 && far < 6) d.hop = .16 + .13 * i; if (d.hop > 0 && (d.hop -= dt) <= 0 && d.want > .5) jump(d); });
   const old = DN.map(d => [P(d).x, P(d).z]);
   // กันตัวซ้อน: ใช้วงกลมสามวงต่อตัว (หัว ลำตัว หาง) เพราะลำตัวยาว
-  for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) { const a = DN[i], b = DN[j], pa = P(a), pb = P(b); if (hypot(pb.x - pa.x, pb.z - pa.z) > 4 || a.ride || b.ride || a.seat || b.seat || abs(pa.y - pb.y) > 1.8) continue; let best = 0, ux = 0, uz = 0; for (const [oa, ra] of BODY[a.k]) for (const [ob, rb] of BODY[b.k]) { const dx = pb.x + sin(b.yaw) * ob - pa.x - sin(a.yaw) * oa, dz = pb.z + cos(b.yaw) * ob - pa.z - cos(a.yaw) * oa, q = hypot(dx, dz) || .01, o = ra + rb + .1 - q; if (o > best) { best = o; ux = dx / q; uz = dz / q; } } if (best > 0) { const k = best * min(1, dt * 16), wa = a === lead ? 0 : b === lead ? 1 : .5; pa.x -= ux * k * wa; pa.z -= uz * k * wa; pb.x += ux * k * (1 - wa); pb.z += uz * k * (1 - wa); } }
+  for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) { const a = DN[i], b = DN[j], pa = P(a), pb = P(b); if (hypot(pb.x - pa.x, pb.z - pa.z) > 4 || a.ride || b.ride || a.seat || b.seat || abs(pa.y - pb.y) > 1.8) continue; let best = 0, ux = 0, uz = 0; for (const [oa, ra] of BODY[a.k]) for (const [ob, rb] of BODY[b.k]) { const dx = pb.x + sin(b.yaw) * ob - pa.x - sin(a.yaw) * oa, dz = pb.z + cos(b.yaw) * ob - pa.z - cos(a.yaw) * oa, q = hypot(dx, dz) || .01, o = ra + rb + (gear.on ? .3 : .1) - q; if (o > best) { best = o; ux = dx / q; uz = dz / q; } } if (best > 0) { const k = best * min(1, dt * 22), wa = a === lead ? 0 : b === lead ? 1 : .5; pa.x -= ux * k * wa; pa.z -= uz * k * wa; pb.x += ux * k * (1 - wa); pb.z += uz * k * (1 - wa); } }
   DN.forEach((d, i) => { const p = P(d); if (d.deck && F(p.x, p.z, d.y) < d.y - .6) { p.x = old[i][0]; p.z = old[i][1]; } });
 }
 /* ---------- อยู่นิ่ง ๆ: ลอยตัวลองชุดเกราะทีละตัว กดเดินแล้วลงพื้นวิ่งต่อ ----------
@@ -205,7 +207,7 @@ function animate(d, dt) {
 let isWet = null, BFOV = 66; const AIR = FOG.clone(), SEA = new THREE.Color('#2b7886'); function wetFx(w) { if (w === isWet) return; isWet = w; FOG.copy(w ? SEA : AIR); scene.fog.color.copy(FOG); scene.fog.density = w ? .046 : AIRD; dome.visible = w; sky.visible = !w; U.uWet.value = w ? 1 : 0; sun.intensity = w ? 2.3 : 3.7; sun.color.set(w ? '#c9f3f0' : '#e4ebee'); isle.water.uN.value = AIRD; }
 // ยิ่งลึกน้ำยิ่งเข้ม แต่มองได้ไกลขึ้น จะได้เห็นตัวใหญ่ว่ายมาแต่ไกล
 const DEEPC = new THREE.Color('#164f63'), OPENC = new THREE.Color('#276f82'); function seaFx() { if (!isWet) return; if (abyss.in) { abyss.air(); scene.background = null; dome.position.copy(cam.position); return; } const cr = hypot(cam.position.x, cam.position.z), o = sm(-6, 14, cr - seaR(cam.position.x, cam.position.z) + 27), k = sm(-6, -18, cam.position.y) * o; scene.fog.color.copy(SEA).lerp(OPENC, o).lerp(DEEPC, k); scene.background = null; dome.material.uniforms.uF.value.copy(scene.fog.color); dome.position.copy(cam.position); scene.fog.density = .046 - .025 * o - .006 * k; sun.intensity = 2.3 - .6 * k; } const dome = new THREE.Mesh(new THREE.SphereGeometry(400, 24, 16), new THREE.ShaderMaterial({ side: 1, depthWrite: false, uniforms: { uF: { value: new THREE.Color() } }, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 d; uniform vec3 uF; ${NF} void main(){ vec3 D=normalize(d); gl_FragColor=vec4(uF*mix(vec3(1.),vec3(.10,.16,.26),nf(cameraPosition.xz+D.xz*26.)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); dome.renderOrder = -11; dome.frustumCulled = false; dome.visible = false; scene.add(dome);
-abyss = gear.env.deep = createAbyss({ lands, scene, isle, P, lead: () => lead, DN, snd, fx, play, toast, view, find, sun, hemi, dome, bind: deepS.bind, isOn: () => on && !dyeM?.on }); deepF = createDeepFoes({ hunt, abyss, bind: deepS.bind, P, lead: () => lead, DN, gear, guns, play, snd, fx, toast, arms, warm: () => R.compileAsync(scene, cam).catch(() => {}), isOn: () => on && !dyeM?.on }); abyss.clear = () => { foes.clear(); guns.clear(); }; abyss.warp = () => warp('home'); lands.pre = async () => { if (abyss.in) await abyss.leave(1); }; abyss.hold = () => !!deepF?.bossOn; abyss.trail = (x, z) => { act.stop(); trail.length = 0; trail.push([x, z]); };
+abyss = gear.env.deep = createAbyss({ lands, scene, isle, P, lead: () => lead, DN, snd, fx, play, toast, view, find, sun, hemi, dome, bind: deepS.bind, isOn: () => on && !dyeM?.on }); deepF = createDeepFoes({ hunt, abyss, bind: deepS.bind, P, lead: () => lead, DN, gear, guns, play, snd, fx, toast, arms, warm: () => R.compileAsync(scene, cam).catch(() => {}), isOn: () => on && !dyeM?.on }); abyss.clear = () => { foes.clear(); guns.clear(); }; abyss.warp = () => warp('home'); lands.pre = async () => { if (abyss.in) await abyss.leave(1); }; abyss.hold = () => !!deepF?.bossOn; abyss.trail = (x, z) => { trail.length = 0; trail.push([x, z]); };
   vita = createVita({ DN, P, lead: () => lead, pick: pickLead, guns, fx, play, snd, toast, scn, abyss, lands, warp, foes: () => foes, save: play.save, store: play.store, isOn: () => on && !dyeM?.on && !show.on });
 /* ---------- กล้องตามหลัง ---------- */
 // จอนอน: เมื่อเปิดแผ่นเมนูด้านขวา เลื่อนภาพให้ตัวน้องอยู่กลางส่วนที่เหลือ
@@ -226,7 +228,7 @@ function camera(dt) {
     let up = 0; if (!wetV && !inC && be < .3 && bv < .3 && VD > 5) { const b0 = pt - (view.pu || 0), sx = sin(yw), sz = cos(yw), mx = lead.v * .4; for (let i = 5; i <= 14; i++) { const q = VD * i / 14; let g = 0; for (const a of [0, mx * .5, mx]) g = max(g, groundY(F.x + sx * (q - a), F.z + sz * (q - a))); up = max(up, Math.atan2(g + .2 + .5 * i / 14 - F.y, q) - b0); } up = min(up, .7); }
     { const m = max(1, Math.ceil(dt / .012)), h = dt / m; view.pu ||= 0; view.pv ||= 0; view.pt ||= 0; for (let i = 0; i < m; i++) { view.pt += (up - view.pt) * (1 - exp(-h * (up > view.pt ? 5 : 1.6))); view.pv += (12 * (view.pt - view.pu) - 7 * view.pv) * h; view.pu += view.pv * h; } } }
   { /* ซูมมีน้ำหนัก: ไม่กระตุกเข้าออกตอนวิ่งผ่านเนิน */ const n = max(1, Math.ceil(dt / .012)), h = dt / n, w = D < view.d ? (wetV || inC ? 11 : 4.5) : 1.8 + 2.4 * (view.bv || 0); view.dv ||= 0; for (let i = 0; i < n; i++) { view.dv += (w * w * (D - view.d) - 2 * w * view.dv) * h; view.d += view.dv * h; } }
-  const sh = .85 * cb, bx = sin(view.yaw) * 5.5 * be + cos(yw) * sh * (1 - bv) + view.ox, bz = cos(view.yaw) * 5.5 * be - sin(yw) * sh * (1 - bv) + view.oz; /* กล้องเยื้องไหล่ตอนสู้: ตัวเราอยู่ซ้าย ศัตรูอยู่กลางจอ */ cam.position.set(F.x + bx + dx * view.d, F.y + view.oy + dy * view.d, F.z + bz + dz * view.d); if (wetV) { view.cap = min(view.cap ?? 9, max(cam.position.y, -.3)); view.cap += (-.55 - view.cap) * (1 - exp(-dt * 7)); } else if (view.cap < 9) { view.cap += dt * 9; if (view.cap >= 9) view.cap = 1e9; } if (view.cap < cam.position.y) cam.position.y = view.cap; const g = wetV || cam.position.y < 0 ? min(-.4, groundY(cam.position.x, cam.position.z) + .4) : max(groundY(cam.position.x, cam.position.z), 0) + .5, need = max(0, g - cam.position.y); cam.position.y = min(cam.position.y, cy(cam.position.x, cam.position.z)); { const n = max(1, Math.ceil(dt / .012)), h = dt / n, w = need > (view.lift || 0) ? 11 : 3; view.lift ||= 0; view.lv ||= 0; for (let i = 0; i < n; i++) { view.lv += (w * w * (need - view.lift) - 2 * w * view.lv) * h; view.lift = max(0, view.lift + view.lv * h); } if (!view.lift && view.lv < 0) view.lv = 0; } cam.position.y += view.lift; if (view.cap < 9 && abs(cam.position.y) < .22) cam.position.y = cam.position.y < 0 ? -.22 : .22; { const up = wetV ? .4 : 1.5 * sm(.95, .3, view.pitch); view.up = (view.up ?? up) + (up - (WIDE ? .3 : 1.9) * (view.dk || 0) - (view.up ?? up)) * (1 - exp(-dt * 3)); } cam.lookAt(F.x + bx, F.y + view.oy + (view.up * (1 - bv) + 1.25 * (view.bf || 0) * (view.cp || 0) - 1.0 * zO + .25 * zI) * (1 - be) + (pc - view.pitch) * view.d * 1.05, F.z + bz); cam.updateMatrixWorld(); for (const q of scn.gates) { const c = hypot(q.x - cam.position.x, q.y + 2.6 - cam.position.y, q.z - cam.position.z); q.g.visible = !(c < 7 && c < cam.position.distanceTo(F) - 1.5); } fx.shake(dt); wetFx(cam.position.y < 0); seaFx(); if (!afar()) round.tick(dt, T, L, cam, view.d, view.al || 0, isWet, scene.fog.color);
+  const sh = .85 * cb, bx = sin(view.yaw) * 5.5 * be + cos(yw) * sh * (1 - bv) + view.ox, bz = cos(view.yaw) * 5.5 * be - sin(yw) * sh * (1 - bv) + view.oz; /* กล้องเยื้องไหล่ตอนสู้: ตัวเราอยู่ซ้าย ศัตรูอยู่กลางจอ */ cam.position.set(F.x + bx + dx * view.d, F.y + view.oy + dy * view.d, F.z + bz + dz * view.d); if (wetV) { view.cap = min(view.cap ?? 9, max(cam.position.y, -.3)); view.cap += (-.55 - view.cap) * (1 - exp(-dt * 7)); } else if (view.cap < 9) { view.cap += dt * 9; if (view.cap >= 9) view.cap = 1e9; } if (view.cap < cam.position.y) cam.position.y = view.cap; const gN = max(groundY(cam.position.x, cam.position.z), groundY(cam.position.x - dx * 1.1, cam.position.z - dz * 1.1), groundY(cam.position.x + dz * .7, cam.position.z - dx * .7), groundY(cam.position.x - dz * .7, cam.position.z + dx * .7)), g = wetV || cam.position.y < 0 ? min(-.4, groundY(cam.position.x, cam.position.z) + .4) : max(gN, 0) + .5, need = max(0, g - cam.position.y); cam.position.y = min(cam.position.y, cy(cam.position.x, cam.position.z)); { const n = max(1, Math.ceil(dt / .012)), h = dt / n, w = need > (view.lift || 0) ? 11 : 3; view.lift ||= 0; view.lv ||= 0; for (let i = 0; i < n; i++) { view.lv += (w * w * (need - view.lift) - 2 * w * view.lv) * h; view.lift = max(0, view.lift + view.lv * h); } if (!view.lift && view.lv < 0) view.lv = 0; } cam.position.y += view.lift; /* พื้นกันกล้องมุดดินบนทางลาดชัน */ if (!wetV && cam.position.y > 0) cam.position.y = min(max(cam.position.y, max(gN, 0) + .26), max(cy(cam.position.x, cam.position.z), max(gN, 0) + .26)); if (view.cap < 9 && abs(cam.position.y) < .22) cam.position.y = cam.position.y < 0 ? -.22 : .22; { const up = wetV ? .4 : 1.5 * sm(.95, .3, view.pitch); view.up = (view.up ?? up) + (up - (WIDE ? .3 : 1.9) * (view.dk || 0) - (view.up ?? up)) * (1 - exp(-dt * 3)); } cam.lookAt(F.x + bx, F.y + view.oy + (view.up * (1 - bv) + 1.25 * (view.bf || 0) * (view.cp || 0) - 1.0 * zO + .25 * zI) * (1 - be) + (pc - view.pitch) * view.d * 1.05, F.z + bz); cam.updateMatrixWorld(); for (const q of scn.gates) { const c = hypot(q.x - cam.position.x, q.y + 2.6 - cam.position.y, q.z - cam.position.z); q.g.visible = !(c < 7 && c < cam.position.distanceTo(F) - 1.5); } fx.shake(dt); wetFx(cam.position.y < 0); seaFx(); if (!afar()) round.tick(dt, T, L, cam, view.d, view.al || 0, isWet, scene.fog.color);
   VV.copy(F).project(cam); const u = isle.water; u.uC.value.set((VV.x + 1) / 2 * R.domElement.width, (VV.y + 1) / 2 * R.domElement.height); u.uH.value.set(R.domElement.width, R.domElement.height); u.uD.value = view.d; u.uB.value = view.be;
   { const e = Math.round(19 * clamp(view.d / 22, 1, 2.1)), c = sun.shadow.camera; if (c.right !== e) { c.left = c.bottom = -e; c.right = c.top = e; c.updateProjectionMatrix(); } } sun.target.position.set(F.x - dx * 5, F.y, F.z - dz * 5); const px = 2 * sun.shadow.camera.right / sun.shadow.mapSize.x; { /* ล็อกเงาตามช่องของแผนที่เงาจริง ขอบเงาไม่ไหวตอนเคลื่อนเร็ว */ const T0 = sun.target.position, a = SX.dot(T0), b = SY.dot(T0); T0.addScaledVector(SX, Math.round(a / px) * px - a).addScaledVector(SY, Math.round(b / px) * px - b); } sun.position.copy(sun.target.position).addScaledVector(SUN, 45); sky.position.copy(cam.position);
 }
@@ -324,7 +326,7 @@ const show = createShow({ scene, R, cam, sun, hemi, dome, sky, DN, P, lead: () =
 const rows = () => { const k = gear.suit; $('#gname').innerHTML = k ? `<b>${SETS[k].n}</b><span>อาวุธ: ${GUNS[k].n}<br>${SETS[k].w}</span>` : '<b>เลือกชุดมาลอง</b><span>แตะชุดที่เก็บครบแล้ว</span>'; slotRow(); }, playing = v => document.body.classList.toggle('morphing', v);
 show.onEnd = () => { playing(false); showGear(true); garage(); };
 const wearIt = (k, again) => { if (show.busy || show.mode === 'on' || show.mode === 'off' || k && k === gear.suit && !again) return; playing(true); /* เตรียมชุดทีละตัวก่อนเริ่มท่าใส่ ภาพจึงไม่สะดุดตอนชิ้นส่วนบิน */ (async () => { if (k) for (let i = 0; i < DN.length; i++) { gear.prep(k, i); await new Promise(r => setTimeout(r, 30)); } if (show.on) show.go(k); else playing(false); })(); };
-function openShow() { if (show.on || show.busy || !on) return; guns.clear(); foes.clear(); dyeM?.close(); keep(); tab = !KEYS.some(has) ? 4 : 0; pics(KEYS); document.body.classList.add('gearing', 'morphing'); show.fade(() => { show.enter(); showGear(true); if (tab === 4) dyeTab(lead); if (gear.suit) show.dress(gear.suit); else playing(false); }); }
+function openShow() { if (show.on || show.busy || !on) return; guns.clear(); foes.clear(); dyeM?.close(); keep(); tab = !KEYS.some(has) ? 4 : 0; pics(KEYS); $('#toast').classList.remove('on'); document.body.classList.add('gearing', 'morphing'); show.fade(() => { show.enter(); showGear(true); if (tab === 4) dyeTab(lead); if (gear.suit) show.dress(gear.suit); else playing(false); }); }
 function closeShow() { if (!show.on || show.busy) return; show.fade(() => { const dy = dyeM.on; dyeM.close(); if (worn) { gear.wear(worn, false); worn = null; } show.leave(); arms.vis = true; if (dy || dyed) for (const d of DN) snap(d); dyed = false; showGear(false); playing(false); garage(); }); }
 // สีตัวน้อง: ถอดชุดออกก่อนให้เห็นสีผิว ออกจากหน้านี้แล้วใส่ชุดเดิมคืนให้
 let worn = null, dyed = false; const dyeTab = d => { dyed = true; dyeM.open(d.k); show.look(d); [...$('#dyewho').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === d.k)); };

@@ -1,7 +1,7 @@
 // โถงโชว์เกราะ: ผนังโค้ง 12 ช่อง แถบไฟตั้ง บานเกล็ดเหล็ก เกราะทุกชุดยืนเรียงรอบห้อง แท่นวงแสง พื้นตะแกรง
 import * as THREE from 'three';
-import { TOOL } from './open-gear.js?v=1798472396';
-import { MS as M } from './open-world.js?v=1798469809';
+import { TOOL } from './open-gear.js?v=1798475539';
+import { MS as M } from './open-world.js?v=1798475539';
 const { sin, cos, min, max, abs, hypot, PI } = Math, TAU = PI * 2, H = PI / 2, N = 12, STEP = TAU / N;
 export const RAD = 9.6, ZC = -.75;   // รัศมีห้อง และจุดกลางห้อง (แกน z)
 const HEX = 'float hexd(vec2 p,float s){ p/=s; vec2 r=vec2(1.,1.7320508),h=r*.5,a=mod(p,r)-h,b=mod(p-h,r)-h; return sqrt(min(dot(a,a),dot(b,b))); } float perf(vec2 p,float s){ float f=fwidth(p.x)+fwidth(p.y), k=clamp(f/s*1.1,0.,1.), d=hexd(p,s); return mix(1.-smoothstep(.33,.33+f/s+.02,d),.36,smoothstep(.35,.9,k)); }';

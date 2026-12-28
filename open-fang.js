@@ -1,7 +1,7 @@
 // อาวุธ เขา หนาม และหางของบอสน้ำ: เกาะตามข้อกระดูกสันหลังจริง ป้อมปืนหันหาเป้าเอง
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { hornGeo } from './open-brood.js?v=1798469809';
+import { hornGeo } from './open-brood.js?v=1798475539';
 import { makeGun, gunMat } from './open-cannon.js?v=1798469809';
 const { sin, cos, min, max, exp, PI } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mix = (a, b, t) => a + (b - a) * t;
 // รัศมีผิวตัวตามแนวยาว: [z, บน, 30°, 60°, ข้าง, 120°] วัดจากโมเดลจริง

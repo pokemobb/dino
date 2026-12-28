@@ -1,7 +1,7 @@
 // ปืนพิเศษสิบสามแบบ บกเจ็ด น้ำหก ได้จากการชนะบอส สุ่มแบบไม่ซ้ำ ติดบนไหล่เกราะ หันหาเป้าได้รอบตัว
 // รูปทรงและภาพทั้งหมดในไฟล์นี้ปั้นเอง
 import * as THREE from 'three';
-import { groundY, lit } from './open-world.js?v=1798469809';
+import { groundY, lit } from './open-world.js?v=1798475539';
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a));
 
 // ค่าเดียวกับปืนประจำชุด (ดู GUNS)  fx ความสามารถ  c สีกระสุน  sc ขนาดกระสุน  snd เสียงสองชั้น [ชื่อ, ดัง, เร็ว]
@@ -56,7 +56,7 @@ export function createArms({ scene, DN, P, lead, gear, save, store, all, dive = 
   const build = k => { const G = geo(k), M = mats(k), g = new THREE.Group(), pv = new THREE.Group(); let sp = null; for (const n of 'abteg') if (G[n]) { const m = new THREE.Mesh(G[n], M[n]); m.castShadow = n !== 'e' && n !== 'g'; m.receiveShadow = m.castShadow; m.frustumCulled = false; pv.add(m); } if (G.sp) { sp = new THREE.Mesh(G.sp, M.s); sp.position.set(...G.sc); sp.castShadow = true; sp.frustumCulled = false; pv.add(sp); } g.add(pv); return { g, pv, sp, m: G.m }; };
   const WIDE = { hive: .18, meteor: .14, solar: .24, ripper: .12, void: .12, school: .08, rose: .14, tri: .10 }; // ปืนตัวกว้างขยับออกข้าง ไม่เบียดหัว
   // จุดติดบนตัว [กระดูก, ตำแหน่งตอนยืนพัก, ขนาด, ความยาวขาตั้ง]
-  const MOUNT = { r: ['chest', [-.90, 2.12, .02], 1.25, .62], t: ['spine2', [0, 2.86, -.30], 1.7, .52], f: ['chest', [-.66, 2.04, .06], .98, .60] };
+  const MOUNT = { r: ['chest', [-.90, 2.27, .02], 1.25, .62], t: ['spine2', [0, 2.86, -.30], 1.7, .52], f: ['chest', [-.66, 2.04, .06], .98, .60] };
   const post = new THREE.MeshStandardMaterial({ color: '#2b3034', metalness: .9, roughness: .36 }), H = {}, v = new V3(), w = new V3(), q0 = new THREE.Quaternion(), m4 = new THREE.Matrix4();
   /* ส้มกับฟ้าติดปืนคู่ซ้ายขวาเท่ากัน น้องเขียวตัวเตี้ยหลังกว้าง ใช้กระบอกเดียวกลางหลัง */
   for (const d of DN) { const [bn, at1, sz, leg] = MOUNT[d.k], sk = d.x.mesh.skeleton, i = sk.bones.findIndex(b => b.name === bn); H[d.k] = { k: null, on: false, s: 0, n: 0, L: (at1[0] ? [1, -1] : [1]).map(e => { const at0 = [at1[0] * e, at1[1], at1[2]], root = new THREE.Group(); m4.copy(sk.boneInverses[i]).multiply(new THREE.Matrix4().makeTranslation(...at0)); m4.decompose(root.position, root.quaternion, root.scale); root.scale.multiplyScalar(sz); const st = new THREE.Mesh(merge([new THREE.CylinderGeometry(.055, .085, leg, 20).translate(0, -leg / 2 - .12, 0), new THREE.CylinderGeometry(.12, .12, .07, 26).translate(0, -.17, 0), new THREE.TorusGeometry(.125, .016, 8, 28).rotateX(PI / 2).translate(0, -.17, 0)]), post); st.castShadow = true; st.frustumCulled = false; root.add(st); root.visible = false; sk.bones[i].add(root); return { root, st, no: 0, y: 0, x: 0, rc: 0, gun: null, C: {}, q: Math.sign(at0[0]) }; }) }; }

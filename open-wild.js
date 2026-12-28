@@ -1,7 +1,7 @@
 // พืชและโขดหินใต้ทะเลรอบเกาะ
 import * as THREE from 'three';
-import { groundY, M, coast, hole } from './open-world.js?v=1798469809';
-import { PH } from './photo.js';
+import { groundY, M, coast, hole } from './open-world.js?v=1798475539';
+import { PH } from './photo.js?v=1798475539';
 const { sin, cos, min } = Math, TAU = Math.PI * 2, R = (a, b) => a + (b - a) * Math.random();
 
 export async function createWild({ scene }) {

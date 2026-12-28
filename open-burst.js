@@ -1,7 +1,7 @@
 // เอฟเฟกต์ปืนชุดใหม่: เส้นแสงพุ่งรอบทิศ ลูกไฟกลายเป็นควัน แสงอาบพื้น แผ่นหินแตกค้างบนพื้น
 // คำนวณในการ์ดจอทั้งหมด วาดรวมสองครั้งต่อเฟรม มือถือจึงไม่หนัก
 import * as THREE from 'three';
-import { groundY, nightAt, MS as M } from './open-world.js?v=1798469809';
+import { groundY, nightAt, MS as M } from './open-world.js?v=1798475539';
 const { sin, cos, min, max, abs, hypot, random, PI, floor } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random();
 const PRE = { transparent: true, depthWrite: false, side: 2, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 export function createBurst({ scene }) {

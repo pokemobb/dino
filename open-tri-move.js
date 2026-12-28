@@ -1,6 +1,6 @@
 // ท่าทางของน้องไทรเซราทอปส์: ทุกท่าคือชุดตัวเลขเดียวกัน ผสมกันด้วยน้ำหนัก จึงต่อกันลื่นทุกคู่
 import * as THREE from 'three';
-import { NT, TOE_ANGLE } from './tri.js';
+import { NT, TOE_ANGLE } from './tri.js?v=1798475539';
 import { createLimber } from './limber.js';
 const { sin, cos, PI, max, min, abs, exp, sqrt } = Math, V = (...a) => new THREE.Vector3(...a);
 const sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };

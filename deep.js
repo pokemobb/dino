@@ -1,6 +1,6 @@
 // น้ำลึก แสงไฟเรือ แสงเรือง และเครื่องมือปั้น ใช้ร่วมกันทั้งฉากใต้ทะเล
 import * as THREE from 'three';
-import { skinTexture } from './rex.js?v=1798223344';
+import { skinTexture } from './rex.js?v=1798475539';
 export const { sin, cos, PI, exp, min, max, hypot, atan2, abs, sqrt, floor, pow } = Math, TAU = PI * 2, V3 = (...a) => new THREE.Vector3(...a), cl = (v, a, b) => max(a, min(b, v)), sm = (a, b, v) => { const k = cl((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 let sd = 77; export const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, R = (a, b) => a + (b - a) * rnd();
 // สัญญาณรบกวนสามมิติ

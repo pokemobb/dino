@@ -2,8 +2,8 @@
 //   const s = createSea('lev'); scene.add(s.mesh); ทุกเฟรม: s.update(dt); s.light(camera)
 //   s.act() = อ้าปาก/พุ่งจับ/ม้วนตัว   s.steer = { yaw, pitch } บังคับทิศเอง (null = ว่ายวนเอง)
 import * as THREE from 'three';
-import * as F from './fauna.js?v=1798469809';
-import { U, sm, cl, V3 } from './deep.js?v=1798252016';
+import * as F from './fauna.js?v=1798475539';
+import { U, sm, cl, V3 } from './deep.js?v=1798475539';
 import { wob, spring } from './bones.js?v=1798223344';
 const { sin, cos, PI, exp, max, min } = Math;
 U.uDay.value = 0; U.uHz.value = .42; U.uLI.value = 0; U.uKy.value = 3.2;

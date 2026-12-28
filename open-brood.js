@@ -1,9 +1,9 @@
 // บอสชุดใหม่: ใช้โครงกระดูกและจังหวะก้าวของส้ม ฟ้า เขียว แล้วเสริมเขา หนาม ปีก เกราะ และอาวุธที่ยิงได้
 import * as THREE from 'three';
-import { createRex } from './rex.js?v=1798223344';
-import { createTri } from './tri.js';
-import { createFah } from './fah.js';
-import { createMover as triMover } from './open-tri-move.js?v=1798450704';
+import { createRex } from './rex.js?v=1798475539';
+import { createTri } from './tri.js?v=1798475539';
+import { createFah } from './fah.js?v=1798475539';
+import { createMover as triMover } from './open-tri-move.js?v=1798475539';
 import { createMover as fahMover } from './open-fah-move.js?v=1798469809';
 import { createRexMover } from './open-rex.js?v=1798469809';
 import { glue, weld } from './open-lite.js?v=1798450704';
@@ -38,19 +38,21 @@ export async function makeBrute(id, { detail } = {}) {
   const B = x.bones, rest = x.rest, m0 = base === 'r' ? createRexMover(x) : base === 't' ? triMover(x) : fahMover(x), BN = x.mesh.skeleton.bones, glow = new THREE.Color(K.glow);
   const std = (c, r, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, envMapIntensity: .55, ...(e ? { emissive: e, emissiveIntensity: 1 } : {}) });
   const M = { horn: std(K.horn, .55), tip: std(new THREE.Color(K.horn).multiplyScalar(.42), .5), plate: std(new THREE.Color(K.dye.dark || K.dye.spot).lerp(new THREE.Color(K.horn), .55), .72), steel: std('#565b5f', .42, .75), dark: std('#1b1d20', .5, .6), brass: std('#7d5c34', .45, .7), glow: new THREE.MeshStandardMaterial({ color: '#0a0604', emissive: glow, emissiveIntensity: 2.2, roughness: .5 }), ice: new THREE.MeshStandardMaterial({ color: '#9ccfe4', emissive: '#173d55', emissiveIntensity: .7, roughness: .16, envMapIntensity: 1 }), sail: new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: .8, side: THREE.DoubleSide, envMapIntensity: .4 }) };
+  // บอสโครงพี่ส้ม: จุดติดชิ้นส่วนจดไว้ตามรูปทรงเดิม เลื่อนให้ตรงกับลำตัวที่ยาวขึ้นและมือที่ย้าย
+  const at0 = (a, bone) => base !== 'r' ? a : /^hand/.test(bone) ? [a[0] + Math.sign(a[0]) * .047, a[1] + .12, a[2] - .05] : [a[0], a[1] + .17 * (bone === 'head' || bone === 'jaw' ? 1 : sm(.78, 1.42, a[1]) * (a[1] > 2.9 ? 0 : 1)), a[2]];
   /* หาจุดบนผิว: ยิงเส้นจากนอกเข้าหาตัวในท่าพัก ได้ตำแหน่ง ทิศผิว และกระดูกประจำจุด */
   const probe = new THREE.Mesh(x.mesh.geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(), si = x.mesh.geometry.attributes.skinIndex, sw = x.mesh.geometry.attributes.skinWeight; probe.updateMatrixWorld(true);
   const surf = (o, d) => { ray.set(V(...o), V(...d).normalize()); const h = ray.intersectObject(probe)[0]; if (!h) return null; const i = h.face.a; let b = 0, w = -1; for (let k = 0; k < 4; k++) { const q = sw.getComponent(i, k); if (q > w) { w = q; b = si.getComponent(i, k); } } const n = h.face.normal.clone(); if (n.dot(ray.ray.direction) > 0) n.negate(); return { p: h.point.clone(), n, bone: BN[b].name }; };
   const put = (g, m, bone, p, q) => { const o = new THREE.Mesh(g, m), r = rest[bone]; o.position.set(p.x - r[0], p.y - r[1], p.z - r[2]); if (q) o.quaternion.copy(q); o.castShadow = o.receiveShadow = true; B[bone].add(o); return o; };
   const Y = V(0, 1, 0), face = (up, back = V(0, 0, -1)) => { const u = up.clone().normalize(), z = back.clone().negate().addScaledVector(u, back.dot(u)).normalize(), xx = u.clone().cross(z); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx, u, z)); };
   // วางหนามบนผิว: lean เอนไปข้างหลัง
-  const stick = (o, d, g, m, { lean = .5, sink = 0, bone, up } = {}) => { const s = surf(o, d); if (!s) return null; const u = (up ? V(...up) : s.n.clone()).add(V(0, 0, -lean)).normalize(); s.p.addScaledVector(s.n, -sink); return put(g, m, bone || s.bone, s.p, face(u)); };
-  const world = (P, r, bone, m = M.horn, o) => { const q = new THREE.Mesh(hornGeo(P, r, o), m), z = rest[bone]; q.position.set(-z[0], -z[1], -z[2]); q.castShadow = q.receiveShadow = true; B[bone].add(q); return q; };
+  const stick = (o, d, g, m, { lean = .5, sink = 0, bone, up } = {}) => { const s = surf(o[1] > 2.9 ? o : at0(o), d); if (!s) return null; const u = (up ? V(...up) : s.n.clone()).add(V(0, 0, -lean)).normalize(); s.p.addScaledVector(s.n, -sink); return put(g, m, bone || s.bone, s.p, face(u)); };
+  const world = (P, r, bone, m = M.horn, o) => { const q = new THREE.Mesh(hornGeo(P.map(a => at0(a, bone)), r, o), m), z = rest[bone]; q.position.set(-z[0], -z[1], -z[2]); q.castShadow = q.receiveShadow = true; B[bone].add(q); return q; };
   const two = f => { f(1); f(-1); };
 
   /* ---------- ปืนใหญ่: ฐานหมุน ลำกล้อง ช่องไฟเรือง ---------- */
   const GM = gunMat(...K.paint, K.glow), guns = [], add = (g, m, par, p = [0, 0, 0], r = [0, 0, 0], s) => { const o = new THREE.Mesh(g, m); o.position.set(...p); o.rotation.set(...r); if (s) o.scale.set(...s); o.castShadow = o.receiveShadow = true; par.add(o); return o; }, cyl = (a, b, h, n = 18) => one(`c${a},${b},${h},${n}`, () => new THREE.CylinderGeometry(a, b, h, n).rotateX(PI / 2));
-  const cannon = (kind, bone, p, k = 1, tilt = 0, pitch = 0) => { const g = makeGun(kind, GM), z = rest[bone]; g.h.position.set(p[0] - z[0], p[1] - z[1], p[2] - z[2]); g.h.rotation.set(pitch, 0, tilt); g.h.scale.setScalar(k); B[bone].add(g.h); guns.push(g); return g; };
+  const cannon = (kind, bone, p, k = 1, tilt = 0, pitch = 0) => { p = at0(p, bone); const g = makeGun(kind, GM), z = rest[bone]; g.h.position.set(p[0] - z[0], p[1] - z[1], p[2] - z[2]); g.h.rotation.set(pitch, 0, tilt); g.h.scale.setScalar(k); B[bone].add(g.h); guns.push(g); return g; };
 
   /* ---------- ปีก: สามข้อต่อ แผ่นพังผืดคำนวณใหม่ทุกเฟรมตามข้อ ---------- */
   const wings = []; const wing = (bone, p, s, { L = 1.5, c1 = '#24303a', c2 = '#7fb9d0', m = M.horn } = {}) => { const W = { s, L, root: new THREE.Group(), el: new THREE.Group(), wr: new THREE.Group(), f: [], open: 0 }, z = rest[bone]; W.root.position.set(p[0] - z[0], p[1] - z[1], p[2] - z[2]); B[bone].add(W.root); W.root.add(W.el); W.el.position.set(s * L * .42, 0, 0); W.el.add(W.wr); W.wr.position.set(s * L * .52, 0, 0);
@@ -70,13 +72,13 @@ export async function makeBrute(id, { detail } = {}) {
   // แนวกลางหลัง: ไล่ z จากคอถึงหาง
   const ridge = (z0, z1, n, f) => { for (let i = 0; i < n; i++) { const u = i / (n - 1), z = mix(z0, z1, u); f(u, z, i); } };
   if (base === 'r') { // หัว: เขี้ยวใหญ่
-    two(s => { for (const [a, l] of [[.42, .2], [.72, .15]]) { const X = s * sin(a) * .62, Z = .62 + cos(a) * .62, q = surf([X * 1.8, 1.62, .62 + (Z - .62) * 1.8], [-X, .06, -(Z - .62)]); if (q) put(hornGeo([[0, -.03, 0], [0, l * .45, .05], [0, l, .03]], .05, { seg: 8, rad: 8, ring: 1, amp: 0 }), M.horn, 'jaw', q.p, null); } }); }
+    two(s => { for (const [a, l] of [[.42, .2], [.72, .15]]) { const X = s * sin(a) * .62, Z = .62 + cos(a) * .62, q = surf([X * 1.8, 1.79, .62 + (Z - .62) * 1.8], [-X, .06, -(Z - .62)]); if (q) put(hornGeo([[0, -.03, 0], [0, l * .45, .05], [0, l, .03]], .05, { seg: 8, rad: 8, ring: 1, amp: 0 }), M.horn, 'jaw', q.p, null); } }); }
   if (id === 'rex') {
     two(s => { world([[s * .3, 2.42, .34], [s * .52, 2.66, .16], [s * .66, 2.98, .06], [s * .58, 3.34, .2]], .15, 'head'); world([[s * .46, 2.2, .2], [s * .78, 2.26, -.02], [s * .98, 2.42, -.1], [s * 1.06, 2.68, .02]], .1, 'head'); world([[s * .5, 1.92, .2], [s * .74, 1.84, .05], [s * .92, 1.86, -.12]], .08, 'head'); });
     for (const [z, h] of [[.98, .24], [.8, .3], [.6, .36]]) stick([0, 4, z], [0, -1, 0], thorn(.07, h), M.horn, { lean: .5, bone: 'head' });
     ridge(.1, -1.5, 13, (u, z, i) => { const h = .16 + .36 * sin(PI * min(1, .14 + u * .8)); for (const s of i % 2 ? [1] : [-1]) stick([s * .13, 4, z], [-s * .03, -1, 0], thorn(.085 - .03 * u, h, .5, .7), i % 3 ? M.horn : M.tip, { lean: .8, up: [s * .32, 1, 0], sink: .02 }); });
     two(s => { for (const [y, z, h] of [[1.24, .02, .2], [1.02, -.18, .18]]) stick([s * 2, y, z], [-s, 0, 0], thorn(.075, h), M.horn, { lean: 1 }); });
-    two(s => cannon('buster', 'chest', [s * .40, 1.50, -.10], .74, -s * .30, -.10));
+    two(s => cannon('buster', 'chest', [s * .42, 1.35, -.12], .74, -s * .30, -.10));
     ex.tailEnd = 'blade';
   } else if (id === 'spino') {
     // ใบเรือ: แผ่นหนังมีซี่ ติดกระดูกแบบถ่วงน้ำหนัก
@@ -143,7 +145,7 @@ export async function makeBrute(id, { detail } = {}) {
       // ปืน: หันตามเป้านิดหน่อย ถีบกลับตอนยิง
       if (guns.length) { x.group.updateMatrixWorld(true); const y = root.yaw + cl(c.hy || 0, -.8, .8) * (1 - (c.dead || 0)), lv = 1 - max(c.dead || 0, sm(.3, 1, abs(mv.th || 0)), .8 * Q.lie); for (const g of guns) { g.step(dt); const e = mv.aim ?? g.p0; gd.set(sin(y) * cos(e), -sin(e), cos(y) * cos(e)); g.h.getWorldQuaternion(gq).invert(); gd.applyQuaternion(gq); const ty = cl(atan2(gd.x, gd.z), -.9, .9) * lv, tx = cl(-atan2(gd.y, hypot(gd.x, gd.z)), -1, .42) * lv + .25 * (1 - lv); const k = 1 - exp(-dt * 7); g.tr.rotation.order = 'YXZ'; g.tr.rotation.y += (ty - g.tr.rotation.y) * k; g.tr.rotation.x += (tx - g.tr.rotation.x) * k; } }
       GM.userData.u.uK.value = 1.5 + .4 * sin(T * 2.6) + 5 * max(0, ...guns.map(g => g.kick)) + 2 * (mv.rage || 0); M.glow.emissiveIntensity = 1.7 + .5 * sin(T * 2.6) + 3 * max(0, ...guns.map(g => g.kick)) + 2.5 * (mv.rage || 0); x.group.updateMatrixWorld(true); void wasW; } };
-  x.group.updateMatrixWorld(true); const R3 = rest, near = (n, d) => R3[n] || d, H = R3.head, CH = R3.chest, HP = R3.hips, hull = base === 't' ? [[1.4, 1.5, .55], [.3, 1.25, .62], [-.6, 1.2, .6], [-1.4, .95, .3], [-2.1, .7, .2]] : base === 'r' ? [[.55, 2.0, .5], [.1, 1.15, .52], [-.5, .9, .42], [-1.1, .7, .26], [.05, .5, .34]] : [[.6, 1.95, .38], [.1, 1.15, .42], [-.45, .95, .3], [-1.1, .9, .2], [0, .5, .28]];
+  x.group.updateMatrixWorld(true); const R3 = rest, near = (n, d) => R3[n] || d, H = R3.head, CH = R3.chest, HP = R3.hips, hull = base === 't' ? [[1.4, 1.5, .55], [.3, 1.25, .62], [-.6, 1.2, .6], [-1.4, .95, .3], [-2.1, .7, .2]] : base === 'r' ? [[.55, 2.14, .5], [.1, 1.24, .52], [-.5, .9, .42], [-1.1, .7, .26], [.05, .5, .34]] : [[.6, 1.95, .38], [.1, 1.15, .42], [-.45, .95, .3], [-1.1, .9, .2], [0, .5, .28]];
   const J = { hips: { p: HP }, chest: { p: CH }, head: { p: H } }; void near; let tris = 0; x.group.traverse(o => { if (o.isMesh) tris += (o.geometry.index?.count || o.geometry.attributes.position.count) / 3; });
   return { K, group: x.group, bones: { ...B, tail6: B[TL] }, x, mv, mat: x.mesh.material, M: { J, S: { quad: base === 't' }, U: 1 }, hull, guns, wings, muzzle, gaze, mats: M, gunMat: GM, tris, tailEnd: B[TL] };
 }

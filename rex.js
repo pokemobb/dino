@@ -1,7 +1,8 @@
 // น้องทีเร็กซ์: ปั้นด้วยสมการระยะ (SDF) แล้วแปลงเป็นผิวเดียวไร้รอยต่อ มีกระดูกให้ขยับ
 // หน่วย: วัดจากภาพต้นแบบ 100px = 1, หันหน้าไปทาง +z, พื้นคือ y=0
 import * as THREE from 'three';
-import { baked } from './geo.js?v=1798223344';
+import { baked } from './geo.js?v=1798475539';
+const U = .17, UP = new Set(['neck2', 'head', 'jaw']);
 
 const { hypot, min, max, exp, sqrt } = Math;
 const clamp = (v, a, b) => min(max(v, a), b);
@@ -12,46 +13,48 @@ const TAIL = []; { const K = [[.785, -.5, .32], [.785, -.88, .23], [.905, -1.2, 
 /* ---------- กระดูก: [ชื่อ, แม่, จุดหมุน] ---------- */
 const BONES = [
   ['hips', null, [0, .8, -.1]],
-  ['spine', 'hips', [0, .88, -.04]],
-  ['chest', 'spine', [0, .98, .03]],
-  ['neck', 'chest', [0, 1.28, .16]],
-  ['neck2', 'neck', [0, 1.45, .2]],
-  ['head', 'neck2', [0, 1.62, .24]],
-  ['jaw', 'head', [0, 1.93, .46]],
+  ['spine', 'hips', [0, .92, -.06]],
+  ['chest', 'spine', [0, 1.08, .06]],
+  ['neck', 'chest', [0, 1.44, .18]],
+  ['neck2', 'neck', [0, 1.62, .2]],
+  ['head', 'neck2', [0, 1.79, .24]],
+  ['jaw', 'head', [0, 2.10, .46]],
   ...TAIL.map((q, i) => [q.n, i ? TAIL[i - 1].n : 'hips', q.a]),
   ['belly', 'hips', [0, .86, .2]],
-  ['throat', 'neck', [0, 1.45, .42]],
+  ['throat', 'neck', [0, 1.62, .42]],
   ['thighL', 'hips', [.32, .82, -.12]], ['shinL', 'thighL', [.37, .42, -.12]], ['footL', 'shinL', [.39, .15, -.14]],
   ['thighR', 'hips', [-.32, .82, -.12]], ['shinR', 'thighR', [-.37, .42, -.12]], ['footR', 'shinR', [-.39, .15, -.14]],
-  ['armL', 'chest', [.34, 1.2, .16]], ['foreL', 'armL', [.42, 1.0, .33]],
-  ['armR', 'chest', [-.34, 1.2, .16]], ['foreR', 'armR', [-.42, 1.0, .33]],
-  ['handL', 'foreL', [.33, .985, .57]], ['handR', 'foreR', [-.33, .985, .57]],
+  ['armL', 'chest', [.29, 1.37, .27]], ['foreL', 'armL', [.43, 1.15, .17]],
+  ['armR', 'chest', [-.29, 1.37, .27]], ['foreR', 'armR', [-.43, 1.15, .17]],
+  ['handL', 'foreL', [.38, 1.11, .47]], ['handR', 'foreR', [-.38, 1.11, .47]],
   ['toeL', 'footL', [.42, .06, .15]], ['toeR', 'footR', [-.42, .06, .15]],
   // นิ้วแยกทีละนิ้ว
-  ...[[1, 'L'], [-1, 'R']].flatMap(([s, L]) => [...[-1, 0, 1].map((t, i) => ['toe' + L + i, 'toe' + L, [s * .425 + t * .12, .062, .16 - Math.abs(t) * .03]]), ...[-1, 1].map((t, i) => ['fin' + L + i, 'hand' + L, [s * .33 + t * .035, .97, .6]])]),
+  ...[[1, 'L'], [-1, 'R']].flatMap(([s, L]) => [...[-1, 0, 1].map((t, i) => ['toe' + L + i, 'toe' + L, [s * .425 + t * .12, .062, .16 - Math.abs(t) * .03]]), ...[-1, 1].map((t, i) => ['fin' + L + i, 'hand' + L, [s * .375 + t * .036, 1.09, .55]])]),
 ];
 const BI = Object.fromEntries(BONES.map((b, i) => [b[0], i]));
 
 /* ---------- ชิ้นส่วนร่างกาย ---------- */
 const prims = [];
-const ell = (bone, c, r, k) => prims.push({ b: BI[bone], k, c, r });
-const cone = (bone, a, ra, b, rb, k) => prims.push({ b: BI[bone], k, a, ra, e: b, rb });
-ell('hips', [0, .73, -.03], [.45, .46, .45], .1);
-ell('chest', [0, .99, .13], [.4, .42, .45], .12);
-ell('spine', [0, .95, -.19], [.42, .4, .41], .12);
-cone('neck', [0, 1.485, .29], .295, [0, 1.25, .21], .335, .07);
+const lf = (n, p) => UP.has(n) ? [p[0], p[1] + U, p[2]] : p, ell = (bone, c, r, k) => prims.push({ b: BI[bone], k, c: lf(bone, c), r });
+const cone = (bone, a, ra, b, rb, k) => prims.push({ b: BI[bone], k, a: lf(bone, a), ra, e: lf(bone, b), rb });
+ell('hips', [0, .745, -.09], [.385, .41, .44], .12);
+ell('chest', [0, 1.19, .13], [.335, .37, .385], .14);
+ell('spine', [0, .97, -.03], [.35, .37, .42], .16);
+cone('neck', [0, 1.655, .29], .295, [0, 1.40, .21], .32, .09);
 cone('neck2', [0, 1.72, .37], .255, [0, 1.485, .29], .295, .02);
 TAIL.forEach((q, i) => cone(q.n, q.a, q.ra, q.e, q.rb, i ? .02 : .1));
 for (const [s, L] of [[1, 'L'], [-1, 'R']]) {
-  ell('thigh' + L, [s * .385, .69, -.13], [.262, .42, .345], .05);
-  cone('shin' + L, [s * .4, .48, -.07], .2, [s * .4, .27, -.165], .15, .07);
+  ell('thigh' + L, [s * .375, .665, -.17], [.235, .375, .30], .028);
+  cone('shin' + L, [s * .4, .47, -.08], .185, [s * .4, .27, -.165], .15, .07);
   cone('foot' + L, [s * .4, .25, -.18], .145, [s * .41, .12, -.06], .13, .06);
   ell('foot' + L, [s * .42, .09, .03], [.185, .11, .22], .06);
   for (const t of [-1, 0, 1]) ell('toe' + L + (t + 1), [s * .425 + t * .12, .075, .2 - Math.abs(t) * .035], [.073, .075, .08], .025);
-  cone('arm' + L, [s * .27, 1.17, .14], .15, [s * .37, 1.0, .33], .1, .08);
-  cone('fore' + L, [s * .37, 1.0, .33], .1, [s * .33, .99, .57], .073, .03);
-  ell('hand' + L, [s * .33, .985, .59], [.07, .06, .06], .03);
-  for (const t of [-1, 1]) cone('fin' + L + (t + 1) / 2, [s * .33 + t * .035, .97, .6], .045, [s * .315 + t * .042, .85, .645], .03, .025);
+  cone('arm' + L, [s * .275, 1.36, .27], .118, [s * .43, 1.15, .17], .076, .045);
+  ell('arm' + L, [s * .335, 1.29, .245], [.105, .13, .115], .05);
+  cone('fore' + L, [s * .43, 1.15, .17], .076, [s * .38, 1.11, .47], .05, .02);
+  ell('fore' + L, [s * .418, 1.145, .26], [.07, .07, .11], .03);
+  ell('hand' + L, [s * .377, 1.10, .515], [.066, .046, .062], .02);
+  for (const t of [-1, 1]) cone('fin' + L + (t + 1) / 2, [s * .375 + t * .036, 1.09, .55], .034, [s * .368 + t * .05, .985, .625], .019, .016);
 }
 // หัว: มองจากบนเป็นทรงอัลมอนด์ กว้างสุดตรงโหนกแก้ม
 ell('head', [0, 2.06, .385], [.5, .48, .43], .06);
@@ -95,7 +98,7 @@ function solid(x, y, z) {               // ยังไม่เจาะปา�
   return max(d, -y);
 }
 function sdf(x, y, z) {
-  let d = solid(x, y, z);
+  let d = solid(x, y, z); y -= U;
   if (y > 1.4 && z > .1) {
     const w = max((y - lipU(z)), (lipL(z) - y) * .87, .6 - z);
     d = smax(d, -w, .035);
@@ -113,7 +116,7 @@ const grad = (x, y, z, e = .008) => {
 
 /* ---------- แปลงเป็นผิว (surface nets) ---------- */
 function polygonize(h) {
-  const lo = [-.8, -.06, -1.68], hi = [.8, 2.84, 1.68], B = 6;
+  const lo = [-.8, -.06, -1.68], hi = [.8, 3.02, 1.68], B = 6;
   const n = lo.map((l, i) => Math.ceil((hi[i] - l) / h / B) * B + 1);
   lo[0] = -(n[0] - 1) / 2 * h;
   const [nx, ny, nz] = n, mid = (nx - 1) / 2, id = (i, j, k) => i + nx * (j + ny * k);
@@ -156,7 +159,14 @@ function polygonize(h) {
 }
 
 const geoCache = {};
-const buildGeometry = h => geoCache[h] ||= baked('rex' + h) || makeGeometry(h);
+// ลายผิววาดจากพิกัดของรูปทรงเดิม: คำนวณพิกัดนั้นคืนจากตำแหน่งจริง
+const pattern = g => {
+  const O = { arm: [.34, 1.2, .16], fore: [.42, 1, .33], hand: [.33, .985, .57], fin: [.33, .97, .6] }, W = { arm: [.29, 1.37, .27], fore: [.43, 1.15, .17], hand: [.38, 1.11, .47], fin: [.375, 1.09, .55] }, dl = BONES.map(b => { const m = /^(arm|fore|hand|fin)/.exec(b[0]); return m && [0, 1, 2].map(c => O[m[1]][c] - W[m[1]][c]); });
+  const o = Float32Array.from(g.attributes.position.array), si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array;
+  for (let v = 0, N = o.length / 3; v < N; v++) { const y = o[v * 3 + 1], z = o[v * 3 + 2], sg = Math.sign(o[v * 3]) || 1; let a = 0, dx = 0, dy = 0, dz = 0; for (let k = v * 4; k < v * 4 + 4; k++) { const d = dl[si[k]], q = sw[k]; if (d && q) { a += q; dx += q * d[0]; dy += q * d[1]; dz += q * d[2]; } }
+    o[v * 3] += dx * sg; o[v * 3 + 1] = y + dy - U * sstep(.78, 1.42, y) * sstep(-.75, -.2, z) * (1 - a); o[v * 3 + 2] = z + dz; }
+  g.setAttribute('pos0', new THREE.BufferAttribute(o, 3)); return g; };
+const buildGeometry = h => geoCache[h] ||= pattern(baked('rexb' + h) || makeGeometry(h));
 function makeGeometry(h) {
   const { pos, nor, idx } = polygonize(h), N = pos.length / 3;
   const si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), part = new Float32Array(N * 3);
@@ -166,11 +176,11 @@ function makeGeometry(h) {
     ds.forEach((d, i) => { const b = prims[i].b, q = exp(-(d - m) / .045); if (q > w[b]) w[b] = q; });
     // ขากรรไกร: แบ่งตามแนวปากให้เนียนตรงมุมปาก
     const hd = w[BI.head] + w[BI.jaw];
-    const j = sstep(-.02, .13, lipU(z) + (lipL(z) - lipU(z)) * .5 - y) * sstep(.36, .66, z);
+    const j = sstep(-.02, .13, lipU(z) + (lipL(z) - lipU(z)) * .5 - y + U) * sstep(.36, .66, z);
     w[BI.jaw] = hd * j; w[BI.head] = hd * (1 - j);
     // พุงกับเหนียงคอ: เนื้อนิ่มที่ขยับได้เองบนผิวลำตัว
     const soft = (to, from, cx, cy, cz, R, k) => { const q = k * sstep(R, R * .25, hypot(x - cx, y - cy, z - cz)); for (const f of from) { w[BI[to]] += w[BI[f]] * q; w[BI[f]] *= 1 - q; } };
-    soft('belly', ['hips', 'spine', 'chest'], 0, .84, .42, .52, .85); soft('throat', ['neck', 'neck2', 'chest'], 0, 1.42, .52, .36, .8);
+    soft('belly', ['hips', 'spine', 'chest'], 0, .90, .42, .54, .85); soft('throat', ['neck', 'neck2', 'chest'], 0, 1.59, .52, .36, .8);
     const top = [...w].map((q, i) => [q, i]).sort((a, b) => b[0] - a[0]).slice(0, 4), S = top.reduce((a, t) => a + t[0], 0);
     top.forEach(([q, i], t) => { si[v * 4 + t] = i; sw[v * 4 + t] = q / S; });
     let limb = 0, all = 0; w.forEach((q, i) => { all += q; if (i >= BI.thighL) limb += q; });
@@ -252,11 +262,11 @@ export function makeSkinMaterial(colors = {}) {
     s.uniforms.uS = { value: STRIPES.map(q => new THREE.Vector4(Z(q[0]), Y(q[1]), Z(q[2]), Y(q[3]))) };
     s.uniforms.uW = { value: STRIPES.map(q => new THREE.Vector2(q[4], q[5])) };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec3 aPart; uniform float uGrin; varying vec3 vR; varying vec3 vRN; varying vec3 vP;`)
+      attribute vec3 aPart; attribute vec3 pos0; uniform float uGrin; varying vec3 vR; varying vec3 vRN; varying vec3 vP;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-      vR = position; vRN = normal; vP = aPart;
+      vR = pos0; vRN = normal; vP = aPart;
       // มุมปากยกขึ้น (ยิ้ม) หรือตกลง (ซึม) พร้อมแก้มป่องตาม
-      { float ax=abs(position.x), sd=sign(position.x), k=smoothstep(.16,.42,ax)*aPart.y; vec2 q=(position.zy-vec2(.66,1.95))/vec2(.25,.15), c=(position.zy-vec2(.56,2.03))/vec2(.17,.12);
+      { float ax=abs(pos0.x), sd=sign(pos0.x), k=smoothstep(.16,.42,ax)*aPart.y; vec2 q=(pos0.zy-vec2(.66,1.95))/vec2(.25,.15), c=(pos0.zy-vec2(.56,2.03))/vec2(.17,.12);
         float m=exp(-dot(q,q))*k, h=exp(-dot(c,c))*k; transformed.y+=uGrin*.105*m; transformed.z-=uGrin*.035*m; transformed.x+=sd*max(uGrin,0.)*(.030*h+.012*m); }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vR; varying vec3 vRN; varying vec3 vP; uniform sampler2D uT;
@@ -402,7 +412,7 @@ let finGeo;
 function buildFin() {
   if (finGeo) return finGeo;
   // แนวกลางตัว [y, z, ทิศออกไปทางหลัง y, z] แล้วยิงหาผิวจริง
-  const K = [[1.5, .28, .12, -1], [1.36, .23, .2, -1], [1.18, .13, .42, -1], [1.02, 0, .75, -.85], [.93, -.18, 1, -.55], [.84, -.36, 1, -.26], [.785, -.55, 1, -.06], [.785, -.88, 1, .16], [.905, -1.2, .86, .5], [1.05, -1.365, .75, .66], [1.2, -1.535, .75, .66]];
+  const K = [[1.67, .28, .12, -1], [1.53, .23, .2, -1], [1.35, .15, .36, -1], [1.17, .02, .68, -.9], [1.02, -.16, 1, -.6], [.87, -.36, 1, -.3], [.785, -.55, 1, -.06], [.785, -.88, 1, .16], [.905, -1.2, .86, .5], [1.05, -1.365, .75, .66], [1.2, -1.535, .75, .66]];
   const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t), at = t => { const i = min(K.length - 2, t | 0), f = t - i, q = j => K[clamp(j, 0, K.length - 1)]; return [0, 1, 2, 3].map(c => cr(q(i - 1)[c], q(i)[c], q(i + 1)[c], q(i + 2)[c], f)); };
   let P = Array.from({ length: 161 }, (_, i) => { const [y, z, a, b] = at(i / 160 * (K.length - 1)), l = hypot(a, b), oy = a / l, oz = b / l; let r = 0; while (r < .8 && solid(0, y + oy * r, z + oz * r) < 0) r += .004; return [y + oy * r, z + oz * r]; });
   for (let n = 0; n < 14; n++) P = P.map((p, i) => i && i < P.length - 1 ? [0, 1].map(c => (P[i - 1][c] + p[c] * 2 + P[i + 1][c]) / 4) : p);
@@ -455,7 +465,7 @@ export function createRex({ detail = .022, colors } = {}) {
   group.add(mesh); mesh.bind(new THREE.Skeleton(BONES.map(b => bones[b[0]])));
   const fm = finMaterials(mesh.material.userData.cols), fin = new THREE.SkinnedMesh(buildFin(), fm.mat); fin.customDepthMaterial = fm.depth; fin.castShadow = fin.receiveShadow = true; fin.frustumCulled = false; group.add(fin); fin.bind(mesh.skeleton, mesh.bindMatrix);
 
-  const attach = (bone, m, x, y, z) => { const r = rest[bone]; m.position.set(x - r[0], y - r[1], z - r[2]); m.castShadow = true; bones[bone].add(m); return m; };
+  const attach = (bone, m, x, y, z) => { const r = rest[bone]; if (UP.has(bone)) y += U; m.position.set(x - r[0], y - r[1], z - r[2]); m.castShadow = true; bones[bone].add(m); return m; };
   const ivory = new THREE.MeshStandardMaterial({ color: '#e2cda0', roughness: .32 }), horn = new THREE.MeshStandardMaterial({ color: '#8d7758', roughness: .42 });
   // ฟัน/เล็บ: กรวยปลายมน
   const spike = (r, h) => new THREE.LatheGeometry([[.0, -.25], [.8, -.2], [1, 0], [.86, .3], [.58, .62], [.28, .88], [0, 1]].map(([a, b]) => new THREE.Vector2(a * r, b * h)), 12);
@@ -464,7 +474,7 @@ export function createRex({ detail = .022, colors } = {}) {
   const tooth = (bone, up, ang, big) => {
     const sx = Math.sin(ang), cz = Math.cos(ang), lip = up ? lipU : lipL;
     let r = 1.2, y = 0, x = 0, z = 0;
-    for (; r > .1; r -= .006) { x = sx * r; z = .7 + cz * r; y = lip(z); if (z < 1.7 && solid(x, y + (up ? .03 : -.03), z) < -.06) break; }
+    for (; r > .1; r -= .006) { x = sx * r; z = .7 + cz * r; y = lip(z); if (z < 1.7 && solid(x, y + U + (up ? .03 : -.03), z) < -.06) break; }
     if (z < .68) return;
     const m = new THREE.Mesh(T[big ? 0 : 1], ivory);
     (up ? upTeeth : lowTeeth).push(m);
