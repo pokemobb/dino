@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { groundY } from './open-world.js?v=1798475539';
 import { createSea } from './sea-swim.js?v=1798475539';
-import { armSea } from './open-fang.js?v=1798475539';
+import { armSea } from './open-fang.js?v=1798533264';
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // บอสประจำทะเล: ตัวไหนในฉาก ชื่อ พลัง ความเร็ว ความอ้วน สีลูกพลัง (ทะเลกระเบนไม่มีบอส ไว้ว่ายเล่น)
 const BOSS = { shark: { i: 0, n: 'เจ้าสมุทรเกราะเหล็ก', hp: 1600, v: 6.2, fat: .10, c: '#ff9a4a' }, abyss: { i: 1, n: 'ราชาตะเกียงทมิฬ', hp: 1450, v: 5.4, fat: .20, c: '#6dffd0' }, jelly: { i: 0, n: 'มังกรทะเลหนามม่วง', hp: 1750, v: 7, fat: .05, c: '#c58bff' } };
@@ -73,7 +73,7 @@ export function createDeep({ abyss, bind, P, lead, DN, gear, guns, play, snd, fx
     // มึน: ลอยเอียงตัว ปากอ้า ให้ระดมยิง
     else if (f.st === 'stun') { f.roll += (.9 * f.side * sin(min(1, f.t / 4.4) * PI) - f.roll) * (1 - exp(-dt * 3)); swim(f, f.p.x + sin(f.yaw) * 9, f.p.y - .4, f.p.z + cos(f.yaw) * 9, .5, .3, dt); if (f.t > 1.6 && !f.did) { f.did = 1; f.s.act(); } if (f.t > 4.6) { f.roll = 0; f.cd = 1; go(f, 'ring'); } }
     else if (f.st === 'beat') { const k = sm(.6, 3.6, f.t); f.roll = PI * .92 * k * f.side; f.pit += (-.10 - f.pit) * (1 - exp(-dt)); f.v *= exp(-dt * .9); const g = groundY(f.p.x, f.p.z) + f.S * f.fat; f.p.x += sin(f.yaw) * f.v * dt; f.p.z += cos(f.yaw) * f.v * dt; f.p.y += (g - f.p.y) * (1 - exp(-dt * .35 * k)); if (random() < dt * 7) { f.chest(C); bub(C, 2); } body(f, dt);
-      if (f.t > 3.2 && !f.did) { f.did = 1; const q = { x: p.x + sin(a + PI) * 5, z: p.z + cos(a + PI) * 5, y: max(p.y + .3, groundY(p.x, p.z) + 1.4), sea: 1 }, w = arms?.award(q, cur.k); play.loot?.(cur.k, 3 + (f.rage > 1)); for (const e of [-1, 1]) guns.drop({ x: q.x + e * 2.4, y: q.y, z: q.z, sea: 1 }); for (const d of DN) d.joy = max(d.joy, 2.5); hunt.clear(); snd.play('gotAll', { gain: .8 }); toast(w ? `ชนะ${K.n}แล้ว! ว่ายไปเก็บปืนพิเศษ` : `ชนะ${K.n}แล้ว! เก็บถังพลังงานได้เลย`, 4); }
+      if (f.t > 3.2 && !f.did) { f.did = 1; const q = { x: p.x + sin(a + PI) * 5, z: p.z + cos(a + PI) * 5, y: max(p.y + .3, groundY(p.x, p.z) + 1.4), sea: 1 }, w = arms?.award(q, cur.k); play.loot?.(cur.k, 3 + (f.rage > 1)); for (const e of [-1, 1]) guns.drop({ x: q.x + e * 2.4, y: q.y, z: q.z, sea: 1 }); for (const d of DN) d.joy = max(d.joy, 2.5); hunt.clear(); snd.play(snd.has?.('win') ? 'win' : 'gotAll', { gain: .9 }); toast(w ? `ชนะ${K.n}แล้ว! ว่ายไปเก็บปืนพิเศษ` : `ชนะ${K.n}แล้ว! เก็บถังพลังงานได้เลย`, 4); }
       if (f.t > 12) { rest[cur.k] = 240; f.on = false; f.roll = 0; f.s.roll = 0; f.s.mesh.visible = f.arm.root.visible = false; f.st = 'off'; } return; }
     if (f.alive && D > 58) { calm(); return; } apart(f, dt); };
   return me;
