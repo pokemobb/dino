@@ -1,6 +1,6 @@
 // แรงกระแทกของเกาะไดโน: เสียงคำรามซ้อนชั้น คลื่นลมพัดใบไม้ ฝุ่น ใบไม้ร่วง นกแตกฝูง น้ำกระจาย กล้องสะเทือน มือถือสั่น
 import * as THREE from 'three';
-import { groundY, U, MS as M } from './open-world.js?v=1798557079';
+import { groundY, U, MS as M } from './open-world.js?v=1798568456';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, tanh, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random(), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const SP = 30;   // ความเร็วคลื่นเสียงที่วิ่งผ่านป่า (เมตร/วินาที)
 export function createFx({ scene, isle, P, lead, snd, view, cam }) {

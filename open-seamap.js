@@ -1,5 +1,5 @@
 // แผนที่ใต้น้ำ: เขตที่ว่ายได้ ขอบสุดเขต ตำแหน่งบอสทุกตัว (แผนที่เล็กมุมจอ และแผนที่เต็มเมื่อแตะ)
-import { RING, SC, R1 } from './open-world.js?v=1798557079';
+import { RING, SC, R1 } from './open-world.js?v=1798568456';
 const { min, max, hypot, sin, cos, PI } = Math;
 const FISH = new Path2D('M.74 0C.5 -.34 .12 -.42 -.22 -.2L-.66 -.46C-.56 -.16 -.56 .16 -.66 .46L-.22 .2C.12 .42 .5 .34 .74 0Z');
 export function createSeaMap({ abyss, bosses, drops, me, parts, board, snd }) {

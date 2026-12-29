@@ -1,7 +1,8 @@
 // เกาะไดโน: โลกกว้างเดินเองได้ เลือกตัวนำหนึ่งตัว อีกสองตัววิ่งตาม
 import * as THREE from 'three';
 import { loadBodies } from './geo.js?v=1798475539';
-import { shadows, shade, noTiny, glue, weld, teeth, spines, crowds, speed, bench } from './open-lite.js?v=1798557079';
+import { createLod } from './open-lod.js?v=1798568456';
+import { shadows, shade, noTiny, glue, weld, teeth, spines, crowds, speed, bench } from './open-lite.js?v=1798568456';
 import { loadPhoto, PH } from './photo.js?v=1798475539';
 import { createRex } from './rex.js?v=1798475539';
 import { createTri } from './tri.js?v=1798475539';
@@ -10,40 +11,40 @@ import { GAIT, createMover as triMover } from './open-tri-move.js?v=1798475539';
 import { createMover as fahMover } from './open-fah-move.js?v=1798469809';
 import { createRexMover } from './open-rex.js?v=1798469809';
 import { createSound } from './sound.js?v=1798566811';
-import { createIsland, groundY, slope, zoneAt, ZONES, SIZE, HALF, FALLS, U, SUND, PIT, seaR, nightAt, lit, lidY, ceilY, inCave, ISLES, NF, SEAS } from './open-world.js?v=1798557079';
-import { createSky, createLife } from './open-sky.js?v=1798557079';
-import { studio, STUDIO, createGear, SETS, SKINS } from './open-gear.js?v=1798563201';
+import { createIsland, groundY, slope, zoneAt, ZONES, SIZE, HALF, FALLS, U, SUND, PIT, seaR, nightAt, lit, lidY, ceilY, inCave, ISLES, NF, SEAS } from './open-world.js?v=1798568456';
+import { createSky, createLife } from './open-sky.js?v=1798568456';
+import { studio, STUDIO, createGear, SETS, SKINS } from './open-gear.js?v=1798568456';
 import { ELEM, SUIT_EL, FOE_EL, match, icon, fit as elFit } from './open-rules.js?v=1798557079';
-import { createRound } from './open-round.js?v=1798557079';
-import { createBeacon } from './open-beacon.js?v=1798563201';
-import { createPlay, F, low, railR } from './open-play.js?v=1798563201';
-import { createFind } from './open-find.js?v=1798563201';
-import { createWild } from './open-wild.js?v=1798557079';
+import { createRound } from './open-round.js?v=1798568456';
+import { createBeacon } from './open-beacon.js?v=1798568456';
+import { createPlay, F, low, railR } from './open-play.js?v=1798568456';
+import { createFind } from './open-find.js?v=1798568456';
+import { createWild } from './open-wild.js?v=1798568456';
 import { createDye } from './open-dye.js?v=1798450704';
-import { createFx } from './open-fx.js?v=1798557079';
-import { createScene } from './open-scene.js?v=1798563201';
-import { createCave } from './open-cave.js?v=1798563201';
-import { createDeep } from './open-sea.js?v=1798557079';
-import { createHunt } from './open-hunt.js?v=1798557079';
-import { createLands } from './open-lands.js?v=1798557079';
-import { createCraft, REX as REX_K, SEA as SEA_K } from './open-craft.js?v=1798567181';
-import { createDeep as createDeepFoes } from './open-deep.js?v=1798558726';
-import { createAbyss } from './open-abyss.js?v=1798558726';
+import { createFx } from './open-fx.js?v=1798568456';
+import { createScene } from './open-scene.js?v=1798568456';
+import { createCave } from './open-cave.js?v=1798568456';
+import { createDeep } from './open-sea.js?v=1798568456';
+import { createHunt } from './open-hunt.js?v=1798568456';
+import { createLands } from './open-lands.js?v=1798568456';
+import { createCraft, REX as REX_K, SEA as SEA_K } from './open-craft.js?v=1798568456';
+import { createDeep as createDeepFoes } from './open-deep.js?v=1798568456';
+import { createAbyss } from './open-abyss.js?v=1798568456';
 import { createSub } from './open-sub.js?v=1798469809';
-import { createShow } from './open-show.js?v=1798563201';
-import { createTracks } from './open-tracks.js?v=1798557079';
-import { createAudio } from './open-audio.js?v=1798557079';
+import { createShow } from './open-show.js?v=1798568456';
+import { createTracks } from './open-tracks.js?v=1798568456';
+import { createAudio } from './open-audio.js?v=1798568456';
 import { BG } from './ambience.js?v=1798533264';
-import { createArms } from './open-arms.js?v=1798557079';
-import { createGuns, GUNS } from './open-guns.js?v=1798563201';
-import { createFoes } from './open-foes.js?v=1798557079';
+import { createArms } from './open-arms.js?v=1798568456';
+import { createGuns, GUNS } from './open-guns.js?v=1798568456';
+import { createFoes } from './open-foes.js?v=1798568456';
 import { createVita } from './open-life.js?v=1798557079';
-import { ARENA } from './open-boss.js?v=1798557079';
-import { createRoute } from './open-route.js?v=1798557079';
-import { createMapUI } from './open-map.js?v=1798557079';
-import { createSeaMap } from './open-seamap.js?v=1798558726';
+import { ARENA } from './open-boss.js?v=1798568456';
+import { createRoute } from './open-route.js?v=1798568456';
+import { createMapUI } from './open-map.js?v=1798568456';
+import { createSeaMap } from './open-seamap.js?v=1798568456';
 import { createSet } from './open-set.js?v=1798563201';
-import { frenzyHost } from './open-frenzy.js?v=1798563201';
+import { frenzyHost } from './open-frenzy.js?v=1798568456';
 const $ = s => document.querySelector(s), { sin, cos, min, max, abs, exp, hypot, atan2, PI } = Math, clamp = (v, a, b) => min(max(v, a), b), angTo = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 const canvas = $('#c'), R = (() => { try { return new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch { return new THREE.WebGLRenderer({ canvas }); } })(); /* จอสัมผัส: เริ่มที่ความคมพอดีตา ไม่วาดละเอียดเกินจนเครื่องร้อน (เลือก สวย ในตั้งค่าได้คมสุด) */ const TOUCH = matchMedia('(pointer:coarse)').matches; let pr = min(devicePixelRatio, TOUCH ? 1.6 : 2); R.setPixelRatio(pr); R.toneMapping = THREE.CustomToneMapping; R.toneMappingExposure = .66; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; shadows(); R.debug.checkShaderErrors = /[?&]chk/.test(location.search); /* ถามผลคอมไพล์ทำให้ค้างครั้งละ 0.1 วินาที เปิดเฉพาะตอนตรวจ */
@@ -309,7 +310,7 @@ const swapTo = i => { const k = slots()[i]; if (!on || show.on || show.busy || !
 const dots = (b, n, j) => { b.querySelector('i').innerHTML = n > 1 ? Array.from({ length: n }, (_, q) => `<s${q === j ? ' class="on"' : ''}></s>`).join('') : ''; };
 const nextSuit = () => { const s = slots(), j = s.indexOf(gear.suit); for (let n = 1; n <= QN; n++) { const q = (j + n + QN) % QN; if (s[q] && s[q] !== gear.suit) { const k = s[q]; swapTo(q); if (gear.suit === k) toast(SETS[k].n, 1.2); return; } } };
 // เข้าแมพไหน จัดช่องลัดให้เหมาะกับบอสแมพนั้น: ให้มีธาตุที่ชนะบอสครบทุกตัวก่อน แล้วเติมด้วยชุดที่เหมาะรองลงมา (เฉพาะชุดที่มี) สลับเองทีหลังได้ อยู่จนกว่าจะเปลี่ยนแมพ
-const autoSlots = () => { if (show.on || abyss.busy || lands.busy) return; const h = here(true); if (!h.L.length) return; const W = h.L.map(q => q[1]), own = KEYS.filter(k => has(k) && isW(k) === h.sea), key = h.n + W.join('|') + own.length, w = h.sea ? 'w' : 'l', S = play.save.slotAt ||= {}; if (S[w] === key || !own.length) return; S[w] = key; const out = [], left = new Set(W); while (out.length < QN && own.length) { const v = k => [...left].filter(q => q[0] === SUIT_EL[k]).length * 10 + elFit(k, W) + (k === gear.suit ? .1 : 0) - (arms.fitOf(k) ? .05 : 0); let b = own[0]; for (const k of own) if (v(k) > v(b)) b = k; own.splice(own.indexOf(b), 1); out.push(b); for (const q of left) if (q[0] === SUIT_EL[b]) left.delete(q); } const s = slots(h.sea); for (let i = 0; i < QN; i++) s[i] = out[i] || null; play.store(); qKey = ''; };
+const autoSlots = now => { if (show.on || !now && (abyss.busy || lands.busy)) return; const h = here(true); if (!h.L.length) return; const W = h.L.map(q => q[1]), own = KEYS.filter(k => has(k) && isW(k) === h.sea), key = h.n + W.join('|') + own.length, w = h.sea ? 'w' : 'l', S = play.save.slotAt ||= {}; if (S[w] === key || !own.length) return; S[w] = key; const out = [], left = new Set(W); while (out.length < QN && own.length) { const v = k => [...left].filter(q => q[0] === SUIT_EL[k]).length * 10 + elFit(k, W) + (k === gear.suit ? .1 : 0) - (arms.fitOf(k) ? .05 : 0); let b = own[0]; for (const k of own) if (v(k) > v(b)) b = k; own.splice(own.indexOf(b), 1); out.push(b); for (const q of left) if (q[0] === SUIT_EL[b]) left.delete(q); } const s = slots(h.sea); for (let i = 0; i < QN; i++) s[i] = out[i] || null; play.store(); qKey = ''; };
 function quick(dt) { const b = $('#quick'); if ((qT -= dt) > 0) return; qT = .1; autoSlots(); const s = slots(), hid = !on || !s.some(Boolean); if (b.hidden !== hid) b.hidden = hid; if (hid) return; const key = s.join() + Object.keys(gpic).length; if (key !== qKey) { const miss = s.find(k => k && !gpic[k]); /* วาดรูปทีละชุด ภาพจึงไม่สะดุด */ if (miss) { pics([miss]); qT = .4; } else { qKey = key; qSeen = ''; qPrep = s.filter(Boolean).flatMap(k => DN.map((_, i) => [k, i])); } }
   if (gear.suit && !gpic[gear.suit]) pics([gear.suit]); const L = s.filter(Boolean), k = gear.suit && gpic[gear.suit] ? gear.suit : L[0], e = arms.fitOf(k) ? 0 : match(k, foes.tgt), sp = arms.fitOf(k), v = k + e + (gear.suit === k ? '*' : '') + (sp || ''); if (v !== qSeen) { qSeen = v; b.querySelector('img').src = gpic[k]; b.classList.toggle('good', e > 0); b.classList.toggle('bad', e < 0); { const q = b.querySelector('b'), y = SUIT_EL[k]; q.hidden = gear.suit !== k; q.innerHTML = icon(y); q.style.setProperty('--el', ELEM[y].c); q.classList.toggle('off', !!sp); } b.setAttribute('aria-label', `ชุด ${SETS[k].n} ธาตุ${ELEM[SUIT_EL[k]].n} แตะเพื่อเปลี่ยนชุดถัดไป`); dots(b, L.length, gear.suit === k ? L.indexOf(k) : -1); } if (qPrep.length && !document.hidden) { const [k, i] = qPrep.shift(); gear.prep(k, i); qT = .35; } }
 $('#quick').addEventListener('pointerdown', e => { e.preventDefault(); nextSuit(); }); $('#quick').addEventListener('click', e => { if (!e.detail) nextSuit(); });
@@ -440,11 +441,17 @@ let sdt = 0, owe = 0;   // เวลาเฟรมแบบเฉลี่ย �
 // กลับขึ้น 60: ตอนล็อก 30 รอจังหวะที่ไม่ได้สู้ ลองปล่อย 60 ราวสามวินาทีแล้วดูความลื่นจริง ไม่ไหวก็ถอยกลับ ลองไม่เกินสามครั้ง
 const up = { t: 5, n: 0, on: 0, pr: 0 }, climb = dt => { if (up.on) { if ((up.on += dt) > 14) { up.on = 0; up.n = 0; note(); } return; } if (TOUCH || cap !== 30 || setM && setM.S.fps !== 'auto' || up.n > 2 || show.on || paused || (up.t -= dt) > 0 || foes.fight > .25) return; up.pr = pr; up.on = .01; if ((!setM || setM.S.q === 'auto') && pr > 1.4) { pr = 1.4; fit(); } pace(60); };
 let cap = TOUCH ? 30 : 60; const pace = c => { cap = c; frames = 0; slow = 0; sdt = 0; owe = 0; }, lim = () => cap === 30 ? .038 : .0235, note = () => TEST || speed.save({ pr, tier, cap });
+// รูปทรงพอดีกับขนาดที่เห็นบนจอ (open-lod.js)
+const lod = createLod();
+// ม่านยังปิดอยู่: สร้างบอส ชุดในช่องลัด และให้การ์ดจอเห็นของทุกชิ้นก่อน ม่านเปิดแล้วจึงไม่ค้าง
+const settle = async () => { const nap = () => new Promise(r => setTimeout(r, 16)); try { foes.clear(); deepF?.arrive(); await nap(); autoSlots(true); const sea = !!abyss.in; for (const k of slots(sea)) if (k) { if (!gpic[k]) { pics([k]); await nap(); } for (let i = 0; i < DN.length; i++) { gear.prep(k, i); await nap(); } } crowd?.scan(); lod.scan(scene); await baked(null, 6000);
+    const L = [], root = sea ? abyss.root : lands.root; root?.traverse(o => { if (o.visible && o.frustumCulled) { o.frustumCulled = false; L.push(o); } }); R.setScissorTest(true); R.setScissor(0, 0, 4, 4); try { R.render(scene, cam); } finally { R.setScissorTest(false); for (const o of L) o.frustumCulled = true; } } catch (e) { console.warn('เตรียมฉาก', e); } for (let i = 0; i < 6; i++) await new Promise(r => { const t = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(t); r(); }); }); };
+abyss.warm = settle; lands.warm = settle;
 let stillK = '', herd = ''; const bigM = $('#big');
 function loop(t) { requestAnimationFrame(loop); if (window.OPEN?.hold) return; /* ล็อกจังหวะ: ข้ามรอบจอที่ยังไม่ถึงเวลา ทุกภาพจึงห่างเท่ากัน */ if (cap && t - prev < 1000 / cap - 4) return; /* หน้าปกบังฉากอยู่ หรือหยุดเกมไว้: ไม่ต้องวาดซ้ำ เครื่องได้พัก */ if (!on && !show.on) { prev = t; return; } if (paused) { prev = t; const k = R.domElement.width + 'x' + R.domElement.height; if (k === stillK) return; stillK = k; cull(cam); R.render(scene, cam); return; } stillK = ''; const raw = (t - prev) / 1000, dt = clamp(raw, .004, .066); prev = t; /* ภาพสะดุด: ทิ้งเวลาที่หายไป ไม่เร่งชดเชย ตัวจึงไม่พุ่ง */ if (!sdt) sdt = min(dt, .036); else if (raw > .1) owe = 0; else { const d = min(dt, sdt * 1.5 + .002); sdt += (d - sdt) * .12; owe = clamp(owe + d - sdt, -.03, .03); } const pay = raw > .1 ? 0 : clamp(owe * .08, -.002, .002), ds = max(.004, sdt + pay); owe -= pay; const dt1 = on ? fx.time(ds) : ds; if (titan?.mode === 'cine') { if (!paused) { titan.tick(ds); titan.cine(ds); } if (titan.mode === 'cine') { titan.render(); return; } }
   { const n = Math.ceil(dt1 / .05) || 1; for (let i = 0; i < n; i++) step(dt1 / n); } // เครื่องช้าก็ยังวิ่งเร็วเท่าเดิม ไม่กลายเป็นภาพช้า
   // เงาอัปเดตเฟรมเว้นเฟรมเมื่อเครื่องเริ่มหนัก ตาแทบมองไม่ออก แต่เบาลงมาก
-  R.shadowMap.autoUpdate = !(tier >= 1 && lead.v < 5 && !lead.air && (sn ^= 1)); { const k = (abyss.in?.k || '') + (lands.in?.k || ''); if (k !== herd) { herd = k; crowd?.scan(); } } /* แผนที่เต็มจอบังฉาก: เกมเดินต่อแต่ไม่ต้องวาด */ seaM.tick(dt); if (bigM.hidden && !seaM.open) { if (!show.on) reflect(); cull(cam); R.render(scene, cam); } if (on && raw < .1) climb(raw);
+  R.shadowMap.autoUpdate = !(tier >= 1 && lead.v < 5 && !lead.air && (sn ^= 1)); { const k = (abyss.in?.k || '') + (lands.in?.k || ''); if (k !== herd) { herd = k; crowd?.scan(); } } lod.tick(dt, scene); /* แผนที่เต็มจอบังฉาก: เกมเดินต่อแต่ไม่ต้องวาด */ seaM.tick(dt); if (bigM.hidden && !seaM.open) { if (!show.on) reflect(); cull(cam); R.render(scene, cam); } if (on && raw < .1) climb(raw);
   if (on && (sT += dt) > 4) { sT = 0; keep(); }
   // เครื่องช้า: ลดความละเอียดทีละนิดจนลื่น
   if (on && raw < .1) { slow += (dt - slow) * .02; /* ปรับตอนยืนนิ่งและไม่ได้สู้ ถ้ารอนานเกินราว 12 วินาทีค่อยปรับเลย */ if (++frames > 150 && (up.on || frames > 500 || lead.v < .5 && !lead.air && !foes.tgt)) { frames = 60; if (slow > (up.on ? .0185 : lim())) { slower(); note(); } } } }
@@ -454,7 +461,7 @@ let sT = 0, spot = null; const okAt = (x, z) => { const h = groundY(x, z); retur
 const keep = () => { if (!on || show.on) return; const p = P(lead); if (p.x > -400 && !lead.air && !lead.ride && !(lead.dp > .1) && !(lead.sw > .2) && abs(p.y - groundY(p.x, p.z)) < (gear.id ? 3 : 1) && !(p.y < ceilY(p.x, p.z) && lidY(p.x, p.z) > -1e8) && okAt(p.x, p.z)) spot = [+p.x.toFixed(1), +p.z.toFixed(1), +lead.yaw.toFixed(2)]; if (spot) play.save.at = spot; play.save.who = Object.keys(byK).find(k => byK[k] === lead); play.store(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); }); addEventListener('pagehide', keep);
 const back = () => { const s = play.save, w = byK[s.who]; if (w && w !== lead) pickLead(w); const q = s.at; if (!Array.isArray(q) || !okAt(q[0], q[1])) return; spot = q; const [x, z, a] = q; let n = 0; for (const d of DN) { const p = P(d), o = d === lead ? [0, 0] : [[-2.2, 1.4], [1.9, 1.6]][n++]; p.x = x + o[0]; p.z = z + o[1]; d.y = p.y = groundY(p.x, p.z); d.yaw = d.wyaw = a; d.px = p.x; d.pz = p.z; } trail.length = 0; trail.push([x, z]); view.yaw = a + PI; view.by = P(lead).y; view.f.set(x, P(lead).y + 1.35, z); };
-await LP.step(.85, 'กำลังจัดแสงและเงา'); fit(); moveOne(lead, .02); portraits(); fit(); for (const d of DN) { d.y = groundY(P(d).x, P(d).z); d.yaw = d.wyaw = PI; } view.yaw = 0; view.f.set(0, groundY(0, 0) + 1.35, 0); back(); for (let i = 0; i < 30; i++) step(1 / 30); garage(); gear.load(has); garage(); guns.prime(); lit(scene); await foes.prep(k => LP.step(.86 + .04 * k, 'กำลังปลุกสัตว์ร้าย')); { noTiny(scene, .16); const gs = new Set(); scene.traverse(o => { if (o.isMesh && o.castShadow && !Array.isArray(o.material) && !(o.material.alphaTest > 0)) gs.add(o.geometry); }); let t = performance.now(); for (const g of gs) { shade(g); if (performance.now() - t > 60) { await LP.step(.90); t = performance.now(); } } } { const a = spines(scene), b = crowds(scene); b.sun = sun; crowd = b; cull = c => { a(c); b(c); }; } await LP.step(.90); await baked((k, i) => { if (i % 8 === 0) return LP.step(.90 + .02 * k, 'กำลังเตรียมภาพให้การ์ดจอ'); }, 40000);
+lod.scan(scene); /* เธรดเบื้องหลังเริ่มทำชุดเบาไปพร้อมกับการโหลด */ await LP.step(.85, 'กำลังจัดแสงและเงา'); fit(); moveOne(lead, .02); portraits(); fit(); for (const d of DN) { d.y = groundY(P(d).x, P(d).z); d.yaw = d.wyaw = PI; } view.yaw = 0; view.f.set(0, groundY(0, 0) + 1.35, 0); back(); for (let i = 0; i < 30; i++) step(1 / 30); garage(); gear.load(has); garage(); guns.prime(); lit(scene); await foes.prep(k => LP.step(.86 + .04 * k, 'กำลังปลุกสัตว์ร้าย')); { noTiny(scene, .16); const gs = new Set(); scene.traverse(o => { if (o.isMesh && o.castShadow && !Array.isArray(o.material) && !(o.material.alphaTest > 0)) gs.add(o.geometry); }); let t = performance.now(); for (const g of gs) { shade(g); if (performance.now() - t > 60) { await LP.step(.90); t = performance.now(); } } } { const a = spines(scene), b = crowds(scene); b.sun = sun; crowd = b; cull = c => { a(c); b(c); }; } await LP.step(.90); await baked((k, i) => { if (i % 8 === 0) return LP.step(.90 + .02 * k, 'กำลังเตรียมภาพให้การ์ดจอ'); }, 40000);
 // เตรียมไอคอนและเกราะของช่องลัดตั้งแต่ตอนโหลด กดเริ่มแล้วเล่นได้ทันที
 await snd.early(() => LP.step(.92));
 // ทั้งชุดบก ชุดน้ำ และปืนพิเศษในช่องลัด เข้าเกม ดำน้ำ หรือสลับปืนแล้วไม่สะดุด
@@ -468,12 +475,12 @@ await snd.early(() => LP.step(.92));
 // ตั้งค่า: ถ้าผู้เล่นเลือกเอง ใช้ตามนั้น ไม่ปรับเองทีหลัง
 { const auto = { pr, tier, cap }, PR = min(devicePixelRatio, 2), setFps = v => pace(v === 'auto' ? auto.cap : v === 'max' ? 0 : +v), setQ = v => { const [r, t] = v === 'high' ? [PR, 0] : v === 'mid' ? [min(PR, 1.5), 1] : v === 'low' ? [1, 2] : [auto.pr, auto.tier]; pr = r; ease(t); pr = r; frames = 0; slow = 0; fit(); };
   setM = createSet({ save: play.save, store: play.store, snd, view, setFps, setQ, onOpen: v => { paused = v && on; if (!v) { sdt = 0; owe = 0; } } }); if (setM.S.fps !== 'auto') setFps(setM.S.fps); if (setM.S.q !== 'auto') setQ(setM.S.q); $('#cog').onclick = $('#setb').onclick = () => setM.show(true); }
-requestAnimationFrame(loop);
+requestAnimationFrame(loop); lod.scan(scene);
 $('#go').disabled = false; { const had = find.finds.some(find.done) || play.save.at; $('#go').textContent = had ? 'เล่นต่อ' : 'เริ่มเกม'; LP.done(); $('#setb').disabled = false; } // มือถือ Android: เต็มจอ ซ่อนแถบเบราว์เซอร์ (iPhone ไม่มีคำสั่งนี้ ใช้ไอคอนหน้าโฮมแทน) สลับแอปแล้วกลับมา แตะครั้งแรกเต็มจออีกที
 const full = () => { /* เกมอยู่ในกรอบแนวนอน: ขอเต็มจอที่หน้านอก แล้วล็อกจอแนวนอนให้เครื่องเอง */ const D = top.document, h = D.documentElement, turn = () => { try { top.screen.orientation?.lock?.('landscape').catch(() => {}); } catch {} }; if (!matchMedia('(pointer:coarse)').matches) return; if (h.requestFullscreen && !D.fullscreenElement && !matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches) h.requestFullscreen({ navigationUI: 'hide' }).then(turn).catch(() => {}); else turn(); };
 let away = false; document.addEventListener('visibilitychange', () => { if (document.hidden) away = on; }); addEventListener('pointerup', () => { if (away) { away = false; full(); } }, true);
 $('#go').onclick = () => { window.COVM?.end(); full(); on = true; navigator.storage?.persist?.().catch(() => {}); const cont = !!play.save.at; zoneK = ''; if (!TEST && !cont) intro(); if (!find.num('home')) toast('ตามลำแสงไปหาชิ้นส่วนที่กะพริบอยู่', 5); $('#load').classList.add('off'); };
-if (location.hostname === 'localhost') window.OPEN = { fx, get crowd() { return crowd; }, cull: () => cull(cam), get titan() { return titan; }, up, sub, route, steer: () => steer(), get vita() { return vita; }, lands, craft, hunt, leap, STUDIO, sun, hemi, get deepF() { return deepF; }, arms, guns, foes, abyss, beacon, round, keep, ease: n => ease(n), audio, tracks, deepS, cave, scn, warp, intro, reflect, scene, gear, showGear, has, hold: false, dinoAt, cam, play, find, wild, get dye() { return dyeM; }, doAct, F, showBook, get wet() { return isWet; }, set down(v) { holdDn = v; }, set upp(v) { holdUp = v; }, DN, byK, view, step, show, openShow, closeShow, draw: () => { if (!show.on) reflect(); crowd?.scan(); cull(cam); R.render(scene, cam); }, R, cam, scene, isle, P, jump, pickLead, keys, stick, snd, groundY, get lead() { return lead; }, get on() { return on; }, get pr() { return pr; }, get cap() { return cap; }, pace: c => pace(c), get tier() { return tier; }, get slow() { return slow; }, put(x, z, a = 0) { DN.forEach((d, i) => { const p = P(d); p.x = x + [0, -2.2, 1.9][i]; p.z = z + [0, 1.4, 1.6][i]; d.y = max(groundY(p.x, p.z), -d.fl); d.v = 0; d.air = false; d.ride = null; d.dep = d.dp = 0; d.oy = undefined; d.px = p.x; d.pz = p.z; d.yaw = d.wyaw = a; }); trail.length = 0; trail.push([P(lead).x, P(lead).z]); view.yaw = a + PI; view.f.set(P(lead).x, lead.y + 1.35, P(lead).z); } };
+if (location.hostname === 'localhost') window.OPEN = { fx, lod, settle, get crowd() { return crowd; }, cull: () => cull(cam), get titan() { return titan; }, up, sub, route, steer: () => steer(), get vita() { return vita; }, lands, craft, hunt, leap, STUDIO, sun, hemi, get deepF() { return deepF; }, arms, guns, foes, abyss, beacon, round, keep, ease: n => ease(n), audio, tracks, deepS, cave, scn, warp, intro, reflect, scene, gear, showGear, has, hold: false, dinoAt, cam, play, find, wild, get dye() { return dyeM; }, doAct, F, showBook, get wet() { return isWet; }, set down(v) { holdDn = v; }, set upp(v) { holdUp = v; }, DN, byK, view, step, show, openShow, closeShow, draw: () => { if (!show.on) reflect(); crowd?.scan(); cull(cam); R.render(scene, cam); }, R, cam, scene, isle, P, jump, pickLead, keys, stick, snd, groundY, get lead() { return lead; }, get on() { return on; }, get pr() { return pr; }, get cap() { return cap; }, pace: c => pace(c), get tier() { return tier; }, get slow() { return slow; }, put(x, z, a = 0) { DN.forEach((d, i) => { const p = P(d); p.x = x + [0, -2.2, 1.9][i]; p.z = z + [0, 1.4, 1.6][i]; d.y = max(groundY(p.x, p.z), -d.fl); d.v = 0; d.air = false; d.ride = null; d.dep = d.dp = 0; d.oy = undefined; d.px = p.x; d.pz = p.z; d.yaw = d.wyaw = a; }); trail.length = 0; trail.push([P(lead).x, P(lead).z]); view.yaw = a + PI; view.f.set(P(lead).x, lead.y + 1.35, P(lead).z); } };
 
 // มีรุ่นใหม่: เตือนให้แตะโหลด เซฟไว้ก่อนเสมอ ยังไม่เริ่มเล่นก็โหลดให้เลย
 { const V0 = new URL(import.meta.url).searchParams.get('v'); let busyV = 0; const look = async () => { if (!V0 || busyV || document.hidden) return; busyV = 1; try { const h = await fetch(location.pathname, { cache: 'no-store' }).then(r => r.ok ? r.text() : ''), v = h.match(/open\.js\?v=(\d+)/)?.[1]; if (v && +v > +V0) { if (!on) { location.reload(); return; } if (!$('#newv')) { const b = document.createElement('button'); b.id = 'newv'; b.textContent = 'มีรุ่นใหม่ แตะเพื่ออัปเดต'; b.onclick = () => { try { keep(); } catch {} location.reload(); }; document.body.append(b); } } } catch {} busyV = 0; }; if (!new URLSearchParams(location.search).has('test')) { setInterval(look, 45000); document.addEventListener('visibilitychange', look); } window.OPEN && (window.OPEN.lookNew = look); }

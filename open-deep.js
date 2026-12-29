@@ -1,9 +1,9 @@
 // ศัตรูและบอสในทะเลลึก: ปลาตะเกียงนักล่ามาเป็นกลุ่ม และสัตว์ยักษ์ประจำทะเลที่ตื่นมาสู้ (ไม่มีเสียงคำรามใต้น้ำ)
 import { rage as rageK, HP as HPK } from './open-rules.js?v=1798557079';
 import * as THREE from 'three';
-import { groundY } from './open-world.js?v=1798557079';
+import { groundY } from './open-world.js?v=1798568456';
 import { createSea } from './sea-swim.js?v=1798475539';
-import { armSea } from './open-fang.js?v=1798557079';
+import { armSea } from './open-fang.js?v=1798568456';
 import { createSeaLoot } from './open-loot.js?v=1798558726';
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // บอสประจำทะเล: ตัวไหนในฉาก ชื่อ พลัง ความเร็ว ความอ้วน สีลูกพลัง (ทะเลกระเบนไม่มีบอส ไว้ว่ายเล่น)
@@ -50,6 +50,8 @@ export function createDeep({ abyss, bind, P, lead, DN, gear, guns, play, snd, fx
     // บอสทุกตัวที่ว่ายไปหาได้จากตรงนี้ (ตัวที่ล้มแล้วและยังไม่กลับมาไม่นับ)
     bosses() { const A = abyss.in; if (!A) return []; const o = []; for (const k in BOSS) { const Q = abyss.BUILT[k]; if (!Q || k !== A.k && !(A.ring && Q.S.ring)) continue; const c = k === cur?.k, b = c ? B : null; if (c ? !b?.on || b.st === 'beat' : rest[k] > 0) continue; const p = c ? b.s.p : Q.F.beasts[BOSS[k].i].s.p; o.push({ k, x: p.x, y: p.y, z: p.z, hot: c && b.alive, cur: c }); } return o; },
     marks() { return list.filter(f => f.on && (f.alive || f.boss)).map(f => ({ k: f.boss ? 's' : 'r', x: f.s.p.x, z: f.s.p.z, hot: f.alive })); },
+    // สร้างบอสและฝูงให้เสร็จตั้งแต่ม่านยังปิดอยู่
+    arrive() { const S = abyss.in; if (S !== cur) { if (cur) exit(); if (S) enter(S); } },
     tick(dt) { for (const k in rest) rest[k] -= dt; const S = abyss.in; if (S !== cur) { if (cur) exit(); if (S) enter(S); } if (!cur) { if (loot.items.length) loot.flush(); return false; } loot.tick(dt); if (B?.on && B.st === 'beat') dead(dt, P(lead())); T += dt; safeT -= dt; turn -= dt; const l = lead(), p = P(l), on = isOn() && gear.on && guns.ok() && !abyss.busy;
       if (push.lengthSq() > .01) { p.x += push.x * dt; p.z += push.z * dt; l.px = p.x; l.pz = p.z; push.multiplyScalar(exp(-dt * 3.4)); }
       if (!on) { if (B?.alive) calm(); return true; }

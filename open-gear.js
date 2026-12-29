@@ -2,7 +2,7 @@
 import { ELEM, SUIT_EL } from './open-rules.js?v=1798557079';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { groundY, MS as M0, U, nightAt, lit } from './open-world.js?v=1798557079';
+import { groundY, MS as M0, U, nightAt, lit } from './open-world.js?v=1798568456';
 // แสงสตูดิโอชุดเดียวกับห้องแต่งตัว เกราะสะท้อนภาพนี้ทุกที่ สีจึงเงาและสดเท่ากันทั้งในห้องและข้างนอก
 export const STUDIO = { t: null, L: new Set(), u: { value: new THREE.Vector4(.42, .66, 1.18, .8) } }; export function studio(GL) { const TAU = Math.PI * 2, { sin, cos } = Math; const s = new THREE.Scene(), a = (c, k, p, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(...z), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: 2 })); m.position.set(...p); m.lookAt(0, 1, 0); s.add(m); }; s.background = new THREE.Color('#141a1f'); for (let i = 0; i < 8; i++) { const q = (i + .5) / 8 * TAU; a('#f2f9ff', 7, [sin(q) * 9, 2.6, cos(q) * 9], [.42, 5.4]); } a('#ffffff', 9, [0, 9, 3], [9, 3.4]); a('#dcecff', 7, [-9, 4, 2], [2.2, 8]); a('#fff0dc', 6, [9, 4, 1], [2.0, 8]); a('#bfe0ff', 5, [0, 5, -10], [12, 1.6]); a('#ffffff', 3.4, [3, 2.4, 10], [1.2, 6]); a('#20282d', 1, [0, -6, 0], [30, 30]); const pm = new THREE.PMREMGenerator(GL); STUDIO.t = pm.fromScene(s, .025).texture; pm.dispose(); }
 // uAL: แสงฟุ้งรอบตัว แดดตรง ความสดของสี ความแรงแสงสะท้อน (ข้างนอกแสงฟุ้งแรงจนสีซีด จึงลดเฉพาะบนเกราะ ฉากไม่เปลี่ยน)

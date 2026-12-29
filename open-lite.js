@@ -20,6 +20,9 @@ const drain = () => { const g = todo.shift(); if (!g) { busy = false; return; } 
 // ชิ้นเล็ก (หิน ท่อน) ใช้ช่องหยาบกว่าได้ ถ้าลดได้ไม่ถึงหนึ่งในสี่ก็ใช้ของเดิม
 const len = g => g.index ? g.index.count : g.attributes.position?.count || 0, low = g => { const n = len(g), x = thin(g, n > 9000 ? 70 : 18); return x && x.count < n * .75 ? x : null; };
 export const shade = g => { if (g && len(g) > 1500 && !g.userData.sI) g.userData.sI = low(g); return g; };
+// ขอบเขตของตัวที่มีกระดูก: ของเดิมไล่คำนวณทุกจุด (เกราะชุดละแสนกว่าจุด) ทุกครั้งที่สร้างตัวใหม่ ภาพจึงสะดุด สุ่มราวหกร้อยจุดแล้วเผื่อไว้นิดเดียวก็พอ
+const sv = new THREE.Vector3(), sb = new THREE.Box3();
+THREE.SkinnedMesh.prototype.computeBoundingSphere = function () { const p = this.geometry.attributes.position, st = max(1, floor(p.count / 600)), S = this.boundingSphere ||= new THREE.Sphere(); sb.makeEmpty(); let r = 0; for (let i = 0; i < p.count; i += st) sb.expandByPoint(this.getVertexPosition(i, sv)); sb.getCenter(S.center); for (let i = 0; i < p.count; i += st) r = max(r, S.center.distanceToSquared(this.getVertexPosition(i, sv))); S.radius = Math.sqrt(r) * 1.1 + .02; };
 export function shadows() {
   const P = THREE.Object3D.prototype;
   P.onBeforeShadow = function (r, o, c, sc, g, m) { if (!g || len(g) <= 1500 || m.alphaTest > 0 || Array.isArray(o.material) || o.isPoints || o.isLine) return; const s = g.userData.sI; if (s === undefined) { g.userData.sI = 0; todo.push(g); if (!busy) { busy = true; later(drain); } return; } if (s) { g.userData.fI = g.index || 0; g.index = s; } };

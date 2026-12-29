@@ -1,6 +1,6 @@
 // ฝูงปลาแบบสมจริง: ลำตัวมีเกล็ด เหงือก ตา ครีบมีก้าน สะบัดตัวว่าย และแตกฝูงหลบเมื่อน้องเข้าใกล้
 import * as THREE from 'three';
-import { groundY } from './open-world.js?v=1798557079';
+import { groundY } from './open-world.js?v=1798568456';
 const { sin, cos, PI, min, max, hypot, atan2, exp } = Math, TAU = PI * 2;
 const PRO = [[0, .010], [.03, .034], [.08, .058], [.16, .083], [.27, .103], [.4, .112], [.54, .102], [.68, .078], [.82, .05], [.93, .037], [1, .04]];
 const prof = s => { let i = 0; while (i < PRO.length - 2 && s > PRO[i + 1][0]) i++; const [a, p] = PRO[i], [b, q] = PRO[i + 1], m0 = i ? (q - PRO[i - 1][1]) / (b - PRO[i - 1][0]) : (q - p) / (b - a), m1 = i < PRO.length - 2 ? (PRO[i + 2][1] - p) / (PRO[i + 2][0] - a) : (q - p) / (b - a), t = (s - a) / (b - a), h = b - a, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * p + (t3 - 2 * t2 + t) * h * m0 + (3 * t2 - 2 * t3) * q + (t3 - t2) * h * m1; };

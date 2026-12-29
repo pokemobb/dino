@@ -1,8 +1,8 @@
 // บอสประจำเกาะ: ราชาเพลิงทมิฬ ตัวที่ปั้นไว้เอง อยู่ในลานกว้าง เข้าใกล้แล้วคำรามท้าสู้ แพ้แล้วล้มตาย ผ่านไปสักพักตัวใหม่จึงกลับมาเฝ้าลาน
 import { rage as rageK, HP as HPK } from './open-rules.js?v=1798557079';
 import * as THREE from 'three';
-import { groundY, lit } from './open-world.js?v=1798557079';
-import { makeBrute } from './open-brood.js?v=1798557079';
+import { groundY, lit } from './open-world.js?v=1798568456';
+import { makeBrute } from './open-brood.js?v=1798568456';
 import { poseAct, spinMove } from './open-stance.js?v=1798469809';
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const ARENA = { x: 60, z: 31, r: 20 };
