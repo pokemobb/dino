@@ -39,9 +39,12 @@ export function createCraft({ save, store, snd, toast, guns, lands, hunting, go,
   fe.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) { sel = +b.dataset.s; snd.play('tick', { gain: .4 }); const y = fe.scrollTop; drawF(); fe.scrollTop = y; fe.querySelector(`[data-s="${sel}"]`)?.focus({ preventScroll: true }); return; } if (b.dataset.f !== undefined && e.detail === 0) make(); };
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x !== undefined) return me.show(0);
     if (b.dataset.home !== undefined) { me.show(0); back(); return; } if (b.dataset.go) { if (!ready(b.dataset.go)) return; me.show(0); go(b.dataset.go); } };
+  if (S.due) { for (const k in S.due) S.m[k] = (S.m[k] || 0) + max(0, S.due[k] || 0); delete S.due; store(); }
   const me = { S, ALL, go(k) { if (ready(k)) go(k); }, get open() { return !el.hidden; }, forge() { drawF(); fe.scrollTop = 0; }, mark, show(v) { if (v && el.hidden && snd.has?.('menuOpen')) snd.play('menuOpen', { gain: .7 }); if (v) { draw(); el.scrollTop = 0; } el.hidden = !v; },
     get kills() { return Object.values(S.kill).reduce((a, b) => a + b, 0); },
     // ชนะแล้วได้ชิ้นส่วนของตัวนั้น อวัยวะแตกได้เพิ่ม
-    loot(k, n) { S.m[k] = (S.m[k] || 0) + n; S.kill[k] = (S.kill[k] || 0) + 1; store(); const up = UP.find(u => lv(u.k) < MAX && have(u) >= cost(u.k)); setTimeout(() => toast(`ได้${ALL[k].mat[1]} ${n} ชิ้น` + (up ? ' อัปพลังได้แล้วในตู้เสื้อผ้า' : ''), 4.6), 2600); } };
+    // ของที่ตกอยู่ก้นทะเล จำไว้ก่อน ปิดเกมกลางคันก็ไม่หาย
+    mat(k, n, quiet, all) { S.m[k] = (S.m[k] || 0) + n; if (S.due && (S.due[k] -= n) <= 0) delete S.due[k]; store(); if (quiet || all) toast(`ได้${ALL[k].mat[1]} ${quiet ? n : all} ชิ้น`, 3.4); },
+    loot(k, n, due = 0) { if (due) (S.due ||= {})[k] = (S.due[k] || 0) + due; S.m[k] = (S.m[k] || 0) + n; S.kill[k] = (S.kill[k] || 0) + 1; store(); if (due) return; const up = UP.find(u => lv(u.k) < MAX && have(u) >= cost(u.k)); setTimeout(() => toast(`ได้${ALL[k].mat[1]} ${n} ชิ้น` + (up ? ' อัปพลังได้แล้วในตู้เสื้อผ้า' : ''), 4.6), 2600); } };
   return me;
 }
