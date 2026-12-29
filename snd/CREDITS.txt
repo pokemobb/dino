@@ -17,3 +17,9 @@ floraphonic, u_886nnea2gb, freesound_community, skilashu, soundreality, universf
 tommasomotteran, soundshelfstudio, benvibrant, ksjsbwuil, vadim_makes_sound
 เสียงเดิน ว่ายน้ำ บิน ฉาก และเสียงร้องสัตว์ (Pixabay เช่นกัน): alex_jauk, audiopapkin, bubu07audio, flutie8211, joentnt, solarmusic, lyocrypt, soumages, yodguard,
 phoenix_connection_brazil และผู้ทำท่านอื่นบน Pixabay
+
+เสียงหุ่นรวมร่าง (snd/titan.bin) และดนตรีหุ่น (snd/titan-mus.m4a) จาก Pixabay ใช้ตาม Pixabay Content License ตัดและปรับแต่งแล้ว
+เอฟเฟกต์ gregorquendel 175727, universfield 487887, bryansantosbreton 184273, voicebosch 182841
+ดนตรีหุ่น alex-morgan "Anime Opening Emotional Journey" 573645
+เพิ่ม: tanweraman 350417, dragon-studio 515984 454251, freesound_community 53787 71902 90137, lenspulse 584627, soundshelfstudio 526191, vadim_makes_sound 566063, aberrantrealities 412050, yodguard 378668, universfield 567191
+เพลงหน้ารอโหลด iep "Anime Music" 650920 (Pixabay)
