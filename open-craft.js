@@ -39,7 +39,7 @@ export function createCraft({ save, store, snd, toast, guns, lands, hunting, go,
   fe.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) { sel = +b.dataset.s; snd.play('tick', { gain: .4 }); const y = fe.scrollTop; drawF(); fe.scrollTop = y; fe.querySelector(`[data-s="${sel}"]`)?.focus({ preventScroll: true }); return; } if (b.dataset.f !== undefined && e.detail === 0) make(); };
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x !== undefined) return me.show(0);
     if (b.dataset.home !== undefined) { me.show(0); back(); return; } if (b.dataset.go) { if (!ready(b.dataset.go)) return; me.show(0); go(b.dataset.go); } };
-  if (S.due) { for (const k in S.due) S.m[k] = (S.m[k] || 0) + max(0, S.due[k] || 0); delete S.due; store(); }
+  if (S.due) { for (const k in S.due) S.m[k] = (S.m[k] || 0) + Math.max(0, S.due[k] || 0); delete S.due; store(); }
   const me = { S, ALL, go(k) { if (ready(k)) go(k); }, get open() { return !el.hidden; }, forge() { drawF(); fe.scrollTop = 0; }, mark, show(v) { if (v && el.hidden && snd.has?.('menuOpen')) snd.play('menuOpen', { gain: .7 }); if (v) { draw(); el.scrollTop = 0; } el.hidden = !v; },
     get kills() { return Object.values(S.kill).reduce((a, b) => a + b, 0); },
     // ชนะแล้วได้ชิ้นส่วนของตัวนั้น อวัยวะแตกได้เพิ่ม
