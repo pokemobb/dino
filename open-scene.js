@@ -1,7 +1,7 @@
 // ฉากไซไฟของเกาะ: ยานยักษ์ตกริมหาด เกาะลอยฟ้ามีน้ำตก เห็ดยักษ์เรืองแสง คริสตัล ฐานสำรวจ ประตูดาว ภูเขาไฟระเบิด ฝนดาวตก และไททันเดินกลางทะเล
 import * as THREE from 'three';
-import { groundY, slope, M, U, NF, nightAt, lavaAt, coast, ZONES, VOL, POOL, MUSH, CRYS, SHIPW, ISLES, hole } from './open-world.js?v=1798475539';
-import { loft, box, cyl, tor, lat, ball, slab, tube, mk, paint, glow, mats, beam, readBin } from './open-gear.js?v=1798475539';
+import { groundY, slope, M, U, NF, nightAt, lavaAt, coast, ZONES, VOL, POOL, MUSH, CRYS, SHIPW, ISLES, hole } from './open-world.js?v=1798557079';
+import { loft, box, cyl, tor, lat, ball, slab, tube, mk, paint, glow, mats, beam, readBin } from './open-gear.js?v=1798557079';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, PI, floor } = Math, TAU = PI * 2, V3 = THREE.Vector3, sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }, R = (a = 0, b = 1) => a + (b - a) * Math.random();
 const N2 = 'float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}';
 

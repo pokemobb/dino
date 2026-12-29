@@ -1,7 +1,8 @@
 // ชุดเกราะพลังงาน: เปลือกโลหะแนบตัว (tex/fit.bin) + ชิ้นเด่นของแต่ละชุด (tex/kit.bin) บินได้ มีพลังเฉพาะตัว เปลี่ยนสีได้
+import { ELEM, SUIT_EL } from './open-rules.js?v=1798557079';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { groundY, MS as M0, U, nightAt, lit } from './open-world.js?v=1798475539';
+import { groundY, MS as M0, U, nightAt, lit } from './open-world.js?v=1798557079';
 // แสงสตูดิโอชุดเดียวกับห้องแต่งตัว เกราะสะท้อนภาพนี้ทุกที่ สีจึงเงาและสดเท่ากันทั้งในห้องและข้างนอก
 export const STUDIO = { t: null, L: new Set(), u: { value: new THREE.Vector4(.42, .66, 1.18, .8) } }; export function studio(GL) { const TAU = Math.PI * 2, { sin, cos } = Math; const s = new THREE.Scene(), a = (c, k, p, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(...z), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: 2 })); m.position.set(...p); m.lookAt(0, 1, 0); s.add(m); }; s.background = new THREE.Color('#141a1f'); for (let i = 0; i < 8; i++) { const q = (i + .5) / 8 * TAU; a('#f2f9ff', 7, [sin(q) * 9, 2.6, cos(q) * 9], [.42, 5.4]); } a('#ffffff', 9, [0, 9, 3], [9, 3.4]); a('#dcecff', 7, [-9, 4, 2], [2.2, 8]); a('#fff0dc', 6, [9, 4, 1], [2.0, 8]); a('#bfe0ff', 5, [0, 5, -10], [12, 1.6]); a('#ffffff', 3.4, [3, 2.4, 10], [1.2, 6]); a('#20282d', 1, [0, -6, 0], [30, 30]); const pm = new THREE.PMREMGenerator(GL); STUDIO.t = pm.fromScene(s, .025).texture; pm.dispose(); }
 // uAL: แสงฟุ้งรอบตัว แดดตรง ความสดของสี ความแรงแสงสะท้อน (ข้างนอกแสงฟุ้งแรงจนสีซีด จึงลดเฉพาะบนเกราะ ฉากไม่เปลี่ยน)
@@ -13,18 +14,19 @@ const { sin, cos, min, max, abs, hypot, atan2, exp, sign, PI } = Math, TAU = PI 
 // ชุดละโซน: kit ชิ้นเด่น, k ความเร็ว, fly วินาทีบิน, alt ความสูง, สี a หลัก b รอง m โลหะ c แสง, pt แบบแบ่งสี, dive ชุดดำน้ำ (sk ความเร็วในน้ำ)
 export const SETS = {
   home: { sty: 0, n: 'เกราะเพลิง', kit: 'a', re: 'c', pt: 0, act: 'beam', p: 'ยิง', w: 'ปืนใหญ่คู่ข้างตัว ยิงทุบหิน บินได้นาน', k: 1.4, fly: 10, alt: 30, up: 9, a: '#9c0f12', b: '#d29a2e', m: '#c9ced2', c: '#7fe6ff' },
-  pine: { sty: 1, n: 'เกราะสายฟ้า', kit: 'b', re: 't', pt: 1, act: 'dash', p: 'พุ่ง', w: 'ดาบยาวคู่ บูสเตอร์ใหญ่ พุ่งเร็วชนหินแตก', k: 1.7, fly: 5, alt: 18, up: 8, a: '#1a3f9c', b: '#d3d8dc', m: '#e0b23a', c: '#ffe45a' },
-  lake: { sty: 2, n: 'เกราะคลื่นสมุทร', kit: 'c', re: 'c', pt: 2, act: 'radar', p: 'เรดาร์', w: 'ท่อตอร์ปิโดกับจานเรดาร์ บอกจุดของที่ซ่อน', k: 1.35, fly: 4, alt: 14, up: 7, dive: 1, sk: 1.7, a: '#0c7488', b: '#e6e2d4', m: '#e07b2c', c: '#5affea' },
+  pine: { sty: 1, n: 'เกราะสายฟ้า', kit: 'b', re: 't', pt: 1, act: 'dash', p: 'พุ่ง', w: 'ดาบยาวคู่ บูสเตอร์ใหญ่ เคลื่อนที่เร็ว', k: 1.7, fly: 5, alt: 18, up: 8, a: '#1a3f9c', b: '#d3d8dc', m: '#e0b23a', c: '#ffe45a' },
+  lake: { sty: 2, n: 'เกราะคลื่นสมุทร', kit: 'c', re: 'c', pt: 2, act: 'radar', p: 'เรดาร์', w: 'ท่อตอร์ปิโดคู่กับจานเรดาร์', k: 1.35, fly: 4, alt: 14, up: 7, dive: 1, sk: 1.7, a: '#0c7488', b: '#e6e2d4', m: '#e07b2c', c: '#5affea' },
   fall: { sty: 1, n: 'เกราะเวหา', kit: 'd', re: 'h', pt: 3, act: 'laser', p: 'เลเซอร์', w: 'ปีกใหญ่ ปืนลำแสงคู่ กดบินครั้งเดียวลอยเหนือยอดไม้', k: 1.5, fly: 6, alt: 36, up: 11, cr: 1, a: '#e4e7e8', b: '#2158b8', m: '#c23127', c: '#63b4ff' },
-  fern: { sty: 2, n: 'เกราะเงา', kit: 'e', re: 't', pt: 4, act: 'hook', p: 'เชือก', w: 'โครงเปลือย ไรเฟิลลำยาว ยิงเชือกขึ้นที่สูง', k: 1.55, fly: 4, alt: 14, up: 7, glow: 1, a: '#15191b', b: '#2b4a35', m: '#6f7a78', c: '#7dff6a' },
+  fern: { sty: 2, n: 'เกราะเงา', kit: 'e', re: 't', pt: 4, act: 'hook', p: 'เชือก', w: 'โครงเปลือย ไรเฟิลลำยาว', k: 1.55, fly: 4, alt: 14, up: 7, glow: 1, a: '#15191b', b: '#2b4a35', m: '#6f7a78', c: '#7dff6a' },
   open: { sty: 0, n: 'เกราะลาวา', kit: 'f', re: 'h', pt: 5, act: 'fire', p: 'ไฟ', w: 'ปืนกลหมุนกับปล่องไฟ เดินลุยลาวาได้', k: 1.35, fly: 5, alt: 16, up: 8, lava: 1, a: '#c44a10', b: '#26262a', m: '#8d8a86', c: '#ff9a2e' },
   beach: { sty: 1, n: 'เกราะแรงโน้มถ่วง', kit: 'g', re: 'c', pt: 1, act: 'wave', p: 'คลื่น', w: 'โล่กลมคู่กับวงแหวนลอย วิ่งบนผิวน้ำได้', k: 1.5, fly: 8, alt: 22, up: 7, wtr: 1, a: '#54249c', b: '#c9c6d6', m: '#e2a93a', c: '#ff7ae0' },
-  cave: { sty: 0, n: 'เกราะไททัน', kit: 'h', re: 'h', pt: 2, act: 'slam', p: 'ทุบ', w: 'เกราะหนา ป้อมปืนเก้าลำกล้อง กระโดดทุบพื้น', k: 1.2, fly: 3, alt: 10, up: 6, titan: 1, a: '#b8862c', b: '#33302e', m: '#a9aeb2', c: '#ff8a2a' },
+  cave: { sty: 0, n: 'เกราะไททัน', kit: 'h', re: 'h', pt: 2, act: 'slam', p: 'ทุบ', w: 'เกราะหนา ป้อมปืนเก้าลำกล้อง', k: 1.2, fly: 3, alt: 10, up: 6, titan: 1, a: '#b8862c', b: '#33302e', m: '#a9aeb2', c: '#ff8a2a' },
   manta: { sty: 2, n: 'เกราะกระเบนราหู', kit: 's1', re: 'c', pt: 3, act: 'boost', p: 'เร่ง', w: 'ปีกกระเบนกว้าง ว่ายเร็วที่สุด', k: 1.25, fly: 3, alt: 9, up: 6, dive: 1, sk: 2.3, a: '#12304f', b: '#dfe8ea', m: '#9fb4bf', c: '#5ae0ff' },
-  shark: { sty: 1, n: 'เกราะฉลาม', kit: 's2', re: 't', pt: 1, act: 'ram', p: 'พุ่งชน', w: 'เลื่อยฟันฉลามคู่ พุ่งชนหินใต้น้ำแตก', k: 1.35, fly: 3, alt: 9, up: 6, dive: 1, sk: 2.0, a: '#4b5a66', b: '#e2581e', m: '#d6dadd', c: '#ffb03a' },
+  shark: { sty: 1, n: 'เกราะฉลาม', kit: 's2', re: 't', pt: 1, act: 'ram', p: 'พุ่งชน', w: 'เลื่อยฟันฉลามคู่', k: 1.35, fly: 3, alt: 9, up: 6, dive: 1, sk: 2.0, a: '#4b5a66', b: '#e2581e', m: '#d6dadd', c: '#ffb03a' },
   abyss: { sty: 0, n: 'เกราะนักดำน้ำลึก', kit: 's3', re: 'c', pt: 2, act: 'lamp', p: 'ไฟ', w: 'สว่านคู่กับไฟหน้าแรงสูง ส่องที่มืดลึก', k: 1.2, fly: 3, alt: 9, up: 6, dive: 1, sk: 1.7, glow: 1, a: '#b07a34', b: '#1d4038', m: '#d5c08a', c: '#fff0b0' },
-  jelly: { sty: 2, n: 'เกราะแมงกะพรุน', kit: 's4', re: 'h', pt: 4, act: 'shock', p: 'ช็อต', w: 'แขนหนวดกลหกเส้น ปล่อยไฟฟ้าไล่สัตว์ประหลาด', k: 1.3, fly: 4, alt: 12, up: 6, dive: 1, sk: 1.8, glow: 1, a: '#3a2a86', b: '#e9a8d8', m: '#c8d2ea', c: '#ff8af0' } };
+  jelly: { sty: 2, n: 'เกราะแมงกะพรุน', kit: 's4', re: 'h', pt: 4, act: 'shock', p: 'ช็อต', w: 'แขนหนวดกลหกเส้น', k: 1.3, fly: 4, alt: 12, up: 6, dive: 1, sk: 1.8, glow: 1, a: '#3a2a86', b: '#e9a8d8', m: '#c8d2ea', c: '#ff8af0' } };
 // สีให้เลือก: หลัก รอง โลหะ แสง (ช่องแรกคือสีเดิมของชุด)
+for (const k in SETS) SETS[k].w = 'ธาตุ' + ELEM[SUIT_EL[k]].n + ' · ' + SETS[k].w;
 export const SKINS = [null, ['#9c0f12', '#d29a2e', '#c9ced2', '#7fe6ff'], ['#c6ccd1', '#1f5fc4', '#e2e6e8', '#58c8ff'], ['#121416', '#1f8f4c', '#767f82', '#74ff7a'], ['#12337f', '#dba62f', '#d9dde0', '#ffe07a'], ['#e9ebec', '#c2171c', '#b9bfc4', '#ff5a4a'], ['#6a1f98', '#ef6fb0', '#d7cfe4', '#ff8af0'], ['#c8922b', '#5a3411', '#ead9a6', '#ffd66a'], ['#1c6b45', '#e4742a', '#cfd5d0', '#ffb45a'], ['#17181b', '#a50f16', '#8b9196', '#ff3a34'], ['#0e8796', '#f0e4c8', '#e07b2c', '#5affea'], ['#f0a51c', '#1b1d20', '#cfd3d6', '#fff07a']];
 // บทบาทแผ่น: อก ท้อง ข้าง หลัง สัน ไหล่ แขน ปลายแขน ขา ขาใน แข้ง เข่า เท้า หาง หางสลับ หงอน หมวก แก้ม ท้ายทอย เชิงกราน แผงคอ มือ
 const PAT = ['abaababaababaaabababaa', 'aabamababaambabmabaaab', 'abaabbababbmaaabaabmab', 'abaabambaabmaabbaabbaa', 'abaamaababamaaamababaa', 'abbabamabaambabbabamba'];
@@ -261,7 +263,7 @@ export function createGear({ scene, P, lead, DN, F, snd, play, fx, toast, view, 
       if (l.sw > .5 && !W && l.v > 4 && Math.random() < dt * 22) { rq.set(p.x - sin(l.yaw) * .9, 0, p.z - cos(l.yaw) * .9); fx.ripple(rq, 1.3); play.puff({ x: rq.x + R(-.5, .5), y: .1, z: rq.z + R(-.5, .5) }, 3, { c: '#eef9fb', up: 2.6, sp: 1.6, s: .22, g: -7, L: .7, o: .7 }); } if (l.flo > .5 && Math.random() < dt * 18) { fx.ripple({ x: p.x, y: 0, z: p.z }, 1.4); }
       { const k = l.air && l.airT > .3 || l.dash > 0 ? sm(3, 9, l.v) * .8 : 0; l.g.updateMatrixWorld(); RB.forEach((q, i) => { rq.set((i ? .3 : -.3), 1, -.6); l.g.localToWorld(rq); q.m.material.uniforms.uR.value = .06; q.tick(rq, S.c, W ? 0 : k, dt); }); }
       // แสงจากชุดส่องรอบตัว ไฟหน้าของชุดดำน้ำแรงเป็นพิเศษ
-      const L = lamp ? 1 : 0, ah = L ? 6 : 0, lv = max(n, W ? .55 : 0); G[1].set(p.x + sin(l.yaw) * ah, p.y + 1, p.z + cos(l.yaw) * ah, L ? 24 : S.glow ? 13 : 9.5); c.lerp(new THREE.Color('#ffffff'), L * .4); GC[1].set(c.r, c.g, c.b).multiplyScalar((L ? 2.6 : S.glow ? 1.35 : 1) * (L ? max(lv, .5) : lv)); },
+      const L = S.act === 'lamp' && W ? 1 : 0, ah = L ? 6 : 0, lv = max(n, W ? .55 : 0); G[1].set(p.x + sin(l.yaw) * ah, p.y + 1, p.z + cos(l.yaw) * ah, L ? 24 : S.glow ? 13 : 9.5); c.lerp(new THREE.Color('#ffffff'), L * .4); GC[1].set(c.r, c.g, c.b).multiplyScalar((L ? 2.6 : S.glow ? 1.35 : 1) * (L ? max(lv, .5) : lv)); },
     // รูปบนปุ่มเลือก
     // ปั้นชุดในช่องลัดไว้ก่อน ทีละตัว ตอนกดจะได้เปลี่ยนทันที
     prep(k, i) { armorGeo(DN[i], skin(k)); },

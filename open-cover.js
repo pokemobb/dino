@@ -6,7 +6,7 @@
   const fade = () => { clearInterval(id); id = setInterval(() => { const to = gone ? 0 : lvl(); v += Math.max(-.012, Math.min(.012, to - v)); a.volume = Math.max(0, Math.min(1, v)); if (Math.abs(to - v) < .001) { clearInterval(id); if (gone) { a.pause(); a.removeAttribute('src'); a.load(); } else if (!to) a.pause(); } }, 50); };
   const EV = ['pointerdown', 'pointerup', 'keydown'], off = () => EV.forEach(e => removeEventListener(e, tap, true));
   const go = () => { if (gone || mute || document.hidden) return; a.play().then(() => { if (gone) return a.pause(); on = true; off(); fade(); }).catch(() => {}); };
-  const tap = e => { if (!e.target.closest?.('#go,#hunt0')) go(); };
+  const tap = e => { if (!e.target.closest?.('#go')) go(); };
   EV.forEach(e => addEventListener(e, tap, true)); go();
   document.addEventListener('visibilitychange', () => { if (gone || !on) return; document.hidden ? a.pause() : go(); });
   window.COVM = { a, get on() { return on && !a.paused; }, get level() { return v; }, set(s, m) { S = s; mute = m; if (gone) return; if (on && a.paused && !m) go(); else fade(); }, end() { if (gone) return; gone = true; off(); fade(); } };

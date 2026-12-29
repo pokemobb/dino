@@ -6,7 +6,7 @@ import { createFah } from './fah.js?v=1798475539';
 import { createMover as triMover } from './open-tri-move.js?v=1798475539';
 import { createMover as fahMover } from './open-fah-move.js?v=1798469809';
 import { createRexMover } from './open-rex.js?v=1798469809';
-import { glue, weld } from './open-lite.js?v=1798450704';
+import { glue, weld } from './open-lite.js?v=1798557079';
 import { loadGuns, makeGun, gunMat } from './open-cannon.js?v=1798469809';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, PI } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => min(max(v, a), b), sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 

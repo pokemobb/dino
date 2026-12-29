@@ -1,5 +1,5 @@
 // เกาะไซไฟ: ฐานสำรวจ ป่าคริสตัล ทะเลสาบยักษ์ ผาดวงดาว ป่าเห็ดยักษ์ ทุ่งลาวา อ่าวยานตก
-import { slim } from './open-lite.js?v=1798450704';
+import { slim } from './open-lite.js?v=1798557079';
 import * as THREE from 'three';
 import { waterMaps, CAUSTIC, seabed, SEABED } from './open-water.js?v=1798450704';
 const WM = waterMaps(), SB = seabed();

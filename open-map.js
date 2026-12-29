@@ -1,11 +1,11 @@
 // หน้าแผนที่: ลูกโลกหมุนได้ หน้าเกาะกับหน้าแดนล่า มีหมุดรูปบอสทุกตัว แตะเพื่อดูแล้วเดินทางไปหา
-import { ARMS, PRIZE } from './open-arms.js?v=1798475539';
+import { ARMS, PRIZE } from './open-arms.js?v=1798557079';
 import { createGlobe } from './open-globe.js?v=1798469809';
 // ขยับชื่อโซนหลบหมุดบอส (หน่วยเมตร)
 const OFF = { home: [-10, 25], lake: [26, -14], beach: [-18, 4], open: [6, 16], fall: [-4, 8], cave: [0, -10], pine: [0, 0], fern: [0, 0] };
 // ภาพแดนล่ากว้างข้างละ 300 เมตร แต่ละแดนเลื่อนออกจากกลาง 44 เมตรให้มีทะเลบอสอยู่ตรงกลาง
 const HX = 300, OUT = 44, MID = { shark: [0, -36], abyss: [-33, 24], jelly: [33, 24] };
-export function createMapUI({ root, SIZE, HALF, ZONES, SEAS, LANDS, ALL, arena, kills, owned, find, tap, path, go, close, board, forge, me, ground }) {
+export function createMapUI({ root, SIZE, HALF, ZONES, SEAS, LANDS, ALL, arena, kills, owned, find, tap, path, go, close, board, me, ground }) {
   const wrap = root.querySelector('#mapw'), pins = root.querySelector('#pins'), list = root.querySelector('#bl'), card = root.querySelector('#bcard'), ttl = root.querySelector('#mtt'), hint = root.querySelector('header p'), seg = [...root.querySelectorAll('#gseg button')]; let sel = 'rex', gate = false, E = [], ready = false;
   const cx = LANDS.reduce((a, l) => a + l.x, 0) / LANDS.length, cz = LANDS.reduce((a, l) => a + l.z, 0) / LANDS.length;
   const mv = L => { const x = L.x - cx, z = L.z - cz, k = 1 + OUT / Math.hypot(x, z); return [x * k, z * k]; };
@@ -31,7 +31,7 @@ export function createMapUI({ root, SIZE, HALF, ZONES, SEAS, LANDS, ALL, arena, 
   root.addEventListener('click', e => { if (performance.now() - skip < 80) { e.stopPropagation(); e.preventDefault(); return; } const b = e.target.closest('[data-b],[data-go],[data-z]'); if (b) { e.stopPropagation(); if (b.dataset.b) { const q = B.find(q => q.id === b.dataset.b); return gate && b.closest('#pins') ? go(q.to, true) : pick(b.dataset.b, true); } if (b.dataset.z) { if (gate) go(b.dataset.z, true); return; } return go(B.find(q => q.id === b.dataset.go).to, false); }
     if (gate || !e.target.closest('#mapw')) return; const r = wrap.getBoundingClientRect(), p = globe.pick((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (!p) return; if (!p.side) { if (hypot(p.x, p.z) < HALF) tap(p.x, p.z); return; } const n = B.filter(b => b.side).map(b => [hypot(b.x() - p.x, b.z() - p.z), b.id]).sort((a, b) => a[0] - b[0])[0]; if (n[0] < 70) pick(n[1], true); });
   seg.forEach((b, i) => b.onclick = e => { e.stopPropagation(); globe.turn(i); });
-  root.querySelector('#hboard').onclick = board; root.querySelector('#mforge').onclick = forge; root.querySelector('#shut').onclick = close;
+  root.querySelector('#hboard').onclick = board; root.querySelector('#shut').onclick = close;
   return { globe, live() { const p = me(), y = pins.querySelector('.you'); if (y) { y.firstChild.style.transform = `rotate(${p.a}rad)`; if (!globe.moving) place(); } }, close() { globe.show(false); pd = null; }, open(g, live) { gate = !!g; root.classList.toggle('gate', gate); ttl.textContent = gate ? 'จะไปที่ไหน' : 'แผนที่โลก'; hint.textContent = gate ? 'ปัดเพื่อหมุน แตะชื่อเพื่อไป' : 'ปัดเพื่อหมุน แตะพื้นเพื่อวิ่งไป'; if (!ready) { ready = true; hunt.src = 'tex/globe-hunt.webp'; }
       globe.tex(0, (g2, N, S) => { const k = N / 2 / S; ground(g2, N / 2 - HALF * k, SIZE * k); const q = path(); if (q) { g2.strokeStyle = '#ffe3a6'; g2.lineWidth = 5; g2.lineCap = g2.lineJoin = 'round'; g2.setLineDash([11, 9]); g2.beginPath(); [[me().x, me().z], ...q].forEach((e, i) => g2[i ? 'lineTo' : 'moveTo'](N / 2 + e[0] * k, N / 2 + e[1] * k)); g2.stroke(); g2.setLineDash([]); } });
       const p = me(), hot = live(), H = [], add = (s, X, Z, h) => { E.push({ s, X, Z }); H.push(h); }; E = [];
