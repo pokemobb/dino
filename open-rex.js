@@ -7,7 +7,7 @@ export function createRexMover(rex) {
   const B = rex.bones, rp = rex.restPos, rs = rex.rest, limb = createLimber(4.8, .1), T = {}, C = {}; for (const k in B) { T[k] = [0, 0, 0]; C[k] = [0, 0, 0]; }
   let ph = 0, t = 0, gw = 0, run = 0, air = 0, sw = 0, puff = 0, bph = 0, blink = 2, bt = 9, joy = 0, jaw = 0; const sac = { t: 1, x: 0, y: 0, hx: 0, hy: 0 }, load = { L: 1, R: 1 };
   const H = new THREE.Vector3(), J = new THREE.Vector3(), D = new THREE.Vector3(), K = new THREE.Vector3(), P = new THREE.Vector3(), R = new THREE.Vector3(), QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), QC = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
-  const me = { limb, get ph() { return ph; }, mouth: 0, happy: 0, roar: -1, rw: .8, peek: 0, load,
+  const me = { limb, get ph() { return ph; }, mouth: 0, happy: 0, roar: -1, rw: .8, peek: 0, load, nod: -.16, nodK: 1,
     update(dt, { v = 0, w = 0, up = 0, swim = 0, yaw = 0, look = 0 } = {}) {
       dt = min(dt, .05); t += dt; const e = (a, b, r) => a + (b - a) * (1 - exp(-dt * r));
       gw = e(gw, v > .08 || abs(w) > .5 ? 1 : 0, 9); run = e(run, ease(1.5, 3.1, v), 7); air = e(air, up, 14); sw = e(sw, swim, 5); puff = e(puff, run, .5); joy = e(joy, me.happy, 6);
@@ -45,6 +45,8 @@ export function createRexMover(rex) {
       B.belly.scale.set(1 + .028 * br + .13 * inh - .03 * out, 1 + .017 * br + .07 * inh, 1 + .036 * br + .14 * inh); B.throat.scale.setScalar(1 + .03 * br + .1 * inh + .16 * out + .03 * trem * sin(t * 60));
       // หัวตั้งตรง ไม่พลิกตะแคง
       rex.group.updateMatrixWorld(true); { const g0 = rex.group.matrixWorld.elements, base = atan2(g0[1], g0[5]); for (const [b, p] of [[B.neck2, .5], [B.head, 1]]) { B.head.updateWorldMatrix(true, false); const m = B.head.matrixWorld.elements, q = atan2(m[1], m[5]) - base; if (abs(q) < 1.2) b.rotateZ((clamp(C.head[2], -.12, .12) - q) * p); } }
+      // หัวไม่เงย: เกินระดับที่ตั้งไว้เหลือแค่ราวหนึ่งในสิบ (คางของส้มลาดขึ้น หัวเอียงขึ้นนิดเดียวก็ดูเชิด) ยกเว้นจังหวะคำราม
+      { const k = me.nodK * (1 - .75 * max(inh, out)); if (k > .01) { B.head.updateWorldMatrix(true, false); const h = B.head.matrixWorld.elements, g = rex.group.matrixWorld.elements, n = Math.hypot(h[8], h[9], h[10]) * Math.hypot(g[4], g[5], g[6]), q = Math.asin(clamp((h[8] * g[4] + h[9] * g[5] + h[10] * g[6]) / n, -1, 1)), x = max(0, q - me.nod + .7 * clamp(g[9] / Math.hypot(g[8], g[9], g[10]), -.2, .25)) * .88 * k; me.tilt = q - x; B.neck2.rotateX(x * .35); B.head.rotateX(x * .65); } }
       // ขา: เท้าอยู่กับพื้น ตัวขยับอยู่เหนือเท้า
       const wg = 1 - sw; if (wg > .01) for (const [s, L] of [[1, 'L'], [-1, 'R']]) {
         const u = ((ph / (2 * PI) + (s > 0 ? 0 : .5)) % 1 + 1) % 1, AA = min(A, max(g, .1) / 1.1 * .3 + .04); let z, lift, p; const A1 = v > 1 ? A : min(A, AA);
