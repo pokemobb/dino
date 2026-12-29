@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { fuse } from './open-lite.js?v=1798557079';
 import { groundY, zoneAt, M, hole, HOUSE as H, SLIDE, SHROOMS, ISLES, U, lidY, NF } from './open-world.js?v=1798557079';
 import { createFish } from './open-fish.js?v=1798557079';
-import { core, lat, glow, mats } from './open-gear.js?v=1798557079';
+import { core, lat, glow, mats } from './open-gear.js?v=1798563201';
 const { sin, cos, min, max, abs, hypot, atan2, PI, exp, floor, sqrt } = Math, TAU = PI * 2, V3 = THREE.Vector3, clamp = (v, a, b) => min(max(v, a), b), ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 /* ---------- พื้นยกสูง: ทางเวียนรอบต้นไม้กับลานบนบ้าน ---------- */
