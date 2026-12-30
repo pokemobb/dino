@@ -1,6 +1,6 @@
 // โลกกลม: ถึงสุดทะเลแล้ววนไปโผล่อีกฝั่ง หันทิศเดิม มีหมอกทะเล เมฆ หรือน้ำขุ่นบังรอยต่อ
 import * as THREE from 'three';
-import { seaR, nightAt, groundY } from './open-world.js?v=1798603110';
+import { seaR, nightAt, groundY } from './open-world.js?v=1798604091';
 const { min, max, hypot, exp } = Math, sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
 export function createRound({ scene }) {

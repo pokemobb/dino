@@ -1,7 +1,7 @@
 // สนามล่าสามแห่ง อยู่นอกเกาะ (x < -400) ต่อกันเป็นวงแหวน เดินถึงกันได้: ทะเลทรายกระดูก หุบเขาน้ำแข็ง หนองน้ำหมอก
 import { tip } from './open-ui.js?v=1798603110';
 import * as THREE from 'three';
-import { U, M as M0, lit, hole, LANDH, groundY } from './open-world.js?v=1798603110';
+import { U, M as M0, lit, hole, LANDH, groundY } from './open-world.js?v=1798604091';
 import { KINDS } from './open-kinds.js?v=1798469809';
 // ผิวแต่ละสนามใช้โค้ดคนละแบบ ต้องแยกกุญแจ ไม่ให้การ์ดจอหยิบผิดตัว
 let KK = ''; const M = (o, f = () => {}) => { const m = M0(o, f), k = KK + f.toString(); m.customProgramCacheKey = () => k; return m; };

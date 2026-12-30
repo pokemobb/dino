@@ -1,13 +1,13 @@
 // รอยเท้าและรอยยานบนทรายกับพื้นดิน: เป็นหลุมนูนต่ำจริงที่รับแสงตามทิศแดด/แสงจันทร์ คูณลงบนสีพื้นเดิม แล้วค่อย ๆ เลือนหาย
 import * as THREE from 'three';
-import { groundY, slope, inCave } from './open-world.js?v=1798603110';
+import { groundY, slope, inCave } from './open-world.js?v=1798604091';
 const { sin, cos, min, max, abs, hypot, atan2, PI } = Math, V3 = THREE.Vector3, C = 128, K = 8;
 // ปลายนิ้วชี้ขึ้น [x, y, กว้าง, ยาว, เอียง] / 3 รอยเท้า ล้อรถลุย รางรถไฟ ท้องเรือ ลมเป่า
 const FEET = {
   r: [[0, .18, .2, .17, 0], [0, -.2, .1, .27, 0], [-.23, -.07, .09, .23, -.55], [.23, -.07, .09, .23, .55], [0, -.45, .035, .07, 0], [-.4, -.26, .035, .07, -.6], [.4, -.26, .035, .07, .6]],
   t: [[0, .08, .33, .32, 0], [-.23, -.27, .1, .11, -.35], [0, -.34, .11, .12, 0], [.23, -.27, .1, .11, .35]],
   f: [[0, .22, .1, .12, 0], [.03, -.12, .055, .32, 0], [-.17, -.02, .05, .24, -.45], [.2, .02, .045, .18, .5], [.03, -.45, .025, .06, 0], [-.3, -.24, .022, .05, -.5]] };
-const SIZE = { r: .92, t: .62, f: .46 }, CELL = { r: 0, t: 1, f: 2, tyre: 3, rail: 4, hull: 5, wash: 6 };
+const SIZE = { r: 1.02, t: .72, f: .54 }, CELL = { r: 0, t: 1, f: 2, tyre: 3, rail: 4, hull: 5, wash: 6 };
 function atlas() {
   const H = new Float32Array(C * K * C).fill(0), c = document.createElement('canvas'); c.width = c.height = C; const g = c.getContext('2d', { willReadFrequently: true });
   const soft = (L, k, b) => { g.filter = 'none'; g.fillStyle = '#000'; g.fillRect(0, 0, C, C); g.filter = `blur(${b}px)`; g.fillStyle = '#fff'; for (const [x, y, a, w, r] of L) { g.beginPath(); g.ellipse((x * .80 + .5) * C, (y * .80 + .5) * C, a * .80 * C * k, w * .80 * C * k, r, 0, 7); g.fill(); } const d = g.getImageData(0, 0, C, C).data, o = new Float32Array(C * C); for (let i = 0; i < o.length; i++) o[i] = d[i * 4] / 255; return o; };
@@ -24,8 +24,8 @@ export function createTracks({ onStep, scene, DN, P, F, gear, play, sun }) {
   const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, toneMapped: false,
     vertexShader: 'attribute vec4 aI; uniform float uN; varying vec3 vU; varying vec3 vX,vZ; varying float vA; void main(){ float a=uN-aI.x; vU=vec3(uv,aI.y); vX=normalize(instanceMatrix[0].xyz); vZ=normalize(instanceMatrix[2].xyz); vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.); vA=aI.z*step(.5,aI.w)*(1.-smoothstep(aI.w*.55,aI.w,a))*(1.-smoothstep(26.,44.,-p.z)); gl_Position=vA>.004?projectionMatrix*p:vec4(2.,2.,2.,1.); }',
     fragmentShader: `uniform sampler2D tH; uniform vec3 uL; varying vec3 vU,vX,vZ; varying float vA; float H(vec2 q){ q=clamp(q,vec2(.01),vec2(.99)); return (texture2D(tH,vec2((q.x+vU.z)/${K}.,q.y)).r-.6)*2.; }
-      void main(){ vec2 q=vU.xy; float e=1.6/${C}., h=H(q); vec2 d=vec2(H(q+vec2(e,0.))-H(q-vec2(e,0.)),H(q+vec2(0.,e))-H(q-vec2(0.,e))); vec3 up=normalize(cross(vZ,vX)), n=normalize(up+(vX*d.x+vZ*d.y)*1.5);
-        float r=clamp(max(dot(n,uL),0.)/max(dot(up,uL),.25),.35,1.7), s=mix(1.,r,.75)*(1.-.42*clamp(-h,0.,1.))*(1.+.10*clamp(h,0.,1.)); gl_FragColor=vec4(vec3(clamp(mix(1.,s,vA)*.5,0.,1.)),1.); }` });
+      void main(){ vec2 q=vU.xy; float e=1.6/${C}., h=H(q); vec2 d=vec2(H(q+vec2(e,0.))-H(q-vec2(e,0.)),H(q+vec2(0.,e))-H(q-vec2(0.,e))); vec3 up=normalize(cross(vZ,vX)), n=normalize(up+(vX*d.x+vZ*d.y)*2.1); /* ขอบหลุมด้านแดดบังแสงลงก้นหลุม จึงดูลึก */ vec2 ld=vec2(dot(uL,vX),dot(uL,vZ)); ld/=max(length(ld),.3); float hs=max(max(H(q+ld*.035),H(q+ld*.075)-.12),H(q+ld*.12)-.25), oc=smoothstep(.12,.75,hs-h);
+        float r=clamp(max(dot(n,uL),0.)/max(dot(up,uL),.25),.22,1.8), s=mix(1.,r,.62)*(1.-.30*clamp(-h,0.,1.))*(1.-.30*oc)*(1.+.16*clamp(h,0.,1.)); s=s<1.?.40+.60*s:min(s,1.45); gl_FragColor=vec4(vec3(clamp(mix(1.,s,vA)*.5,0.,1.)),1.); }` });
   const M = new THREE.InstancedMesh(geo, mat, N), O = new THREE.Object3D(), Y = new V3(0, 1, 0), n3 = new V3(), Q = new THREE.Quaternion(), v = new V3(), feet = {}, lanes = {}; M.frustumCulled = false; M.renderOrder = 1; scene.add(M); let i = 0, now = 1, live = 0, dust = 0;
   { O.scale.setScalar(0); O.updateMatrix(); for (let k = 0; k < N; k++) M.setMatrixAt(k, O.matrix); }
   // พื้นที่กดเป็นรอยได้: ไม่ใช่ใต้น้ำ บนสะพาน หรือหน้าผาหิน
@@ -38,7 +38,7 @@ export function createTracks({ onStep, scene, DN, P, F, gear, play, sun }) {
     giant(p, yaw, s = 3.2) { const q = soft(p.x, p.z, groundY(p.x, p.z)); if (q) stamp('r', p.x, p.z, yaw, s, s, q, 70, Math.random() < .5); },
     tick(dt) { now += dt; U.uN.value = now; U.uL.value.copy(sun()).normalize(); M.visible = live > now;
       for (const d of DN) { const s = feet[d.k] ||= bones(d).map(b => ({ b, x: 0, z: 0, v: 9, up: 0, px: 99, pz: 99, new: 1 })); if (d.seat || d.drive || d.air || d.sw > .3 || !d.g.visible) { for (const f of s) f.new = 1; continue; } const sc = d.s0 || 1;
-        s.forEach((f, j) => { v.setFromMatrixPosition(f.b.matrixWorld); if (f.new) { f.new = 0; f.x = v.x; f.z = v.z; f.v = 9; f.up = 1; return; } const sp = hypot(v.x - f.x, v.z - f.z) / max(dt, .004); f.x = v.x; f.z = v.z; f.v += (min(sp, 9) - f.v) * .6; const go = max(.7, d.v * .8), st = max(.38, d.v * .42); if (f.v > go) f.up = 1; if (!f.up || f.v > st) return; const h = groundY(v.x, v.z); if (abs(v.y - h) > .5) return; f.up = 0; if (now - (s.t || 0) > .09) { s.t = now; onStep?.(d, j, v.x, h, v.z); } if (hypot(v.x - f.px, v.z - f.pz) < .16) return; f.px = v.x; f.pz = v.z; const q = soft(v.x, v.z, v.y), k = d.k === 'r' ? .1 : .04; if (q) stamp(d.k, v.x + sin(d.yaw) * k, v.z + cos(d.yaw) * k, d.yaw, SIZE[d.k], SIZE[d.k], q, 48, j % 2); }); }
+        s.forEach((f, j) => { v.setFromMatrixPosition(f.b.matrixWorld); if (f.new) { f.new = 0; f.x = v.x; f.z = v.z; f.v = 9; f.up = 1; return; } const sp = hypot(v.x - f.x, v.z - f.z) / max(dt, .004); f.x = v.x; f.z = v.z; f.v += (min(sp, 9) - f.v) * .6; const go = max(.7, d.v * .8), st = max(.38, d.v * .42); if (f.v > go) f.up = 1; if (!f.up || f.v > st) return; const h = groundY(v.x, v.z); if (abs(v.y - h) > .5) return; f.up = 0; if (now - (s.t || 0) > .09) { s.t = now; onStep?.(d, j, v.x, h, v.z); } if (hypot(v.x - f.px, v.z - f.pz) < .16) return; f.px = v.x; f.pz = v.z; const q = soft(v.x, v.z, v.y) * (v.x < -400 || h < 2.6 ? 1.15 : .95) * min(1.12, .92 + d.v * .03), k = d.k === 'r' ? .1 : .04; if (q) stamp(d.k, v.x + sin(d.yaw) * k, v.z + cos(d.yaw) * k, d.yaw, SIZE[d.k], SIZE[d.k], q, 48, j % 2); }); }
     } };
   return me;
 }

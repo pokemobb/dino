@@ -1,6 +1,6 @@
 // แรงกระแทกของเกาะไดโน: เสียงคำรามซ้อนชั้น คลื่นลมพัดใบไม้ ฝุ่น ใบไม้ร่วง นกแตกฝูง น้ำกระจาย กล้องสะเทือน มือถือสั่น
 import * as THREE from 'three';
-import { groundY, U, MS as M } from './open-world.js?v=1798603110';
+import { groundY, U, MS as M } from './open-world.js?v=1798604091';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, tanh, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random(), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const SP = 30;   // ความเร็วคลื่นเสียงที่วิ่งผ่านป่า (เมตร/วินาที)
 export function createFx({ scene, isle, P, lead, snd, view, cam }) {
@@ -22,10 +22,10 @@ export function createFx({ scene, isle, P, lead, snd, view, cam }) {
       snd.VO.fahRoar = () => { const r = R(.97, 1.04); return peak(lay(1.8, [[B.big, 1, 2.05 * r], [B.long, .4, 2.2 * r, .02], [B.fJoy, .5, .85 * r], [boom(220, 95, .3), .4, 1]]).map(v => tanh(v * 1.8)), .9); };
       // แรปเตอร์ป่า: แหลมแตกพร่า มีลมหายใจ
       snd.VO.rapCry = () => { const r = R(.96, 1.05); return peak(lay(1.5, [[B.big, 1, 1.72 * r], [B.long, .55, 1.95 * r, .03], [B.deep, .3, 1.5 * r, .06]]).map((v, i) => tanh(v * 2.1) * (.82 + .18 * sin(i * .0125))), .92); };
-      snd.VO.khiaoGo = () => B.kGo.slice(); snd.VO.khiaoWin = () => B.kWin.slice(); snd.VO.fahHey = () => B.fHey.slice(); snd.VO.fahJoy = () => B.fJoy.slice(); snd.VO.somJoy = () => B.sJoy.slice(); snd.VO.stomp2 = () => peak(lay(1, [[B.stomp, 1, 1], [boom(120, 48, .4), .5, 1]]), .9); me.ready = true; }).catch(e => console.warn('open-snd', e)); }
+      snd.VO.khiaoGo = () => B.kGo.slice(); snd.VO.khiaoWin = () => B.kWin.slice(); snd.VO.fahHey = () => B.fHey.slice(); snd.VO.fahJoy = () => B.fJoy.slice(); snd.VO.somJoy = () => B.sJoy.slice(); /* ร้องตอนเจ็บ: เสียงเดิมของแต่ละตัว สั้น ต่ำลง และเสียงตกท้าย ไม่ใช่เสียงดีใจ */ const ouch = (b, r0, r1, L) => () => { const n = L * S0 | 0, o = new Float32Array(n), v = R(.95, 1.05); let q = S0 * .02; for (let i = 0; i < n; i++) { const t = i / n, j = q | 0; if (j + 1 >= b.length) break; o[i] = tanh((b[j] + (b[j + 1] - b[j]) * (q - j)) * 1.7) * min(1, i / (S0 * .008)) * (1 - t) ** 1.3; q += v * (r0 + (r1 - r0) * t); } return peak(o, .85); }; snd.VO.somOuch = ouch(B.sJoy, .92, .55, .5); snd.VO.khiaoOuch = ouch(B.kWin, .9, .58, .55); snd.VO.fahOuch = ouch(B.fHey, 1.12, .72, .38); snd.VO.stomp2 = () => peak(lay(1, [[B.stomp, 1, 1], [boom(120, 48, .4), .5, 1]]), .9); me.ready = true; }).catch(e => console.warn('open-snd', e)); }
 
   // ระหว่างรอไฟล์เสียงโหลด ใช้เสียงเดิมแทนไปก่อน
-  const FB = { somRoar: 'roar', khiaoRoar: 'bellow', fahRoar: 'roar', giantRoar: 'bellow', khiaoGo: 'snort', khiaoWin: 'snort', fahHey: 'chirp1', fahJoy: 'chirp1', somJoy: 'chirp1', stomp2: 'thud', rapCry: 'roar' }, say = (k, o) => snd.play(me.ready ? k : FB[k] || k, o);
+  const FB = { somRoar: 'roar', khiaoRoar: 'bellow', fahRoar: 'roar', giantRoar: 'bellow', khiaoGo: 'snort', khiaoWin: 'snort', fahHey: 'chirp1', fahJoy: 'chirp1', somJoy: 'chirp1', somOuch: 'snort', khiaoOuch: 'snort', fahOuch: 'chirp1', stomp2: 'thud', rapCry: 'roar' }, say = (k, o) => snd.play(me.ready ? k : FB[k] || k, o);
 
   /* ---------- ละอองนุ่ม ---------- */
   const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 15 * sqrt(i / 22), X = 32 + cos(a) * r, Y = 32 + sin(a) * r, h = q.createRadialGradient(X, Y, 0, X, Y, 15); h.addColorStop(0, 'rgba(255,255,255,.34)'); h.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = h; q.fillRect(0, 0, 64, 64); } return new THREE.CanvasTexture(c); })();

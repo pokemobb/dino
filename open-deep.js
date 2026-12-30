@@ -1,7 +1,7 @@
 // ศัตรูและบอสในทะเลลึก: ปลาตะเกียงนักล่ามาเป็นกลุ่ม และสัตว์ยักษ์ประจำทะเลที่ตื่นมาสู้ (ไม่มีเสียงคำรามใต้น้ำ)
 import { rage as rageK, HP as HPK } from './open-rules.js?v=1798557079';
 import * as THREE from 'three';
-import { groundY } from './open-world.js?v=1798603110';
+import { groundY } from './open-world.js?v=1798604091';
 import { createSea } from './sea-swim.js?v=1798475539';
 import { armSea } from './open-fang.js?v=1798603110';
 import { createSeaLoot } from './open-loot.js?v=1798558726';

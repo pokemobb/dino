@@ -1,7 +1,7 @@
 // เกราะคลั่ง: ชิ้นเสริมที่กางออกมาสวมทับตอนโหมดคลั่ง (เขา หน้ากากตา หนามหลัง ใบมีดปีก กรงเล็บ ใบมีดหาง)
 // ทุกชิ้นเป็นเปลือกใหญ่ชิ้นเดียวต่อส่วน (หมวก หลัง สะโพก แข้ง หาง) ห่อจากผิวตัวจริง สีหลักสีเดียวต่อตัว ใช้วัสดุเดียวกับชุดเกราะ
 import * as THREE from 'three';
-import { armorM } from './open-gear.js?v=1798603110';
+import { armorM } from './open-gear.js?v=1798604091';
 const { sin, cos, min, max, abs, hypot, PI } = Math, V3 = THREE.Vector3, V = a => new V3(...a), lerp = (a, b, t) => a + (b - a) * t;
 const RED = 0, GUN = 1, STEEL = 2, DARK = 3, LIT = 4, GOLD = 6;
 export const MOUTH = { r: [.93, 1.58, 1.70], t: [1.20, 1.96, 1.49], f: [.65, 1.45, 1.38] };
