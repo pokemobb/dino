@@ -10,6 +10,7 @@ export const SUIT_EL = { base: 'none', home: 'fire', open: 'fire', lake: 'fire',
 export const FOE_EL = { rex: ['heavy', 'fire'], horn: ['volt', 'heavy'], anky: ['heavy', 'fire'], stego: ['fire', 'heavy'], spino: ['volt', 'fire'], carno: ['fire', 'volt'], ice: ['fire', 'volt'], shark: ['volt', 'heavy'], abyss: ['fire', 'volt'], jelly: ['heavy', 'fire'] };
 export const WEAK = 2, RESIST = .5;
 export const HP = 1.35;                                  // เลือดบอสชดเชยที่ยิงได้ไม่หยุด
+export const POWER = 1.2;                               // ตัวคูณความแรงปืนทุกกระบอก (ปืนชุด ปืนพิเศษ เพื่อนช่วยยิง)
 export const RAGE = { n: 2.05, an: 2.5, fury: 3.3 };     // ตัวคูณความแรงบอส: ปกติ โกรธ คลั่ง (เดิม 1.65 / 2 / 2.7)
 export const CAP = 88;                                   // โดนทีเดียวจากเลือดเต็มต้องไม่ล้ม
 export const HEAL = 30, DODGE = 5, LEECH = .25;          // เก็บแคปซูล / หลบสวย / ปืนกุหลาบดูดต่อลูก

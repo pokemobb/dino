@@ -1,5 +1,5 @@
 // บอสประจำเกาะ: ราชาเพลิงทมิฬ ตัวที่ปั้นไว้เอง อยู่ในลานกว้าง เข้าใกล้แล้วคำรามท้าสู้ แพ้แล้วล้มตาย ผ่านไปสักพักตัวใหม่จึงกลับมาเฝ้าลาน
-import { rage as rageK, HP as HPK } from './open-rules.js?v=1798611674';
+import { rage as rageK, HP as HPK } from './open-rules.js?v=1798616845';
 import * as THREE from 'three';
 import { groundY, lit } from './open-world.js?v=1798604091';
 import { makeBrute } from './open-brood.js?v=1798603110';

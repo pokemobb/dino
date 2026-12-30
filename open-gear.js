@@ -1,5 +1,5 @@
 // ชุดเกราะพลังงาน: เปลือกโลหะแนบตัว (tex/fit.bin) + ชิ้นเด่นของแต่ละชุด (tex/kit.bin) บินได้ มีพลังเฉพาะตัว เปลี่ยนสีได้
-import { ELEM, SUIT_EL } from './open-rules.js?v=1798611674';
+import { ELEM, SUIT_EL } from './open-rules.js?v=1798616845';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { groundY, MS as M0, U, nightAt, lit } from './open-world.js?v=1798604091';

@@ -1,7 +1,7 @@
 // อารมณ์การล่า: ตัวเลขความแรง ป้ายอวัยวะแตก ชื่อบอสตอนเปิดตัว สรุปผลตอนชนะ และการพุ่งหลบ
 import * as THREE from 'three';
 import { groundY } from './open-world.js?v=1798604091';
-import { ELEM, FOE_EL, DODGE } from './open-rules.js?v=1798611674';
+import { ELEM, FOE_EL, DODGE } from './open-rules.js?v=1798616845';
 const { sin, cos, min, max, hypot, exp, random, PI } = Math, V3 = THREE.Vector3;
 export function createHunt({ P, cam, lead, gear, guns, snd, fx, play, stick }) {
   const root = document.createElement('div'); root.id = 'hunt'; root.innerHTML = '<div id="hbig"><b></b><span></span></div><div id="htag"></div>'; document.body.append(root);
@@ -9,7 +9,7 @@ export function createHunt({ P, cam, lead, gear, guns, snd, fx, play, stick }) {
   const show = (p, n, hot) => { const c = N.find(c => c.t > .9) || N.reduce((a, b) => a.t > b.t ? a : b); c.t = 0; c.p.copy(p); c.ox = (random() - .5) * 46; c.hot = hot; c.e.textContent = Math.round(n); c.e.className = hot < 0 ? 'dim' : hot ? 'hot' : ''; if (hot < 0) c.hot = 0; };
   const me = { get buff() { return buff > 0 ? 1.25 : 1; },
     // รวมกระสุนถี่ ๆ เป็นตัวเลขเดียว อ่านง่าย ไม่รก
-    num(k, q, dm, hot) { let a = acc.get(k); if (!a) acc.set(k, a = { n: 0, t: 0, p: new V3() }); if (!a.n) a.t = .13; a.n += dm; a.hot = guns.el < 0 ? -1 : hot || guns.el > 0; a.p.set(q.x, q.y, q.z); },
+    num(k, q, dm, hot) { let a = acc.get(k); if (!a) acc.set(k, a = { n: 0, t: 0, p: new V3() }); /* ปืนกลนัดเล็ก: รวมเป็นเลขเดียวทุกหนึ่งในสามวินาที */ if (!a.n) a.t = .34; if (dm >= 22) a.t = min(a.t, .13); a.n += dm; a.hot = guns.el < 0 ? -1 : hot || guns.el > 0; a.p.set(q.x, q.y, q.z); },
     tag(s, c) { if (snd.has?.('bossSting') && /โกรธ|ล้มแล้ว|มึน/.test(s)) snd.play('bossSting', { gain: .62, rate: /โกรธ/.test(s) ? 1.1 : .9 }); tagB.textContent = s; tagB.style.color = c || '#ffd46a'; tagB.classList.remove('on'); void tagB.offsetWidth; tagB.classList.add('on'); tT = 1.7; },
     intro(n, w) { /* เปิดศึก: แตรยักษ์กับกลองใหญ่ */ if (snd.has?.('bossBraam')) { snd.play('bossBraam', { gain: .85 }); snd.duck?.(true); setTimeout(() => snd.duck?.(false), 1500); } big.className = 'on'; big.querySelector('b').textContent = n; big.querySelector('span').textContent = FOE_EL[w] ? 'แพ้ธาตุ' + ELEM[FOE_EL[w][0]].n : 'เริ่มการล่า'; bT = 3; T0 = T; broke = []; },
     part(n) { broke.push(n); me.tag(n + 'แตก!'); snd.play('boom_rail', { gain: .45, rate: 1.5 }); fx.hit?.(.09, .2); },

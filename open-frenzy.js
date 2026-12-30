@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import { groundY } from './open-world.js?v=1798604091';
 import { comboButton } from './titan-button.js';
-import { createHorn, HORN, MOUTH } from './open-horn.js?v=1798611674';
+import { createHorn, HORN, MOUTH } from './open-horn.js?v=1798616845';
 import { createTitanSnd } from './titan-snd.js';
-import { ARENA } from './open-boss.js?v=1798611674';
+import { ARENA } from './open-boss.js?v=1798616845';
 const { sin, cos, min, max, hypot, exp, atan2, abs, PI } = Math, V3 = THREE.Vector3, V = (...a) => new V3(...a);
 export const FZ = { fill: .33, time: 20, run: 1.3, swim: 1.3, rate: 1.25, pal: 1.5, dash: 23, cd: .42, inv: .42, wait: 7, chg: .42, beam: .62, joint: .05, cap: .30, hurt: .75 };
 export function createFrenzy({ scene, cam, DN, P, lead, stick, gear, guns, foes, hunt, snd, fx, play, arms = null, near, isOn, TS, pen = () => null, busy = () => false }) {
@@ -44,14 +44,14 @@ vec4 p=modelMatrix*vec4(transformed,1.); vec3 N=normalize(mat3(modelMatrix)*obje
   wrap(gear, 'pre', f => (dt, ...a) => { f(dt, ...a); if (on) for (const d of DN) if (d.fin) d.fin *= FZ.swim; });
   // ปีกกางและไอพ่นติดแม้อยู่บนพื้น ใช้ท่าลอยตัวเดิมบอกชุดเพียงชั่วขณะที่ชุดขยับ
   wrap(gear, 'tick', f => (dt, T) => { if (!on) return f(dt, T); /* วิ่งไวขึ้นแล้วไม่หลุดเขตจนบอสเลิกสู้ ถึงขอบแล้วไถลไปตามแนว */ { const e = pen(foe); if (e) for (const d of DN) { const p = P(d), x = p.x - e[0], z = p.z - e[1], m = hypot(x, z); if (m > e[2]) { p.x = d.px = e[0] + x / m * e[2]; p.z = d.pz = e[1] + z / m * e[2]; } } } const s = DN.map(d => [d.hv, d.hup, d.hj]); for (const d of DN) { d.hv = 1; d.hup = 1; d.hj = max(d.hj || 0, .55 + .45 * min(1, d.v / 6)); } f(dt, T); DN.forEach((d, i) => { [d.hv, d.hup, d.hj] = s[i]; }); const p = k * (.8 + .2 * sin(t * 9)); for (const d of DN) { const g = gear.suits[d.k]?.gl; if (g) { tc.copy(HOT).multiplyScalar(2.1); g.color.lerp(tc, .72 * p); } } });
-  wrap(guns, 'pre', f => dt => f(on ? dt * FZ.rate : dt));
+  wrap(guns, 'pre', f => dt => f(dt * (guns.spd = on ? FZ.rate : 1)));
   wrap(guns, 'drain', f => v => f(on ? v * FZ.hurt : v));
   wrap(hunt, 'num', f => (q, p, dm, hot) => { f(q, p, dm, hot); if (!q?.boss) return; if (!on) btn.add(dm / (q.K.hp * FZ.fill)); else dealt += dm / q.K.hp; });
   wrap(hunt, 'dodge', f => () => on ? dash() : f());
   wrap(hunt, 'pre', f => dt => { f(dt); burst(dt); });
   /* ---------- ปืนคลั่ง: สามกระบอกสามแบบ ยิงจากปากกระบอกใหม่จริง ๆ  dmg เทียบเท่าปืนชุดปกติต่อวินาที บวกนิดเดียว ---------- */
-  const GUN = { r: { k: 'nova', sc: 1.7, cad: .60, dmg: 36, v: 46, r: 2.8, kick: .22, home: .8, c: '#ff4a1e', sn: [0, [['gun_home', .8, .82], ['gun_mega', .3, 1.25]]] }, t: { k: 'trc', sc: 1.9, cad: .11, dmg: 6.8, v: 78, r: 1.1, kick: .05, sp: .022, c: '#4dff86', sn: [95, [['gun_open', .42, .92]]] }, f: { k: 'rail', sc: 1.8, cad: 1, dmg: 60, v: 150, r: 2, kick: .24, c: '#4fa8ff', sn: [0, [['gun_fern', .72, 1.08]]] } }; for (const k in GUN) Object.assign(GUN[k], { fz: 1, n0: 0, shots: 1 });
-  const armed = () => horn.k > .9 && !!HORN[gear.id], bst = new Map(), boost = K => { if (!K || K.fz) return K; let q = bst.get(K); if (!q) bst.set(K, q = { ...K, sc: (K.sc || 1) * 1.45, bs: 1 }); return q; };
+  const GUN = { r: { k: 'nova', mg: 1, sc: 1.15, cad: .1267, dmg: 8.2, v: 58, r: 2.4, kick: .06, sp: .022, home: .8, c: '#ff4a1e', sn: [0, [['fz9', .5, 1]]] }, t: { k: 'trc', sc: 1.9, cad: .1267, dmg: 7.8, v: 78, r: 1.1, kick: .05, sp: .022, c: '#4dff86', mg: 1, sn: [0, [['fz9', .5, 1]]] }, f: { k: 'rail', mg: 1, sc: 1.2, cad: .1267, dmg: 7.6, v: 110, r: 1.8, kick: .06, sp: .02, c: '#4fa8ff', sn: [0, [['fz9', .5, 1]]] } }; for (const k in GUN) Object.assign(GUN[k], { fz: 1, n0: 0, shots: 1 });
+  const armed = () => horn.k > .9 && !!HORN[gear.id], bst = new Map(), boost = K => { if (!K || K.fz) return K; let q = bst.get(K); if (!q) bst.set(K, q = { ...K, dmg: K.dmg * (K.mg ? 1.25 : 1), sc: (K.sc || 1) * 1.45, bs: 1 }); return q; };
   guns.over = (l, w) => !on ? null : arms?.cur ? boost(arms.cur) : armed() ? GUN[l.k] : boost(guns.GUNS[gear.id]);
   const mq = new THREE.Matrix4(); wrap(gear, 'muz', f => (l, i, top, o) => { const s = gear.suits[l.k]; if (!on || arms?.cur || !armed() || !s?.muz?.length) return f(l, i, top, o); const L = s.muz.filter(q => !q.top), q = (L.length ? L : s.muz)[i % (L.length || s.muz.length)], j = q.i - (s.K.bones.length - s.aim.length); if (j > 1 || j < 0) return f(l, i, top, o); const m = MOUTH[l.k]; return o.set(j ? -m[0] : m[0], m[1], m[2]).applyMatrix4(mq.multiplyMatrices(s.K.bones[q.i].matrixWorld, s.K.boneInverses[q.i])); });
   /* ---------- พุ่งหลบพร้อมกันทั้งสามตัว เหลื่อมกันนิดเดียว ---------- */
@@ -60,9 +60,9 @@ vec4 p=modelMatrix*vec4(transformed,1.); vec3 N=normalize(mat3(modelMatrix)*obje
       if (!q.x && !q.z) return; const g = min(1, (q.go += dt) / .05), x = p.x + q.x * g * dt, z = p.z + q.z * g * dt; if (wet(d) || abs(groundY(x, z) - groundY(p.x, p.z)) < .8 + 2.2 * hypot(x - p.x, z - p.z)) { p.x = x; p.z = z; if (wet(d)) { d.px = x; d.pz = z; } } const e = exp(-dt * 6.2); q.x *= e; q.z *= e; if (hypot(q.x, q.z) < .4) q.x = q.z = 0; }); }
   /* ---------- เริ่ม จบ ---------- */
   function begin() { const l = lead(), f = near(); if (on || !f || !isOn() || !gear.on || l.ride || l.lift || l.seat || busy()) return false; on = true; t = 0; left = FZ.time; foe = f; rdy = 0; ut = -1; fin = false; dealt = 0; hp0 = f.K.hp; LN.forEach((L, i) => { const d = DN[i >> 1]; for (const q of L) mid(d, q); });
-    TS?.music(16.94); snd.play('charge', { gain: .5, rate: 1.7 }); TS?.play('wing', .7, 1.1, .3); TS?.play('boom', .55, 1.1, .3); hunt.tag('โหมดคลั่ง!', '#ff7a4a'); fx.kick(.3); fx.buzz([25, 20, 45]);
+    TS?.level(.7); TS?.music(16.94); snd.play('charge', { gain: .5, rate: 1.7 }); TS?.play('wing', .7, 1.1, .3); TS?.play('boom', .55, 1.1, .3); hunt.tag('โหมดคลั่ง!', '#ff7a4a'); fx.kick(.3); fx.buzz([25, 20, 45]);
     for (const d of DN) { mid(d, a0); B.shell(a0, 3.4, '#ff6a30', .34, .8); B.glow(a0, 1.7, '#ff5a20', .3); B.sparks(a0, 26, '#ff9a5a', 9, { up: 3.2, L: .6, g: 9 }); d.joy = max(d.joy || 0, .6); } fx.wave?.(P(l), '#ff6a30', 11); return true; }
-  function end(won) { if (!on) return; on = false; ut = -1; btn.set('fill', 0); el.classList.remove('full'); TS?.musicOff(won ? 2.4 : 1.4); snd.play('whoosh', { gain: .4, rate: .75 }); for (const d of DN) { mid(d, a0); if (!wet(d)) play.puff(a0, 6, { c: '#b9b2a8', up: 1.1, sp: 1.2, s: .4, L: .9, o: .3 }); } }
+  function end(won) { if (!on) return; on = false; ut = -1; btn.set('fill', 0); el.classList.remove('full'); TS?.musicOff(won ? 2.4 : 1.4); TS?.level(1); snd.play('whoosh', { gain: .4, rate: .75 }); for (const d of DN) { mid(d, a0); if (!wet(d)) play.puff(a0, 6, { c: '#b9b2a8', up: 1.1, sp: 1.2, s: .4, L: .9, o: .3 }); } }
   /* ---------- ลำแสงประสาน: ชาร์จสั้น ๆ แล้วยิง ยังวิ่งหลบได้ ---------- */
   function joint(auto) { if (!on || ut >= 0 || !(rdy >= 1 || auto) || !foe?.alive) return false; ut = 0; hitN = 0; rdy = 0; el.classList.remove('full'); snd.play('charge', { gain: .6, rate: 1.35 }); fx.buzz(20); return true; }
   function fire(dt) { const p0 = ut; ut += dt; if (!foe?.alive) { ut = -1; return; } foe.chest(a1); if (ut < FZ.chg) { if ((spT -= dt) < 0) { spT = .05; DN.forEach((d, i) => { gear.muz(d, i, false, a0); B.suck(a0, col(), 1.5, 5, .22); B.glow(a0, .3 + 1.1 * ut / FZ.chg, col(), .09, .9); }); } return; }
@@ -74,7 +74,7 @@ vec4 p=modelMatrix*vec4(transformed,1.); vec3 N=normalize(mat3(modelMatrix)*obje
   return { FZ, GUN, armed, btn, horn, tint, begin, end, joint, get on() { return on; }, get left() { return left; }, set left(v) { left = v; }, get dealt() { return dealt; }, get ready() { return rdy >= 1; }, get beam() { return ut; },
     // ต้นเฟรม: ก่อนใครขยับ
     tick(dt) { const show = isOn() && gear.on && (on || btn.v > .01 && !!near()); if (el.hidden === show) el.hidden = !show; if (!on) return; t += dt; left -= dt; if (!foe?.alive) { const f = near(); if (f && f !== foe && ut < 0) foe = f; else return end(true); } const l = lead(); if (!gear.on || !isOn() || l.ride || busy()) return end();
-      if (guns.firing) { const a = armed() && !arms?.cur, c = max(.24, (guns.GUNS[gear.id]?.cad || .3) * FZ.pal); for (const d of DN) if (d !== l) d.gun = min(d.gun ?? 0, a ? GUN[d.k].cad : c); }
+      if (guns.firing) { const a = armed() && !arms?.cur, c = max(.24, (arms?.cur?.cad || guns.GUNS[gear.id]?.cad || .3) * FZ.pal); for (const d of DN) if (d !== l) d.gun = min(d.gun ?? 0, (a ? GUN[d.k].cad : c) / guns.rate); }
       if (ut < 0) { const r0 = rdy; rdy = min(1, rdy + dt / FZ.wait); if (r0 < 1 && rdy >= 1) snd.play('ping', { gain: .5, rate: 1.5 }); }
       if (left <= 0 && ut < 0 && !fin) { fin = true; if (!joint(true)) return end(); }
       if (left < -3) return end(); },

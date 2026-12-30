@@ -1,5 +1,5 @@
 // สนามล่าสามแห่ง อยู่นอกเกาะ (x < -400) ต่อกันเป็นวงแหวน เดินถึงกันได้: ทะเลทรายกระดูก หุบเขาน้ำแข็ง หนองน้ำหมอก
-import { tip } from './open-ui.js?v=1798611674';
+import { tip } from './open-ui.js?v=1798616845';
 import * as THREE from 'three';
 import { U, M as M0, lit, hole, LANDH, groundY } from './open-world.js?v=1798604091';
 import { KINDS } from './open-kinds.js?v=1798469809';

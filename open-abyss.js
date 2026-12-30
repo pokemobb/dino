@@ -1,5 +1,5 @@
 // ฉากใต้น้ำลึกสี่แห่ง: ดำลงหลุมน้ำลึกรอบเกาะแล้วโผล่ในที่กว้าง น้ำใส ของตกแต่งเป็นกลุ่มห่าง ๆ มีสัตว์ประหลาดว่ายช้า ๆ อยู่ไกลออกไป
-import { tip } from './open-ui.js?v=1798611674';
+import { tip } from './open-ui.js?v=1798616845';
 import * as THREE from 'three';
 import { groundY, SEAS, RING, SC, seaAt, R1, U, M, lit, coast } from './open-world.js?v=1798604091';
 import { createSea } from './sea-swim.js?v=1798475539';

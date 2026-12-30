@@ -1,6 +1,6 @@
 // ห้องแต่งตัวบนยานอวกาศ: หน้าต่างบานสูง 12 ช่องรอบห้อง แถบไฟตั้งบางๆ แท่นวงแสง พื้นตะแกรง
 import * as THREE from 'three';
-import { TOOL } from './open-gear.js?v=1798611674';
+import { TOOL } from './open-gear.js?v=1798616845';
 import { MS as M } from './open-world.js?v=1798604091';
 const { sin, cos, min, max, abs, hypot, PI } = Math, TAU = PI * 2, H = PI / 2, N = 12, STEP = TAU / N;
 export const RAD = 9.6, ZC = -.75;   // รัศมีห้อง และจุดกลางห้อง (แกน z)

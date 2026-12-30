@@ -1,10 +1,10 @@
 // แรปเตอร์ป่าที่เข้ามาโจมตีระหว่างทาง: วิ่งเข้าล้อม ผลัดกันกระโจน โดนยิงจนหมดแรงแล้ววิ่งหนีเข้าป่า (ไม่มีตัวไหนตาย)
-import { ELEM, FOE_EL, icon } from './open-rules.js?v=1798611674';
+import { ELEM, FOE_EL, icon } from './open-rules.js?v=1798616845';
 import * as THREE from 'three';
 import { groundY, slope, inCave, lit, lidY } from './open-world.js?v=1798604091';
-import { createBoss, ARENA, toss } from './open-boss.js?v=1798611674';
+import { createBoss, ARENA, toss } from './open-boss.js?v=1798616845';
 import { createWrath } from './open-wrath.js?v=1798604091';
-import { createMonsters } from './open-monster.js?v=1798611674';
+import { createMonsters } from './open-monster.js?v=1798616845';
 import { createRaptor } from './raptor.js?v=1798450704';
 import { createRaptorMover } from './raptor-move.js?v=1798450704';
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a));
@@ -84,6 +84,6 @@ export function createFoes({ scene, isle, P, lead, DN, gear, guns, play, snd, fx
       if ((tgT -= dt) < 0 || !tgt?.alive) { tgT = .25; let b = null, bs = 1e9; for (const f of wl || list) if (f.alive) { const d = hypot(f.p.x - p.x, f.p.z - p.z), s = d + 9 * abs(ang(view.yaw + PI, atan2(f.p.x - p.x, f.p.z - p.z))) - (f === tgt ? f.boss && !(view.hand > 0) ? 16 : 3 : 0); /* บอสสองตัว: เกาะตัวเดิม ไม่สลับไปมาจนกล้องสะบัด ผู้เล่นปัดจอหันไปหาอีกตัวได้เสมอ */ if (d < (f.boss ? 62 : 48) && s < bs) { bs = s; b = f; } } tgt = b; }
       const near = tgt && !safe && !high && hypot(tgt.p.x - p.x, tgt.p.z - p.z) < (tgt.boss ? 36 : 24); me.big = tgt?.boss ? 1 : 0; calm += ((near ? 1 : 0) - calm) * (1 - exp(-dt * (near ? 1.8 : 1.1))); for (const f of list) f.line.visible = f.on && f === tgt; hud(); } };
   const box = document.querySelector('#foe'), nm = box.querySelector('b'), hp = box.querySelector('i'), hg = box.querySelector('em'), st = box.querySelector('span'), wkB = box.querySelector('s'), red = document.querySelector('#pain'); let last = '';
-  const hud = () => { const f = tgt, md = f?.boss ? (deep()?.in ? deep().mood : f.wild ? f.mood : bossA.mood) : '', k = f ? f.K.n + Math.round(f.hp) + md : ''; if (k !== last) { last = k; box.hidden = !f; if (f) { const e = FOE_EL[f.boss && f.K.wk]?.[0]; if (wkB.dataset.e !== (e || '')) { wkB.dataset.e = e || ''; wkB.innerHTML = e ? 'แพ้' + icon(e) : ''; wkB.setAttribute('aria-label', e ? 'แพ้ธาตุ' + ELEM[e].n : ''); } nm.textContent = f.K.n; st.textContent = md; box.className = f.boss ? 'boss' + (md === 'โกรธ' ? ' mad' : md ? ' weak' : '') : ''; hp.style.width = hg.style.width = max(0, f.hp / f.K.hp * 100) + '%'; } } me.pain = max(0, (me.pain || 0) - .035); red.style.opacity = me.pain.toFixed(2); };
+  const hud = () => { const f = tgt, md = f?.boss ? (deep()?.in ? deep().mood : f.wild ? f.mood : bossA.mood) : '', k = f ? f.K.n + Math.round(f.hp) + md : ''; if (k !== last) { last = k; box.hidden = !f; if (f) { const e = FOE_EL[f.boss && f.K.wk]?.[0]; if (wkB.dataset.e !== (e || '')) { wkB.dataset.e = e || ''; wkB.innerHTML = e ? 'แพ้' + icon(e) : ''; wkB.setAttribute('aria-label', e ? 'แพ้ธาตุ' + ELEM[e].n : ''); } nm.textContent = f.K.n; st.textContent = md; box.className = f.boss ? 'boss' + (md === 'คลั่ง' ? ' fury' : md === 'โกรธ' ? ' mad' : md ? ' weak' : '') : ''; hp.style.width = hg.style.width = max(0, f.hp / f.K.hp * 100) + '%'; } } me.pain = max(0, (me.pain || 0) - .035); red.style.opacity = me.pain.toFixed(2); };
   return me;
 }
