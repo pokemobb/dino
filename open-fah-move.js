@@ -39,6 +39,8 @@ function stepf(ph, st, A, H, roll) {
   ph -= Math.floor(ph); if (ph < st) { const u = ph / st; return { z: A * (1 - 2 * u), y: 0, p: roll * sm(.55, 1, u) - .12 * sm(.18, 0, u), m: mix(.3, -.35, u), a: 0 }; }
   const q = (ph - st) / (1 - st), m = -2 * A * (1 - st) / st, q2 = q * q, q3 = q2 * q; return { z: -A * (2 * q3 - 3 * q2 + 1) + m * (q3 - 2 * q2 + q) + A * (3 * q2 - 2 * q3) + m * (q3 - q2), y: H * 16 * q2 * (1 - q) ** 2 * (1.25 - .5 * q), p: roll * (1 - sm(0, .7, q)) + .35 * sin(PI * q) ** 2 * (1 - q) - .12 * sm(.6, 1, q), m: mix(-.35, .3, sm(0, 1, q)) + .5 * hump(0, .3, .4, .9, q), a: sin(PI * q) };
 }
+// ขาเหยียดใกล้สุดแล้วค่อย ๆ ผ่อน เข่าไม่ดีดตอนยืดตรง
+const soft = (d, L) => { const a = L * .90, b = L * .092; return d < a ? d : a + b * (1 - Math.exp(-(d - a) / b)); };
 export function createMover(x) {
   const limb = createLimber(4.2, .8);
   x.bones.head.position.y += .15; x.bones.head.position.z += .05;   // ยืดคอ
@@ -95,11 +97,11 @@ export function createMover(x) {
       R('arm' + L, N.ar + .75 * (st.dig || 0) * sin(T * 26 + o) + pd + sw1 + tw + fl - .35 * un, 0, s * (N.as * .85 - .43 + .03 * br * id + fl * .3)); R('fore' + L, N.fo + .35 * sw * cos(sp0 + o) + sw1 * .4 + tw - .15 * hump(3, 3.3, 4, 4.3, (T + s) % 6) * id, s * (N.fy - .42), 0); R('hand' + L, N.ha + tw * 1.5 + fl * .5, 0, 0); for (let i = 0; i < 3; i++) R('fin' + L + i, N.fi + .1 * wob(T * 1.4, i + s * 4) * id, 0, s * (i - 1) * .9 * max(0, -N.fi)); }
     /* ขา */
     const tuck = hump(T0 + .02, T0 + .2, T1 - .24, T1 - .03, r) * W.hop;
-    for (const g of LG) { const i = g.s < 0 ? 1 : 0, f0 = stepf(ph + i * .5, .6, STR * .3, .17, .55), f1 = stepf(ph + i * .5, .36, RSTR * .18, .3, .75), f = {}; for (const k in f0) f[k] = mix(f0[k], f1[k], rk) * wk;
+    for (const g of LG) { const i = g.s < 0 ? 1 : 0, f0 = stepf(ph + i * .5, .6, STR * .3, .17, .55), f1 = stepf(ph + i * .5, st.gs || .36, st.gA || RSTR * .18, .3, .75), f = {}; for (const k in f0) f[k] = mix(f0[k], f1[k], rk) * wk;
       const up1 = dance * (.75 + .5 * (side === g.s ? 1 : 0)), leave = .45 * hump(T0 - .07, T0 + .03, T0 + .08, T0 + .24, r) * W.hop, sz = (i ? -.05 : .05) * (id + W.roar) + .02;
       let up = 0; const fx = g.x * mix(1, .72, wk) + g.s * (.04 * W.roar + .03 * hp + .11 * S1), pw = max(0, g.s * U1), fz = g.z + sz * (1 - wk) + f.z + .06 * tuck + .1 * tuck * -1, meta = mix(g.ac + f.m + .1 * W.sniff, .9, tuck), pitch = f.p + .45 * pw + leave + .35 * tuck + .3 * min(1, dance * 7) * (dance > 0 ? 1 : 0);
       const tri = [0, 0, 0]; for (let pass = 0; pass < 2; pass++) {
-        v.set(fx, g.h + (st.ft ? st.ft[g.s > 0 ? 0 : 1] : 0) + f.y + up1 + up + .24 * pw + f.y * (lft - 1) + max(0, hop - .1) + .1 * tuck, fz + .12 * pw); x.group.updateMatrixWorld(true); hx.worldToLocal(x.group.localToWorld(v)); const ab = atan2(v.x - g.hip.x - g.s * (g.lc ? .055 : 0), -(v.y - g.hip.y)), mt = meta + pit, cy = v.y + g.lc * cos(mt), cz = v.z - g.lc * sin(mt), vy = (cy - g.hip.y) / cos(ab), vz = cz - g.hip.z, d = clamp(hypot(vy, vz), .16, (g.la + g.lb) * .992), dir = atan2(vz, -vy);
+        v.set(fx, g.h + (st.ft ? st.ft[g.s > 0 ? 0 : 1] : 0) + f.y + up1 + up + .24 * pw + f.y * (lft - 1) + max(0, hop - .1) + .1 * tuck, fz + .12 * pw); x.group.updateMatrixWorld(true); hx.worldToLocal(x.group.localToWorld(v)); const ab = atan2(v.x - g.hip.x - g.s * (g.lc ? .055 : 0), -(v.y - g.hip.y)), mt = meta + pit, cy = v.y + g.lc * cos(mt), cz = v.z - g.lc * sin(mt), vy = (cy - g.hip.y) / cos(ab), vz = cz - g.hip.z, d = soft(max(hypot(vy, vz), .16), g.la + g.lb), dir = atan2(vz, -vy);
         const A = acos(clamp((g.la ** 2 + d * d - g.lb ** 2) / (2 * g.la * d), -1, 1)), K = acos(clamp((g.la ** 2 + g.lb ** 2 - d * d) / (2 * g.la * g.lb), -1, 1)), t1 = dir + A, t2 = t1 - (PI - K); let r1 = g.aa - t1, r2 = g.ab - t2, r3 = g.ac - mt;
         // นอน: พับขาเก็บ
         const F = i ? [-.75, .55, -.45] : [-.95, .75, -.5], kk = sin(sp0 + (i ? PI : 0)), kl = sin(sp0 + (i ? PI : 0) - .9), S = [mix(.4 + .42 * kk, .25 + .16 * kk, fb), mix(-.12 - .38 * max(0, kl), .3, fb), mix(.2 + .2 * kl, .1, fb)], lw = max(l1, wt), H = F.map((f, n) => mix(f, S[n], wt)), a1 = mix(r1, H[0], lw), a2 = mix(r2 - r1, H[1], lw), a3 = mix(r3 - r2, H[2], lw); B['thigh' + g.L].rotation.set(a1, 0, mix(ab, wt > .01 ? g.s * .1 : g.s * (i ? .1 : -.12), lw), 'ZXY'); R('shin' + g.L, a2); R('meta' + g.L, a3);

@@ -1,9 +1,9 @@
 // กิจกรรมบนเกาะ: ของสะสม ดำน้ำ บ้านต้นไม้ สไลเดอร์ เห็ดเด้ง หินแตก พุ่มหนาม กองดิน และของแต่งบ้าน
 import * as THREE from 'three';
 import { fuse } from './open-lite.js?v=1798568456';
-import { groundY, zoneAt, M, hole, HOUSE as H, SLIDE, SHROOMS, ISLES, U, lidY, NF } from './open-world.js?v=1798568456';
-import { createFish } from './open-fish.js?v=1798568456';
-import { core, lat, glow, mats } from './open-gear.js?v=1798568456';
+import { groundY, zoneAt, M, hole, HOUSE as H, SLIDE, SHROOMS, ISLES, U, lidY, NF } from './open-world.js?v=1798603110';
+import { createFish } from './open-fish.js?v=1798603110';
+import { core, lat, glow, mats } from './open-gear.js?v=1798603110';
 const { sin, cos, min, max, abs, hypot, atan2, PI, exp, floor, sqrt } = Math, TAU = PI * 2, V3 = THREE.Vector3, clamp = (v, a, b) => min(max(v, a), b), ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 /* ---------- พื้นยกสูง: ทางเวียนรอบต้นไม้กับลานบนบ้าน ---------- */
@@ -63,9 +63,9 @@ export function createPlay({ scene, isle, DN, P, lead, snd, photo, toast, save =
     // ศาลาหลังคาใบไม้บนลาน
     const hc = at(PI * 1.25, 7, top); for (const [x, z] of [[-1.9, -1.9], [1.9, -1.9], [-1.9, 1.9], [1.9, 1.9]]) pL.push(bar([hc[0] + x, hc[1], hc[2] + z], [hc[0] + x, hc[1] + 2.9, hc[2] + z], 1.6)); inst(post, wood2, pL);
     const roof = new THREE.ConeGeometry(3.7, 2, 40, 14, true), rp = roof.attributes.position; for (let i = 0; i < rp.count; i++) { const k = 1 + .05 * rr(-1, 1); rp.setX(i, rp.getX(i) * k); rp.setZ(i, rp.getZ(i) * k); rp.setY(i, rp.getY(i) + rr(-.05, .05)); } roof.computeVertexNormals(); const th = photo.bark.clone(); th.repeat.set(9, 1.5); th.needsUpdate = true; const rf = new THREE.Mesh(roof, mat({ map: th, color: '#c9b36e', roughness: 1, side: 2, envMapIntensity: .25 }, hole)); rf.position.set(hc[0], hc[1] + 3.8, hc[2]); rf.castShadow = true; root.add(rf);
-    const lamp = mat({ color: '#ffd89a', emissive: '#ffb65c', emissiveIntensity: 1.6 }); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .35; root.add(mk(G.ball, lamp, [.13, .17, .13], at(a, Ro - .15, top + 1.02))); } }
+    const lamp = mat({ color: '#ffd89a', emissive: '#ffb65c', emissiveIntensity: 1.6 }); const lg = new THREE.Group(); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .35; lg.add(mk(G.ball, lamp, [.13, .17, .13], at(a, Ro - .15, top + 1.02))); } fuse(lg); root.add(lg); }
   /* ---------- เห็ดเด้ง ---------- */
-  const shr = (() => { const cap = new THREE.LatheGeometry([[0, .34], [.35, .33], [.7, .24], [.98, .06], [1.02, -.03], [.9, -.06], [.5, .0], [.16, .02]].map(p => new THREE.Vector2(...p)), 36), stem = new THREE.LatheGeometry([[.3, -.75], [.2, -.45], [.17, -.1], [.22, .04]].map(p => new THREE.Vector2(...p)), 20), cm = mat({ color: '#b9553c', roughness: .42, side: 2 }), sm2 = mat({ color: '#d9cdb4', roughness: .8 }); return SHROOMS.map(([x, z], i) => { const g = new THREE.Group(); g.add(mk(cap, cm), mk(stem, sm2)); for (let j = 0; j < 11; j++) { const a = j * 2.4, r = .22 + .055 * j; g.add(mk(G.ball, sm2, [.075, .025, .075], [cos(a) * r, .345 - .25 * r * r, sin(a) * r])); } g.scale.setScalar(1.05); g.position.set(x, groundY(x, z) + .72, z); g.rotation.y = i; root.add(g); return { g, x, z, y: g.position.y, q: 9 }; }); })();
+  const shr = (() => { const cap = new THREE.LatheGeometry([[0, .34], [.35, .33], [.7, .24], [.98, .06], [1.02, -.03], [.9, -.06], [.5, .0], [.16, .02]].map(p => new THREE.Vector2(...p)), 36), stem = new THREE.LatheGeometry([[.3, -.75], [.2, -.45], [.17, -.1], [.22, .04]].map(p => new THREE.Vector2(...p)), 20), cm = mat({ color: '#b9553c', roughness: .42, side: 2 }), sm2 = mat({ color: '#d9cdb4', roughness: .8 }); return SHROOMS.map(([x, z], i) => { const g = new THREE.Group(); g.add(mk(cap, cm), mk(stem, sm2)); for (let j = 0; j < 11; j++) { const a = j * 2.4, r = .22 + .055 * j; g.add(mk(G.ball, sm2, [.075, .025, .075], [cos(a) * r, .345 - .25 * r * r, sin(a) * r])); } fuse(g); g.scale.setScalar(1.05); g.position.set(x, groundY(x, z) + .72, z); g.rotation.y = i; root.add(g); return { g, x, z, y: g.position.y, q: 9 }; }); })();
 
   /* ---------- ใต้น้ำ: สาหร่าย ฝูงปลา ผิวน้ำมองจากข้างล่าง หีบสมบัติ ---------- */
   const under = new THREE.Group(); under.visible = false; root.add(under);

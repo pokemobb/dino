@@ -1,10 +1,10 @@
 // แรปเตอร์ป่าที่เข้ามาโจมตีระหว่างทาง: วิ่งเข้าล้อม ผลัดกันกระโจน โดนยิงจนหมดแรงแล้ววิ่งหนีเข้าป่า (ไม่มีตัวไหนตาย)
 import { ELEM, FOE_EL, icon } from './open-rules.js?v=1798557079';
 import * as THREE from 'three';
-import { groundY, slope, inCave, lit, lidY } from './open-world.js?v=1798568456';
-import { createBoss, ARENA, toss } from './open-boss.js?v=1798568456';
-import { createWrath } from './open-wrath.js?v=1798568456';
-import { createMonsters } from './open-monster.js?v=1798568456';
+import { groundY, slope, inCave, lit, lidY } from './open-world.js?v=1798603110';
+import { createBoss, ARENA, toss } from './open-boss.js?v=1798603110';
+import { createWrath } from './open-wrath.js?v=1798603110';
+import { createMonsters } from './open-monster.js?v=1798603110';
 import { createRaptor } from './raptor.js?v=1798450704';
 import { createRaptorMover } from './raptor-move.js?v=1798450704';
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a));

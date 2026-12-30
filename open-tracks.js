@@ -1,6 +1,6 @@
 // รอยเท้าและรอยยานบนทรายกับพื้นดิน: เป็นหลุมนูนต่ำจริงที่รับแสงตามทิศแดด/แสงจันทร์ คูณลงบนสีพื้นเดิม แล้วค่อย ๆ เลือนหาย
 import * as THREE from 'three';
-import { groundY, slope, inCave } from './open-world.js?v=1798568456';
+import { groundY, slope, inCave } from './open-world.js?v=1798603110';
 const { sin, cos, min, max, abs, hypot, atan2, PI } = Math, V3 = THREE.Vector3, C = 128, K = 8;
 // ปลายนิ้วชี้ขึ้น [x, y, กว้าง, ยาว, เอียง] / 3 รอยเท้า ล้อรถลุย รางรถไฟ ท้องเรือ ลมเป่า
 const FEET = {
@@ -38,7 +38,7 @@ export function createTracks({ onStep, scene, DN, P, F, gear, play, sun }) {
     giant(p, yaw, s = 3.2) { const q = soft(p.x, p.z, groundY(p.x, p.z)); if (q) stamp('r', p.x, p.z, yaw, s, s, q, 70, Math.random() < .5); },
     tick(dt) { now += dt; U.uN.value = now; U.uL.value.copy(sun()).normalize(); M.visible = live > now;
       for (const d of DN) { const s = feet[d.k] ||= bones(d).map(b => ({ b, x: 0, z: 0, v: 9, up: 0, px: 99, pz: 99, new: 1 })); if (d.seat || d.drive || d.air || d.sw > .3 || !d.g.visible) { for (const f of s) f.new = 1; continue; } const sc = d.s0 || 1;
-        s.forEach((f, j) => { v.setFromMatrixPosition(f.b.matrixWorld); if (f.new) { f.new = 0; f.x = v.x; f.z = v.z; f.v = 9; f.up = 1; return; } const sp = hypot(v.x - f.x, v.z - f.z) / max(dt, .004); f.x = v.x; f.z = v.z; f.v += (min(sp, 9) - f.v) * .6; const go = max(.7, d.v * .8), st = max(.38, d.v * .42); if (f.v > go) f.up = 1; if (!f.up || f.v > st) return; const h = groundY(v.x, v.z); if (abs(v.y - h) > .5) return; f.up = 0; if (now - (s.t || 0) > .09) { s.t = now; onStep?.(d, j); } if (hypot(v.x - f.px, v.z - f.pz) < .16) return; f.px = v.x; f.pz = v.z; const q = soft(v.x, v.z, v.y), k = d.k === 'r' ? .1 : .04; if (q) stamp(d.k, v.x + sin(d.yaw) * k, v.z + cos(d.yaw) * k, d.yaw, SIZE[d.k], SIZE[d.k], q, 48, j % 2); }); }
+        s.forEach((f, j) => { v.setFromMatrixPosition(f.b.matrixWorld); if (f.new) { f.new = 0; f.x = v.x; f.z = v.z; f.v = 9; f.up = 1; return; } const sp = hypot(v.x - f.x, v.z - f.z) / max(dt, .004); f.x = v.x; f.z = v.z; f.v += (min(sp, 9) - f.v) * .6; const go = max(.7, d.v * .8), st = max(.38, d.v * .42); if (f.v > go) f.up = 1; if (!f.up || f.v > st) return; const h = groundY(v.x, v.z); if (abs(v.y - h) > .5) return; f.up = 0; if (now - (s.t || 0) > .09) { s.t = now; onStep?.(d, j, v.x, h, v.z); } if (hypot(v.x - f.px, v.z - f.pz) < .16) return; f.px = v.x; f.pz = v.z; const q = soft(v.x, v.z, v.y), k = d.k === 'r' ? .1 : .04; if (q) stamp(d.k, v.x + sin(d.yaw) * k, v.z + cos(d.yaw) * k, d.yaw, SIZE[d.k], SIZE[d.k], q, 48, j % 2); }); }
     } };
   return me;
 }

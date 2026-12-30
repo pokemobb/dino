@@ -1,26 +1,26 @@
 // ปืนประจำเกราะ: สิบสองแบบ กระสุน จังหวะ และเสียงไม่ซ้ำกัน ยิงได้ไม่หมด แรงตามธาตุที่บอสแพ้ (open-rules.js)
 // ภาพและเสียงทั้งหมดในไฟล์นี้สร้างเอง
 import * as THREE from 'three';
-import { createBoom } from './open-boom.js?v=1798568456';
-import { ARMS } from './open-arms.js?v=1798568456';
+import { createBoom } from './open-boom.js?v=1798603110';
+import { ARMS } from './open-arms.js?v=1798603110';
 import { match, mult, LEECH, FOE_EL } from './open-rules.js?v=1798557079';
-import { groundY, slope, inCave, SEAS } from './open-world.js?v=1798568456';
+import { groundY, slope, inCave, SEAS } from './open-world.js?v=1798603110';
 const { sin, cos, min, max, abs, hypot, atan2, exp, tanh, floor, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a));
 
 // cad วินาทีต่อชุด, dmg ต่อนัด, use ไม่ใช้แล้ว, v ความเร็ว, shots นัดต่อชุด, sp กระจาย, home เลี้ยวตามเป้า, arc โค้งตก, top ใช้ปากกระบอกบน
 export const GUNS = {
-  home: { n: 'ปืนใหญ่พลาสมา', k: 'plasma', cad: .46, dmg: 24, use: 5, v: 40, r: 2.2, kick: .15 },
-  pine: { n: 'ปืนสายฟ้า', k: 'volt', cad: .34, dmg: 17, use: 4, v: 0, r: 1.2, kick: .08 },
-  lake: { n: 'ตอร์ปิโดนำวิถี', k: 'torp', tp: 1, sc: 1.35, cad: .62, dmg: 33, use: 6.5, v: 26, home: 3.2, r: 2.6, kick: .16 },
-  fall: { n: 'เลเซอร์คู่', k: 'laser', cad: .15, dmg: 7, use: 1.7, v: 78, r: .9, kick: .03 },
+  home: { n: 'ปืนใหญ่พลาสมาเพลิง', k: 'plasma', cad: .46, dmg: 24, use: 5, v: 40, r: 2.2, kick: .15 },
+  pine: { n: 'ปืนใหญ่สายฟ้า', k: 'volt', cad: .34, dmg: 17, use: 4, v: 0, r: 1.2, kick: .08 },
+  lake: { n: 'ตอร์ปิโดเพลิงนำวิถี', k: 'torp', tp: 1, sc: 1.35, cad: .62, dmg: 33, use: 6.5, v: 26, home: 3.2, r: 2.6, kick: .16 },
+  fall: { n: 'ปืนเลเซอร์คู่', k: 'laser', cad: .15, dmg: 7, use: 1.7, v: 78, r: .9, kick: .03 },
   fern: { n: 'ไรเฟิลซุ่มยิง', k: 'slug', cad: .95, dmg: 52, use: 9, v: 130, r: 1.2, kick: .26 },
-  open: { n: 'ปืนกลไฟหมุน', k: 'ember', cad: .085, dmg: 4.2, use: 1, v: 54, sp: .035, r: .8, kick: .04 },
-  beach: { n: 'ลูกแรงโน้มถ่วง', k: 'grav', cad: .8, dmg: 34, use: 8, v: 17, home: 2, r: 4.2, push: 7, kick: .14 },
-  cave: { n: 'ป้อมเก้าลำกล้อง', k: 'shell', cad: .9, dmg: 14, use: 8.5, v: 26, shots: 3, gap: .09, sp: .04, arc: 9, top: 1, r: 2.8, kick: .2 },
-  manta: { n: 'ตอร์ปิโดโซนาร์', k: 'sonar', tp: 1, sc: 1.2, cad: .5, dmg: 21, use: 5, v: 30, home: 2.4, r: 2.4, push: 3, kick: .05 },
+  open: { n: 'ปืนกลหมุนเพลิง', k: 'ember', cad: .085, dmg: 4.2, use: 1, v: 54, sp: .035, r: .8, kick: .04 },
+  beach: { n: 'ปืนแรงโน้มถ่วง', k: 'grav', cad: .8, dmg: 34, use: 8, v: 17, home: 2, r: 4.2, push: 7, kick: .14 },
+  cave: { n: 'ปืนใหญ่เก้าลำกล้อง', k: 'shell', cad: .9, dmg: 14, use: 8.5, v: 26, shots: 3, gap: .09, sp: .04, arc: 9, top: 1, r: 2.8, kick: .2 },
+  manta: { n: 'ตอร์ปิโดคลื่นเสียง', k: 'sonar', tp: 1, sc: 1.2, cad: .5, dmg: 21, use: 5, v: 30, home: 2.4, r: 2.4, push: 3, kick: .05 },
   shark: { n: 'ตอร์ปิโดใบเลื่อย', k: 'saw', tp: 1, sc: 1.3, cad: .56, dmg: 27, use: 5.5, v: 31, home: 2, r: 1.5, kick: .1 },
-  abyss: { n: 'ตอร์ปิโดหัวเจาะ', k: 'spear', tp: 1, sc: 1.5, cad: .74, dmg: 38, use: 7, v: 46, home: 1.2, r: 1.2, kick: .18 },
-  jelly: { n: 'ตอร์ปิโดไฟฟ้า', k: 'jelly', tp: 1, sc: 1, cad: .42, dmg: 9.5, use: 5, v: 22, shots: 2, gap: .07, sp: .16, home: 5, r: 1.4, kick: .04 } };
+  abyss: { n: 'ตอร์ปิโดสว่านเจาะ', k: 'spear', tp: 1, sc: 1.5, cad: .74, dmg: 38, use: 7, v: 46, home: 1.2, r: 1.2, kick: .18 },
+  jelly: { n: 'ตอร์ปิโดสายฟ้า', k: 'jelly', tp: 1, sc: 1, cad: .42, dmg: 9.5, use: 5, v: 22, shots: 2, gap: .07, sp: .16, home: 5, r: 1.4, kick: .04 } };
 export const CAN = 1;
 
 /* ---------- เสียงปืน: ซ้อนแรงอัด ลม และเนื้อเสียง ---------- */
@@ -100,7 +100,9 @@ export function createGuns({ scene, isle, P, lead, DN, gear, play, snd, fx, toas
   /* ---------- เล็งและยิง ---------- */
   const Q = [], m0 = new V3(), a0 = new V3(), d0 = new V3(), u0 = new V3(), dir = new V3(), q1 = new THREE.Quaternion(), ZX = new V3(0, 0, 1), ko = new Set(); let sky = 0; let hold = false, cd = 0, firedT = 9, emptyT = 0, combo = 0, low = 0, upT = 0;
   // ไม่มีเป้า: ยิงไปตรงกลางจอ จนชนพื้นหรือไกล 45 เมตร
-  const free = (l, o) => { const f = foes?.target(l === lead() ? 62 : 30); if (f) return f.chest(o), f; const a = gear.secret(l) || gear.aimAt(l); if (a) { o.set(...a); return null; } cam.getWorldDirection(dir); const p = P(l);
+  // เล็งดักหน้า: ชดเชยเวลากระสุนเดินทางราวครึ่งหนึ่ง ลำกล้องกับกระสุนใช้จุดเดียวกัน
+  const chest = (f, o, l, K) => { f.chest(o); if (K?.v && !K.home && f.gv) { const p = P(l), t = min(.5, hypot(o.x - p.x, o.z - p.z) / K.v) * .6; o.x += f.gv[2] * t; o.z += f.gv[3] * t; } return o; };
+  const free = (l, o) => { const f = foes?.target(l === lead() ? 62 : 30); if (f) return chest(f, o, l, gunOf()), f; const a = gear.secret(l) || gear.aimAt(l); if (a) { o.set(...a); return null; } cam.getWorldDirection(dir); const p = P(l);
     // ยืนบนพื้น: ยิงออกไปตรงระดับอก ข้ามเนินข้างหน้าให้ด้วย ไม่ก้มลงพื้น   บินสูง: ยิงลงจุดกลางจอ
     if (p.y - groundY(p.x, p.z) < 4) { const m = hypot(dir.x, dir.z) || 1, ux = dir.x / m, uz = dir.z / m, y0 = p.y + 1.3; let e = max(.015, dir.y + .16); for (let q = 6; q < 46; q += 4) e = max(e, (groundY(p.x + ux * q, p.z + uz * q) + 1.1 - y0) / q); e = min(e, .9); o.set(p.x + ux * 70, y0 + e * 70, p.z + uz * 70); return null; }
     for (let q = view.d + 2; q < view.d + 95; q += 1.4) { o.copy(cam.position).addScaledVector(dir, q); if (o.y < groundY(o.x, o.z) + .1) return null; } return null; };
@@ -159,9 +161,11 @@ export function createGuns({ scene, isle, P, lead, DN, gear, play, snd, fx, toas
       firedT = 0; if (chg >= NEED - .01) { chg = 0; showChg(); cd = max(K.cad, .55); Q.push({ l, g: mega(K), w: 0, i: combo, t: .10, big: 1 }); gear.set && boom.burst.suck(muzP(l), K.c || gear.set.c, 1.3, 18, .16); combo++; snd.play('charge', { gain: .5, rate: 1.9 }); return; }
       cd = K.cad; pull(l, 0); chg = min(NEED, chg + unit(K)); showChg(); if (chg >= NEED - .01) { snd.play('ping', { gain: .5, rate: 1.7 }); boom.burst.glow(muzP(l), 1.1, K.c || gear.set?.c || '#fff', .3); } },
     /* ปั้นกระสุนทุกแบบไว้ก่อนตอนโหลด นัดแรกจึงไม่ค้าง */ prime() { for (const k in SHAPE) { const s = take(k, '#9fe8ff'); if (s) { s.on = 0; s.g.visible = false; } } },
-    boom, tick(dt, t) { arms?.tick(dt); boom.tick(dt, P(lead())); const l = lead(), p = P(l), on = isOn() && gear.on; for (let i = Q.length; i--;) { const q = Q[i]; q.t -= dt; if (q.t <= 0) { Q.splice(i, 1); if (gear.on) shot(q); } }
+    boom, tick(dt, t) { arms?.tick(dt); boom.tick(dt, P(lead())); const l = lead(), p = P(l), on = isOn() && gear.on; if (foes) for (const f of foes.list) { const g = f.gv ||= [f.p.x, f.p.z, 0, 0], k = 1 - exp(-dt * 9), x = (f.p.x - g[0]) / max(dt, .004), z = (f.p.z - g[1]) / max(dt, .004), m = hypot(x, z), e = m > 22 ? 0 : 1; g[2] += (x * e - g[2]) * k; g[3] += (z * e - g[3]) * k; g[0] = f.p.x; g[1] = f.p.z; }
       // กระบอกปืนล็อกเป้าเองตลอด แม้กำลังวิ่งหรือยังไม่กดยิง
-      if (gear.on) for (const d of DN) if (gear.suits[d.k]) { const f = on && foes?.target(62); let q = null; if (f) f.chest(q = a0); else if (on && d === l && me.firing) { free(l, a0); q = a0; } gear.aim(d, q, dt); arms?.aim(d, q, dt); }
+      if (gear.on) for (const d of DN) if (gear.suits[d.k]) { const f = on && foes?.target(62); let q = null; if (f) chest(f, q = a0, d, gunOf()); else if (on && d === l && me.firing) { free(l, a0); q = a0; } gear.aim(d, q, dt); arms?.aim(d, q, dt); }
+      // ลั่นไกหลังลำกล้องหันเข้าเป้าแล้ว กระสุนจึงออกตรงแนวปากกระบอก
+      for (let i = Q.length; i--;) { const q = Q[i]; q.t -= dt; if (q.t <= 0) { Q.splice(i, 1); if (gear.on) shot(q); } }
       if (foes) for (const q of foes.list) if (q.burn > 0) { q.burn -= dt; q.bt = (q.bt || 0) - dt; if (q.bt < 0) { q.bt = .28; if (q.alive) { q.chest(a0); const F = boom.burst; F.fire({ x: a0.x, y: a0.y - .5, z: a0.z }, q.boss ? 1.3 : .7, 2); q.hurt(3.2, a0, 0); } } }
       // เพื่อนช่วยยิงเบา ๆ
       if (on && foes && me.ok()) for (const d of DN) if (d !== l && gear.suits[d.k]) { d.gun = (d.gun ?? R(1, 3)) - dt; if (d.gun < 0) { const f = foes.target(30); d.gun = R(1.5, 2.8); if (f && hypot(P(d).x - f.p.x, P(d).z - f.p.z) < 30 && !d.ride) pull(d, 1); } }

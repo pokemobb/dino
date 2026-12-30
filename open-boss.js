@@ -1,12 +1,13 @@
 // บอสประจำเกาะ: ราชาเพลิงทมิฬ ตัวที่ปั้นไว้เอง อยู่ในลานกว้าง เข้าใกล้แล้วคำรามท้าสู้ แพ้แล้วล้มตาย ผ่านไปสักพักตัวใหม่จึงกลับมาเฝ้าลาน
 import { rage as rageK, HP as HPK } from './open-rules.js?v=1798557079';
 import * as THREE from 'three';
-import { groundY, lit } from './open-world.js?v=1798568456';
-import { makeBrute } from './open-brood.js?v=1798568456';
+import { groundY, lit } from './open-world.js?v=1798603110';
+import { makeBrute } from './open-brood.js?v=1798603110';
+import { EDGE } from './open-border.js?v=1798603110';
 import { poseAct, spinMove } from './open-stance.js?v=1798469809';
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const ARENA = { x: 60, z: 31, r: 20 };
-const S = 1.9, HP = 2200, WAKE = 21;
+const S = 1.9, HP = 2200, WAKE = 21; let nof = 0;
 // จุดบนลำตัว [หน้าหลัง สูง รัศมี] หน่วยของโมเดล ใช้ตรวจกระสุนโดน
 // กระเด็นลอยแล้วลงพื้น ตัวเอนไปตามแรง  (ux,uz) ทิศ  k แรง   คุมไม่ได้ชั่วครู่แล้วตั้งหลักเอง
 export const toss = (d, ux, uz, k) => { if (d.kn > 0 || d.ride || d.lift || d.seat || d.sw > .3 || d.dp > .1) return false; d.kx = ux * 11.5 * k; d.kz = uz * 11.5 * k; d.vy = 5.6 * Math.sqrt(k); d.air = true; d.airT = 0; d.kn = .45 + .75 * k; d.thr = 0; d.dash = 0; return true; };
@@ -36,7 +37,7 @@ export function createBoss({ wrath, scene, isle, P, lead, DN, guns, snd, fx, pla
       f.t += dt; f.cd -= dt; f.sp0 = (f.sp0 ?? 5) - dt; if (f.alive) f.wc = (f.wc ?? 9) - dt; f.hitT += dt; const dx = q.x - p.x, dz = q.z - p.z, D = hypot(dx, dz), a = atan2(dx, dz), da = ang(f.yaw, a), high = q.y - p.y > 7; let v = 0, w = 0, bite = 0, jaw = 0, low = 0, hurt = 0; sc -= dt; sg = max(0, sg - 13 * dt); { const n = max(1, Math.ceil(dt / .012)), e = dt / n; for (let i = 0; i < n; i++) { hv1 += (-150 * f.hk - 12 * hv1) * e; f.hk += hv1 * e; sv1 += (-150 * f.sk - 11 * sv1) * e; f.sk += sv1 * e; } }
       // แคปซูลชีวิตโผล่ในลานเป็นระยะระหว่างสู้
       if (f.alive && (sup -= dt) < 0) { sup = 9; const e = R(0, 6.28), m = R(6, 14); guns.drop({ x: ARENA.x + cos(e) * m, y: groundY(ARENA.x + cos(e) * m, ARENA.z + sin(e) * m), z: ARENA.z + sin(e) * m }); }
-      const turn = (r, k = 1.6) => cl(ang(f.yaw, r) * k, -.95 - .15 * rage, .95 + .15 * rage), left = f.alive && (safe.no || dA > ARENA.r + 17);
+      const turn = (r, k = 1.6) => cl(ang(f.yaw, r) * k, -.95 - .15 * rage, .95 + .15 * rage), left = f.alive && ((nof = safe.no ? nof + dt : 0) > 10 || EDGE.gone);
       if (left && f.st !== 'back') { f.alive = false; go('back'); toast('ราชาเพลิงทมิฬกลับไปเฝ้าลานกว้าง', 2.4); }
       if (f.an > 0 && f.st !== 'rage') { f.an -= dt; f.cd -= dt * .5; if (f.an <= 0) f.ex = 1; } const fast = f.an > 0 ? 1.22 : 1;
       // ต่อท่า: พลาดแล้วไม่หยุดพักทันที หมุนฟาดหาง กระทืบ หรือพุ่งซ้ำ ไม่เกินสองท่า (โกรธ = สาม) แล้วจึงหอบให้สวน

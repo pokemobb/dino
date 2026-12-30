@@ -1,6 +1,6 @@
 // ท่าใหญ่ของบอส: สายฟ้าฟาดวงกว้าง ฝนอุกกาบาต และเลเซอร์กวาด   ทุกจุดมีวงเตือนบนพื้นก่อนลงมือ
 import * as THREE from 'three';
-import { groundY } from './open-world.js?v=1798568456';
+import { groundY } from './open-world.js?v=1798603110';
 const { sin, cos, min, max, hypot, random, exp, PI } = Math, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a = 0, b = 1) => min(max(v, a), b), sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export function createWrath({ scene, guns, fx, snd, P, lead, DN }) {
   const root = new THREE.Group(); root.name = 'wrath'; scene.add(root); const F = () => guns.boom.burst, add = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false };

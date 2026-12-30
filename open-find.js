@@ -1,18 +1,18 @@
 // เกมหาชิ้นส่วน: ครบ 5 ชิ้นในโซนไหนได้ชุดเกราะของโซนนั้น ซ่อนตามโคนไม้ หลังหิน ในถ้ำ และในฉากใต้น้ำลึก
 import * as THREE from 'three';
-import { PARTS as MAKE, SETS } from './open-gear.js?v=1798568456';
-import { groundY, ZONES as LAND, SEAS, HOUSE as H, CAVE, inCave, lidY } from './open-world.js?v=1798568456';
+import { PARTS as MAKE, SETS } from './open-gear.js?v=1798603110';
+import { groundY, ZONES as LAND, SEAS, HOUSE as H, CAVE, inCave, lidY } from './open-world.js?v=1798603110';
 const ZONES = [...LAND, ...SEAS];
 const { sin, cos, min, max, abs, hypot, atan2, PI, sqrt } = Math, TAU = PI * 2;
 // [ชนิด สี ชื่อ ที่พิเศษ]
 const LIST = {
   home: [['helm', 0, 'หมวกเพลิง'], ['plate', 0, 'เกราะอกเพลิง'], ['jet', 0, 'ไอพ่นเพลิง'], ['boot', 0, 'รองเท้าเพลิง'], 'fossil'],
   pine: [['helm', 0, 'หมวกสายฟ้า'], ['core', 0, 'แกนสายฟ้า'], ['glove', 0, 'ถุงมือสายฟ้า', 'house'], ['boot', 0, 'รองเท้าสายฟ้า'], 'fruit'],
-  lake: [['tank', 0, 'ถังอากาศ', 'water'], ['prop', 0, 'ใบพัดน้ำ'], ['fin', 0, 'ครีบใบเรือ'], ['plate', 0, 'เกราะอกคลื่นสมุทร'], 'pearl'],
+  lake: [['tank', 0, 'ถังอากาศ', 'water'], ['prop', 0, 'ใบพัดน้ำ'], ['fin', 0, 'ครีบใบเรือ'], ['plate', 0, 'เกราะอกพิฆาตสมุทร'], 'pearl'],
   fall: [['jet', 0, 'ไอพ่นเวหา'], ['helm', 0, 'หมวกเวหา', 'top'], ['fin', 0, 'ปีกเวหา'], ['core', 0, 'แกนเวหา'], 'fossil'],
   fern: [['helm', 0, 'หมวกเงา'], ['plate', 0, 'เกราะอกเงา'], ['glove', 0, 'ถุงมือยิงเชือก'], ['boot', 0, 'รองเท้าเงา'], 'gem'],
   open: [['core', 0, 'เตาลาวา'], ['plate', 0, 'เกราะอกลาวา'], ['glove', 0, 'ถุงมือพ่นไฟ'], ['boot', 0, 'รองเท้ากันลาวา'], 'egg'],
-  beach: [['core', 0, 'แกนแรงโน้มถ่วง'], ['helm', 0, 'หมวกแรงโน้มถ่วง'], ['jet', 0, 'ไอพ่นแรงโน้มถ่วง'], ['boot', 0, 'รองเท้าวิ่งบนน้ำ'], 'shell'],
+  beach: [['core', 0, 'แกนแรงดึงดารา'], ['helm', 0, 'หมวกแรงดึงดารา'], ['jet', 0, 'ไอพ่นแรงดึงดารา'], ['boot', 0, 'รองเท้าวิ่งบนน้ำ'], 'shell'],
   cave: [['helm', 0, 'หมวกไททัน', 'cave'], ['plate', 0, 'เกราะอกไททัน', 'cave'], ['boot', 0, 'เท้าไททัน', 'cave'], ['glove', 0, 'กำปั้นไททัน', 'cave'], 'gem'],
   manta: [['fin', 0, 'ปีกกระเบน', 'deep'], ['helm', 0, 'หมวกกระเบน', 'deep'], ['prop', 0, 'ใบพัดกระเบน', 'deep'], ['tank', 0, 'ถังอากาศกระเบน', 'deep'], ['core', 0, 'แกนกระเบน', 'deep']],
   shark: [['fin', 0, 'ครีบฉลาม', 'deep'], ['helm', 0, 'หมวกฉลาม', 'deep'], ['prop', 0, 'ใบพัดฉลาม', 'deep'], ['plate', 0, 'เกราะอกฉลาม', 'deep'], ['glove', 0, 'ถุงมือฉลาม', 'deep']],

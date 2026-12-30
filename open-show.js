@@ -1,8 +1,8 @@
 // ห้องแปลงร่าง: ทั้งสามยืนบนแท่น เกราะบินเข้ามาล็อกทีละแผ่น แขนกลช่วยประกอบ กล้องโคจรตามจังหวะ
 import * as THREE from 'three';
-import { STUDIO, TOOL } from './open-gear.js?v=1798568456';
-import { MS as M, U, lit } from './open-world.js?v=1798568456';
-import { createHall, statue } from './open-hall.js?v=1798568456';
+import { STUDIO, TOOL } from './open-gear.js?v=1798603110';
+import { MS as M, U, lit } from './open-world.js?v=1798603110';
+import { createHall, statue } from './open-hall.js?v=1798603110';
 const { sin, cos, min, max, abs, hypot, exp, sqrt, floor, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, cl = (v, a, b) => min(max(v, a), b), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, R = (a = 0, b = 1) => a + (b - a) * Math.random();
 const X0 = 2400, SEC = 9.2, OUT = 1.7;   // ที่ตั้งห้อง (นอกแผนที่) วินาทีที่ใช้ประกอบ และถอด
 const SPOT = [[0, .26, 1.0, 1.35], [-2.2, .48, -1.75, 1.45], [2.2, .48, -1.75, 1.15]];   // x สูง z รัศมีแท่น
@@ -73,7 +73,7 @@ export function sounds(K, SR, V = 0) { const n = d => new Float32Array(d * SR | 
 }
 
 export function createShow({ scene, R: GL, cam, sun, hemi, dome, sky, DN, P, lead, gear, snd, fx, animate, fit, SKINS, SETS }) {
-  const root = new THREE.Group(), O = new THREE.Object3D(), W = {}, ST = {}; root.visible = false; let built = 0, on = false, t = 0, mode = 'idle', mt = 0, next = null, skip = 0, ord = [], free = 0, ua = 0, uh = 0, va = 0, moved = 0, hold = 0, zm = 1, foc = null, ui = 0, uiT = 1, fade = null, idleT = 0, played = 0, flash = 0, mix = null, onEnd = null; const veil = document.createElement('div'); veil.style.cssText = 'position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .32s;background:#0f1518'; document.body.append(veil);
+  const root = new THREE.Group(), O = new THREE.Object3D(), W = {}, ST = {}; root.visible = false; let built = 0, on = false, t = 0, mode = 'idle', mt = 0, next = null, skip = 0, ord = [], free = 0, ua = 0, uh = 0, va = 0, moved = 0, hold = 0, zm = 1, foc = null, ui = 0, uiT = 1, sd = 0, fade = null, idleT = 0, played = 0, flash = 0, mix = null, onEnd = null; const veil = document.createElement('div'); veil.style.cssText = 'position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .32s;background:#0f1518'; document.body.append(veil);
   if (snd.MAKE) sounds(snd.MAKE, 24000);
   const v = new V3(), w = new V3(), q0 = new THREE.Quaternion(), arms = []; let A = {}, spark = null, ringM = [], scan = [], envT = null, glowD = null;
 
@@ -138,7 +138,7 @@ export function createShow({ scene, R: GL, cam, sun, hemi, dome, sky, DN, P, lea
     if (free) { hold = touch || moved ? 0 : hold + dt; if (moved) { va += (moved / max(dt, .004) - va) * .5; moved = 0; } else if (touch) va *= exp(-dt * 25); else { ua += va * dt; va *= exp(-dt * 3.6); } ua += .09 * sm(7, 11, hold) * dt; const q = cl((1 - zm) * 1.9, 0, 1); G[0] = 0; G[1] = 1.2 + .1 * q; G[2] = -.45 + 1.45 * q; G[3] = ua; G[4] = wide() * zm; G[5] = uh; if (foc) { const [x, b, z] = SPOT[ord.indexOf(foc)]; G[0] = x; G[1] = b + HT[foc.k] * .5; G[2] = z; G[4] = cl(3.1 / cam.aspect, 5.2, 6.8) * zm; } }
     if (bot) { /* หุ่นเต็มตัวพอดีจอ รวมปลายปีก กล้องต่ำนิด ๆ ส่ายช้า ๆ */ const T = Math.tan(cam.fov * PI / 360), a = cam.aspect; G[0] = 0; G[1] = bot.cy; G[2] = bot.z; G[4] = max(bot.w / (T * a), bot.h / (T * (a < 1 ? .62 : .60))) * zm; if (!free) { G[3] = .34 * sin(bot.t * .30); G[5] = -bot.cy * .42; } else G[5] = cl(uh, -bot.cy + .4, 6.5); bot.t += dt; }
     const f = 1 - exp(-dt * (t < .1 ? 1e3 : (mode === 'on' || mode === 'done') && !free ? 9 : 2.6)), f2 = free ? 1 - exp(-dt * 18) : f; for (let j = 0; j < 6; j++) C[j] += (G[j] - C[j]) * (j === 3 || j === 5 ? f2 : j === 4 && free ? 1 - exp(-dt * 5) : f); const a = C[3], h = C[5], r = C[4]; cam.position.set(X0 + C[0] + sin(a) * r, max(.18, C[1] + h), C[2] + cos(a) * r); cam.lookAt(X0 + C[0], C[1], C[2]);
-    ui += (uiT - ui) * (1 - exp(-dt * 4)); const wq = innerWidth, hq = innerHeight, land = wq > hq; cam.setViewOffset(wq, hq, 0, hq * (land ? .10 : .13) * ui, wq, hq); cam.updateMatrixWorld(); };
+    ui += (uiT - ui) * (1 - exp(-dt * 4)); const wq = innerWidth, hq = innerHeight, land = wq > hq; { const gb = document.querySelector('#gbot'), side = land && gb && (gb.hidden || gb.dataset.c > 1); sd += ((side ? .16 : 0) - sd) * (1 - exp(-dt * 5)); } /* แผงอยู่ขวา: เลื่อนตัวไปซ้าย ไม่ให้บังกัน */ cam.setViewOffset(wq, hq, wq * sd * ui, hq * (land ? .035 : .13) * ui, wq, hq); cam.updateMatrixWorld(); };
 
   /* ---------- แขนกล ---------- */
   const E = new V3(), S = new V3(), dir = new V3(), pole = new V3(), up = new V3(0, 1, 0), m4 = new THREE.Matrix4(), one = new V3(1, 1, 1), seg = (I, j, a, b, L) => { m4.lookAt(b, a, up); q0.setFromRotationMatrix(m4); m4.compose(a, q0, one.set(1, 1, L)); I.setMatrixAt(j, m4); };

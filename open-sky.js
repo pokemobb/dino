@@ -1,6 +1,6 @@
 // ท้องฟ้าครึ่งเกาะ: ตะวันออกกลางวัน ตะวันตกกลางคืน มีดาว ทางช้างเผือก พระจันทร์ ดาวตก และสิ่งมีชีวิตบนฟ้า (นก เทอโรซอร์ หิ่งห้อย เห็ดเรืองแสง)
 import * as THREE from 'three';
-import { groundY, U, M, SUND, NF, nightAt, slope } from './open-world.js?v=1798568456';
+import { groundY, U, M, SUND, NF, nightAt, slope } from './open-world.js?v=1798603110';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random();
 
 export function createSky(FOG) {
@@ -89,7 +89,7 @@ export function createLife({ scene, isle, P, lead, snd }) {
     PT.forEach((q, i) => { q.a += q.w * dt; const r = q.r + 14 * sin(T * .06 + i * 2), a = q.a, sg = Math.sign(q.w); O.position.set(CC.x + sin(a) * r, base + q.h + 3 * sin(T * .17 + i), CC.z + cos(a) * r); O.rotation.set(-.06 * cos(T * .17 + i), a + sg * PI / 2, -sg * (.22 + .10 * sin(T * .3 + i))); O.scale.setScalar(q.s); O.updateMatrix(); pters.setMatrixAt(i, O.matrix); }); pters.instanceMatrix.needsUpdate = true;
     // หิ่งห้อยอยู่รอบตัวนำเฉพาะฝั่งมืด
     fly.m.visible = halo.m.visible = cn > .02 || nk > .02 || nightAt(l.x - 40, l.z + 40) > .02; if (nk > .02) { FD.forEach((f, i) => { if (hypot(f.x - l.x, f.z - l.z) > 24) { const a = R(0, TAU), r = f.x > 1e5 ? 23 * sqrt(Math.random()) : R(16, 23); f.x = l.x + cos(a) * r; f.z = l.z + sin(a) * r; const h = groundY(f.x, f.z); f.y = max(h, 0) + R(.35, 2.6); f.n = nightAt(f.x, f.z) * (h > -.6 ? 1 : 0); } fly.p.setXYZ(i, f.x + f.r * sin(T * .5 * f.b + f.a), f.y + .35 * sin(T * .7 * f.b + f.a * 3), f.z + f.r * cos(T * .43 * f.b + f.a * 2)); fly.c.setW(i, f.n); }); fly.p.needsUpdate = fly.c.needsUpdate = true; } else fly.m.visible = false;
-    G[0].set(l.x, l.y + 2.2, l.z, 9 + 5 * G[6].x); GC[0].set(.85, .95, 1.1);
+    G[6].w += .0035; G[0].set(l.x, l.y + 2.2, l.z, 9 + 5 * G[6].x); GC[0].set(.85, .95, 1.1);
     // แสงจากเห็ดใกล้ตัวส่องพื้นจริง 4 กอ
     if ((gt -= dt) < 0) { gt = .4; L4 = nk > .02 || G[6].x > .02 ? spots.map(q => [hypot(q.x - l.x, q.z - l.z), q]).sort((a, b) => a[0] - b[0]).slice(0, 4) : []; } for (let i = 0; i < 4; i++) { const q = L4[i]; if (!q) { G[2 + i].w = 0; continue; } const w = q[1], h = HUE[w.c], k = min(1, max(0, (24 - hypot(w.x - l.x, w.z - l.z)) / 7)); G[2 + i].set(w.x, w.y + .5, w.z, 4.6 * w.s * (.93 + .07 * sin(T * .9 + w.x))); GC[2 + i].set(h[1] * .75 * k, h[2] * .75 * k, h[3] * .75 * k); }
   } };

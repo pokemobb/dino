@@ -1,6 +1,6 @@
 // แรงกระแทกของเกาะไดโน: เสียงคำรามซ้อนชั้น คลื่นลมพัดใบไม้ ฝุ่น ใบไม้ร่วง นกแตกฝูง น้ำกระจาย กล้องสะเทือน มือถือสั่น
 import * as THREE from 'three';
-import { groundY, U, MS as M } from './open-world.js?v=1798568456';
+import { groundY, U, MS as M } from './open-world.js?v=1798603110';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, tanh, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * Math.random(), sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const SP = 30;   // ความเร็วคลื่นเสียงที่วิ่งผ่านป่า (เมตร/วินาที)
 export function createFx({ scene, isle, P, lead, snd, view, cam }) {
@@ -31,7 +31,7 @@ export function createFx({ scene, isle, P, lead, snd, view, cam }) {
   const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 15 * sqrt(i / 22), X = 32 + cos(a) * r, Y = 32 + sin(a) * r, h = q.createRadialGradient(X, Y, 0, X, Y, 15); h.addColorStop(0, 'rgba(255,255,255,.34)'); h.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = h; q.fillRect(0, 0, 64, 64); } return new THREE.CanvasTexture(c); })();
   const pool = Array.from({ length: 96 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; s.renderOrder = 6; s.v = new V3(); s.t = 9; s.L = 1; root.add(s); return s; }); let pi = 0;
   const cloud = (x, y, z, vx, vy, vz, size, L, o, c, g = 0, drag = 2.4) => { const s = pool[pi = (pi + 1) % pool.length]; s.position.set(x, y, z); s.v.set(vx, vy, vz); s.z = size; s.L = L; s.o = o; s.g = g; s.dg = drag; s.t = 0; s.material.color.set(c); s.material.rotation = R(0, TAU); s.visible = true; };
-  const soil = (x, z) => { const h = groundY(x, z), r = hypot(x, z); return h < 2.2 && z > 60 && r > 90 ? '#c8b48c' : '#a8977a'; }, dry = (x, z) => groundY(x, z) > .02;
+  const soil = (x, z) => { if (x < -400) return z > -566 ? '#b9a27c' : x < -1200 ? '#e6eef2' : '#5d5442'; const h = groundY(x, z), r = hypot(x, z); return h < 2.2 && z > 60 && r > 90 ? '#c8b48c' : '#a8977a'; }, dry = (x, z) => groundY(x, z) > .02;
 
   /* ---------- วงแรงอัดและวงน้ำ ---------- */
   const ringG = new THREE.RingGeometry(.86, 1, 64, 1), rings = Array.from({ length: 9 }, () => { const m = new THREE.Mesh(ringG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, uniforms: { o: { value: 0 }, c: { value: new THREE.Color() } }, vertexShader: 'varying float r; void main(){ r=(length(position.xy)-.86)/.14; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float r; uniform float o; uniform vec3 c; void main(){ gl_FragColor=vec4(c,o*r*r*(1.-smoothstep(.86,1.,r))*1.6);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); m.visible = false; m.renderOrder = 7; m.t = 9; m.v = new V3(); root.add(m); return m; }); let ri = 0;

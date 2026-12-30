@@ -1,5 +1,5 @@
 // หน้าแผนที่: ลูกโลกหมุนได้ หน้าเกาะกับหน้าแดนล่า มีหมุดรูปบอสทุกตัว แตะเพื่อดูแล้วเดินทางไปหา
-import { ARMS, PRIZE } from './open-arms.js?v=1798568456';
+import { ARMS, PRIZE } from './open-arms.js?v=1798603110';
 import { createGlobe } from './open-globe.js?v=1798469809';
 // ขยับชื่อโซนหลบหมุดบอส (หน่วยเมตร)
 const OFF = { home: [-10, 25], lake: [26, -14], beach: [-18, 4], open: [6, 16], fall: [-4, 8], cave: [0, -10], pine: [0, 0], fern: [0, 0] };
@@ -18,7 +18,7 @@ export function createMapUI({ root, SIZE, HALF, ZONES, SEAS, LANDS, ALL, arena, 
   const { max, min, hypot } = Math, globe = createGlobe({ canvas: wrap.querySelector('canvas'), S0: 205, S1: 345, onMove: place });
   const hunt = new Image(); hunt.onload = () => globe.tex(1, (g, N, S) => { const w = N * HX / S; g.imageSmoothingQuality = 'high'; g.drawImage(hunt, (N - w) / 2, (N - w) / 2, w, w); });
   const pick = (id, move) => { sel = id; const b = B.find(q => q.id === id), gun = PRIZE[b.k]?.[0];
-    card.innerHTML = `<img src="${src(b)}" alt=""><div><h3>${b.n}</h3><p>${b.at}</p><p class="gn">${gun ? `ดรอปปืน${b.g === 1 ? 'น้ำ' : ''} ${ARMS[gun].n}${owned(gun) ? ' (มีแล้ว)' : ''}` : ''}</p></div><button data-go="${b.id}">${b.act}</button>`;
+    card.innerHTML = `<img src="${src(b)}" alt=""><div><h3>${b.n}</h3><p>${b.at}</p><p class="gn">${gun ? `ชนะแล้วได้${ARMS[gun].n}${owned(gun) ? ' (มีแล้ว)' : ''}` : ''}</p></div><button data-go="${b.id}">${b.act}</button>`;
     for (const e of root.querySelectorAll('[data-b]')) e.setAttribute('aria-pressed', e.dataset.b === id); if (move) { root.querySelector(`#bl [data-b="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); globe.turn(b.side || 0, b.x(), b.z()); } };
   // ลากเพื่อหมุน แตะเพื่อเลือกหรือวิ่งไป
   let pd = null; const pos = e => [e.clientX, e.clientY, performance.now()];

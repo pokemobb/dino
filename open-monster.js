@@ -1,11 +1,12 @@
 // สัตว์ยักษ์ในสนามล่า: เดินในถิ่น เห็นเราแล้วสู้ เตือนก่อนตีทุกครั้ง ชนหินแล้วมึน อวัยวะแตกได้ บาดเจ็บหนักจะหนีไปนอนที่รัง
 import { rage as rageK, HP as HPK } from './open-rules.js?v=1798557079';
 import * as THREE from 'three';
-import { groundY, lit } from './open-world.js?v=1798568456';
+import { groundY, lit } from './open-world.js?v=1798603110';
 import { KINDS } from './open-kinds.js?v=1798469809';
-import { makeBrute } from './open-brood.js?v=1798568456';
+import { EDGE } from './open-border.js?v=1798603110';
+import { makeBrute } from './open-brood.js?v=1798603110';
 import { poseAct, LEAP, HOP, spinMove } from './open-stance.js?v=1798469809';
-import { toss } from './open-boss.js?v=1798568456';
+import { toss } from './open-boss.js?v=1798603110';
 // ท่าใหญ่ประจำตัว
 const WRATH = { anky: ['meteor'], horn: ['laser', 'meteor'], carno: ['laser', 'meteor'], spino: ['bolt', 'laser'], stego: ['bolt', 'meteor'] }, WC = { rock: '#ff7a2a', ice: '#7fdcff', spore: '#a6ff5a', mud: '#c8f04a' }, WN = { meteor: 'อุกกาบาตกำลังตก!', bolt: 'สายฟ้ากำลังลง!', laser: 'เลเซอร์! วิ่งเฉียงหนี' };
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -58,7 +59,7 @@ export function createMonsters({ scene, isle, P, lead, DN, guns, snd, fx, play, 
     f.tick = (dt, safe) => { if (f.rest > 0) { /* ตายแล้วรออีกตัวตายก่อน จึงเริ่มนับเวลาเกิด แล้วกลับมาพร้อมกันเป็นรอบใหม่ */ if (list.some(o => o !== f && o.on && o.alive)) return; f.rest -= dt; if (f.rest <= 0) { f.home(); for (const o of list) if (o !== f && o.rest > 0) o.home(); } return; } if (!f.on) return; if (f.ice > 0) { f.ice -= dt; dt *= .55; } const l = lead(), q = P(l), D0 = () => hypot(q.x - p.x, q.z - p.z); f.t += dt; if (f.join > 0) f.join = D0() < 18 ? 0 : f.join - dt; f.sp0 = (f.sp0 ?? 4.5) - dt; f.cd -= dt; if (f.aware) f.wc = (f.wc ?? 5) - dt; f.hitT += dt; sc -= dt; sg = max(0, sg - 12 * dt); if (f.an > 0 && f.st !== 'rage') { f.an -= dt; if (f.an <= 0) f.long = 1; }
       { const n = max(1, Math.ceil(dt / .012)), e = dt / n; for (let i = 0; i < n; i++) { hkv += (-150 * hk - 12 * hkv) * e; hk += hkv * e; skv += (-150 * sk - 11 * skv) * e; sk += skv * e; } }
       const dx = q.x - p.x, dz = q.z - p.z, D = hypot(dx, dz), a = atan2(dx, dz), da = ang(f.yaw, a), high = q.y - p.y > 6, fast = f.an > 0 ? 1.2 : 1, F = guns.boom.burst; let v = 0, w = 0, bite = 0, jaw = 0, low = 0, hurt = 0; /* ดักหน้า: ทิศกับระยะของจุดที่เราจะไปถึงในอีก T วินาที */ const pr = T => { const s = min(l.v || 0, 11) * T, hb = abs(f.hb || 0) > .55 && l.v < 4 ? f.hb * 3.2 : 0, x = q.x + sin(l.yaw) * s + cos(a) * hb - p.x, z = q.z + cos(l.yaw) * s - sin(a) * hb - p.z; return [atan2(x, z), hypot(x, z)]; }, turn = (r, k = 1.7, m = 1.05) => cl(ang(f.yaw, r) * k, -m, m), hx = p.x + sin(f.yaw) * K.reach * .62 * A, hz = p.z + cos(f.yaw) * K.reach * .62 * A;
-      if (f.aware && (safe || hypot(q.x - home.x, q.z - home.z) > (mate(f) ? 115 : 85) || D > (f.join > 0 ? 110 : 62))) { if ((lost += dt) > 4) { f.aware = false; f.fury = f.an = f.wantRage = 0; go('idle'); f.hp = min(K.hp, f.hp + K.hp * .15); } } else lost = 0;
+      /* เลิกไล่เมื่อออกนอกเขตจนหมดเวลาเท่านั้น แล้วพลังค่อย ๆ ฟื้น รีบกลับมาจึงสู้ต่อจากเดิมได้ */ if (f.aware && (EDGE.gone || safe)) { if ((lost += dt) > (EDGE.gone ? 0 : 12)) { f.aware = false; f.fury = f.an = f.wantRage = 0; go('idle'); } } else lost = 0; if (!f.aware && f.alive && f.hp < K.hp) f.hp = min(K.hp, f.hp + K.hp * .025 * dt);
       const done = () => { if (random() < (f.an > 0 ? .6 : .38) && f.cmb < 2 && !high) { f.cmb++; f.cd = .12; } else { f.cmb = 0; f.cd = f.fury ? R(.2, .5) : R(.5, 1.2) - .15 * rage; if (random() < (f.fury ? .1 : .16) || f.long) { go('tired'); return; } if (rage && !high && random() < .16) { go('tired'); f.fake = 1; return; } if (random() < .07 && f.an <= 0) { go('taunt'); say(f, 'bossHurt', { gain: .5, rate: 1.25 }); return; } } go('walk'); };
       const s = f.st;
       // อ่านทางหลบ: จำว่าตอนมันลงมือเราชอบออกซ้ายหรือขวา   พลังงานเราใกล้หมดก็รีบกดดัน

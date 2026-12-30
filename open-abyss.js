@@ -1,6 +1,7 @@
 // ฉากใต้น้ำลึกสี่แห่ง: ดำลงหลุมน้ำลึกรอบเกาะแล้วโผล่ในที่กว้าง น้ำใส ของตกแต่งเป็นกลุ่มห่าง ๆ มีสัตว์ประหลาดว่ายช้า ๆ อยู่ไกลออกไป
+import { tip } from './open-ui.js?v=1798603110';
 import * as THREE from 'three';
-import { groundY, SEAS, RING, SC, seaAt, R1, U, M, lit, coast } from './open-world.js?v=1798568456';
+import { groundY, SEAS, RING, SC, seaAt, R1, U, M, lit, coast } from './open-world.js?v=1798603110';
 import { createSea } from './sea-swim.js?v=1798475539';
 import * as FL from './flora.js?v=1798475539';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, floor, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }, ang = (a, b) => atan2(sin(b - a), cos(b - a)), R = (a = 0, b = 1) => a + (b - a) * Math.random();
@@ -14,7 +15,7 @@ const LOOK = {
 const BEAST = { manta: [['ray', 9, 34, -7.5, 2.6, 0, 1], ['ray', 6, 47, -5.5, 2.3, 2.2, -1], ['ray', 7, 24, -10, 2.2, 4.1, 1]], shark: [['lev', 17, 50, -12, 3.0, 1.2, 1], ['amo', 2.4, 36, -15, .9, 3.5, -1], ['amo', 1.6, 41, -14, .8, 4.0, -1]], abyss: [['sqd', 13, 47, -13, 2.0, 2.6, 1], ['ang', 6.5, 34, -21, 1.5, 0, -1], ['ang', 4.6, 24, -26, 1.2, 3.2, 1]], jelly: [['srp', 25, 48, -11, 3.0, .6, -1], ['vel', 8, 31, -14, 1.5, 3.4, 1]] };
 
 export function createAbyss({ lands, scene, isle, P, lead, DN, snd, fx, play, toast, view, find, sun, hemi, dome, bind, sway, isOn }) {
-  const root = new THREE.Group(), BUILT = {}, W = {}, OB = { manta: [], shark: [], abyss: [], jelly: [] }; scene.add(root); let cur = null, near = null, tipT = 0, busy = 0, T0 = 0, home = [0, 0, 0], bub = 0; const veil = document.createElement('div'); veil.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(circle at 50% 45%,#bff3f5,#3f9fb8 55%,#17506a);display:grid;place-items:center;color:#0d3140;font:700 22px Mali,"Noto Sans Thai",sans-serif'; document.body.append(veil);
+  const root = new THREE.Group(), BUILT = {}, W = {}, OB = { manta: [], shark: [], abyss: [], jelly: [] }; scene.add(root); let cur = null, near = null, tipT = 0, busy = 0, T0 = 0, home = [0, 0, 0], bub = 0; const veil = document.createElement('div'); veil.style.cssText = 'position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(circle at 50% 45%,#bff3f5,#3f9fb8 55%,#17506a);display:grid;place-items:center;color:#0d3140;font:700 22px Anuphan,"Noto Sans Thai",sans-serif'; document.body.append(veil);
   // ปากหลุมน้ำลึก: หนึ่งแห่งในทะเลสาบบนเกาะ อีกแห่งกลางทะเลสาบของแดนล่า (ลงไปเจอบอสใต้น้ำทั้งสามตัว)
   const LK = { ...RING[0], hx: lands.LAKE.x, hz: lands.LAKE.z, lake: 1 };
   const holes = [SEAS[0], LK].map((S, i) => { const g = new THREE.Group(), h = S.lake ? -9 : groundY(S.hx, S.hz), c = new THREE.Color(LOOK[S.k].f), y = max(h + .25, -10.2), u = { uT: U.uT, uC: { value: c.clone().lerp(new THREE.Color('#fff'), .35) }, uK: { value: 1 } };
@@ -111,7 +112,7 @@ export function createAbyss({ lands, scene, isle, P, lead, DN, snd, fx, play, to
 
   /* ---------- เข้าออก ---------- */
   const place = (x, z, a, dep) => { DN.forEach(d => { const n = d === lead() ? 0 : DN.filter(e => e !== lead())[0] === d ? 1 : -1, p = P(d); d.lift = d.ride = null; p.x = x + cos(a) * n * 2.4 - sin(a) * abs(n) * .6; p.z = z - sin(a) * n * 2.4 - cos(a) * abs(n) * .6; d.dep = d.dp = dep; d.y = p.y = max(-d.fl - dep, groundY(p.x, p.z) + .3); d.oy = d.y; d.px = p.x; d.pz = p.z; d.v = d.vy = 0; d.sw = 1; d.air = false; d.yaw = d.wyaw = a; }); const l = P(lead()); me.trail?.(l.x, l.z); view.yaw = a + PI; view.by = l.y; view.f.set(l.x, l.y + 1.35, l.z); };
-  const fade = async (f, t = '') => { busy = 1; veil.textContent = t; veil.style.opacity = 1; snd.play('splash', { gain: .35, rate: .6 }); await new Promise(r => setTimeout(r, 480)); try { await f(); } catch (e) { console.error('ฉากใต้น้ำ', e); } await new Promise(r => setTimeout(r, 160)); veil.style.opacity = 0; busy = 0; };
+  const fade = async (f, t = '') => { busy = 1; veil.textContent = t; tip(veil); veil.style.opacity = 1; snd.play('splash', { gain: .35, rate: .6 }); await new Promise(r => setTimeout(r, 480)); try { await f(); } catch (e) { console.error('ฉากใต้น้ำ', e); } await new Promise(r => setTimeout(r, 160)); veil.style.opacity = 0; busy = 0; };
   const show = v => { for (const o of scene.children) if (o.userData.isle) { if (v) { if (o.userData.was !== undefined) o.visible = o.userData.was; delete o.userData.was; } else { o.userData.was = o.visible; o.visible = false; } } };
   // เขตบอสสามเขตเริ่มจากกลางวง หันหน้าเข้าหาเขตที่เลือก
   const spot = S => S.ring ? (() => { const a = atan2(S.x - SC[0], S.z - SC[1]); return [SC[0] + sin(a) * 7, SC[1] + cos(a) * 7, a, 8]; })() : [S.x, S.z + 42, PI, 8];

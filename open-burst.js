@@ -1,7 +1,7 @@
 // เอฟเฟกต์ปืนชุดใหม่: เส้นแสงพุ่งรอบทิศ ลูกไฟกลายเป็นควัน แสงอาบพื้น แผ่นหินแตกค้างบนพื้น
 // คำนวณในการ์ดจอทั้งหมด วาดรวมสองครั้งต่อเฟรม มือถือจึงไม่หนัก
 import * as THREE from 'three';
-import { groundY, nightAt, MS as M } from './open-world.js?v=1798568456';
+import { groundY, nightAt, MS as M } from './open-world.js?v=1798603110';
 const { sin, cos, min, max, abs, hypot, random, PI, floor } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random();
 const PRE = { transparent: true, depthWrite: false, side: 2, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 export function createBurst({ scene }) {
@@ -24,7 +24,7 @@ export function createBurst({ scene }) {
       float r=m.x<.5?m.z*6.28+t*.5*(m.z-.5):0.; vec2 q=vec2(u.x*cos(r)-u.y*sin(r),u.x*sin(r)+u.y*cos(r)); if(m.x>1.5&&m.x<2.5) q.x*=2.2; v.xy+=q*s; if(m.x>.5) v.z+=min(s*.5,.8); gl_Position=projectionMatrix*v; }`,
     fragmentShader: `varying vec2 u; varying vec3 c; varying vec4 m; varying float k,o; uniform sampler2D uN; uniform float uL; void main(){ float r=length(u); vec3 col; float I,a; if(r>1.) discard;
       if(m.x<.5){ vec2 q=u*.24+m.z*7.3; float n=texture2D(uN,q+k*.05).r*.6+texture2D(uN,q*2.3-m.z*3.-k*.09).g*.55; float d=smoothstep(.12,.62,(1.-r)*1.15+(n-.55)*1.7-k*.42), T=m.y*(1.-smoothstep(.05,.5,k))*(n*1.5+.22)*(1.2-r*.55);
-        vec3 f=mix(vec3(.42,.05,.008),vec3(1.,.27,.03),smoothstep(.12,.45,T)); f=mix(f,vec3(1.,.80,.42),smoothstep(.72,1.45,T)); float h=smoothstep(.07,.30,T); vec3 s=c*uL*(.50+.75*n); col=mix(s,f,h); a=d*o*min(1.,k*16.)*pow(1.-k,1.15); I=a*(1.+h*.35); a*=1.-.35*h; }
+        vec3 f=mix(vec3(.42,.05,.008),vec3(1.,.27,.03),smoothstep(.12,.45,T)); f=mix(f,vec3(1.,.72,.40),smoothstep(.95,1.70,T)); float h=smoothstep(.07,.30,T); vec3 s=c*uL*(.50+.75*n); col=mix(s,f,h); a=d*o*min(1.,k*16.)*pow(1.-k,1.15); I=a*(1.+h*.35); a*=1.-.35*h; }
       else if(m.x<1.5){ float g=pow(1.-r,2.1), w=pow(max(0.,1.-r*2.3),1.6), f=pow(1.-k,1.5)*o; vec3 z=c*c/max(.05,max(max(c.r,c.g),c.b)); col=mix(z,vec3(1.),min(1.,w*1.5)); I=(g*1.15+w*1.2)*f; a=min(1.,g*1.1+w)*f; }
       else if(m.x<2.5){ float f=pow(1.-k,1.5)*o; I=exp(-abs(u.y)*46.)*pow(1.-abs(u.x),2.)*f; col=mix(c,vec3(1.),I*.8); a=I*.4; I*=1.25; }
       else { float g=smoothstep(.70,.93,r)*(1.-smoothstep(.93,1.,r)), n=texture2D(uN,u*.3+m.z).r; float f=pow(1.-k,1.6)*o; I=g*f*(.1+.9*n)*.62; col=mix(c,vec3(1.),.35); a=I*.4; }
