@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { BG, LV } from './ambience.js?v=1798533264';
 import { ONE, synth, tuneAll } from './open-tune.js?v=1798450704';
-import { groundY, nightAt, inCave, coast, lavaAt, riverD, lavaD, seaAt, ZONES, FALLS, VOL, SHIPW } from './open-world.js?v=1798604091';
+import { groundY, nightAt, inCave, coast, lavaAt, riverD, lavaD, seaAt, ZONES, FALLS, VOL, SHIPW } from './open-world.js?v=1798638468';
 const { sin, cos, exp, min, max, abs, hypot, atan2, floor, pow, tanh, random, PI } = Math, TAU = PI * 2, R = (a, b) => a + random() * (b - a), hz = m => 440 * pow(2, (m - 69) / 12), sm = (a, b, v) => { const t = min(1, max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // เสียงวนของเครื่องยานและลม ยาวพอดีรอบ
 const LOOPS = {

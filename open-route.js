@@ -1,5 +1,5 @@
 // วิ่งไปเองตามจุดที่แตะบนแผนที่: หาทางเลี่ยงหน้าผาและต้นไม้ แล้วเดินตามจุดไปทีละช่วง
-import { groundY, HALF } from './open-world.js?v=1798604091';
+import { groundY, HALF } from './open-world.js?v=1798638468';
 const C = 3, N = Math.floor(HALF * 2 / C), { hypot, abs, min, max, atan2 } = Math, at = v => max(0, min(N - 1, Math.floor((v + HALF) / C))), mid = i => i * C - HALF + C / 2;
 export function createRoute({ free, max: RM }) {
   let H = null, K = null; const block = new Map();

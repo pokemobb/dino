@@ -1,7 +1,7 @@
 // ฉากใต้น้ำลึกสี่แห่ง: ดำลงหลุมน้ำลึกรอบเกาะแล้วโผล่ในที่กว้าง น้ำใส ของตกแต่งเป็นกลุ่มห่าง ๆ มีสัตว์ประหลาดว่ายช้า ๆ อยู่ไกลออกไป
 import { tip } from './open-ui.js?v=1798616845';
 import * as THREE from 'three';
-import { groundY, SEAS, RING, SC, seaAt, R1, U, M, lit, coast } from './open-world.js?v=1798604091';
+import { groundY, SEAS, RING, SC, seaAt, R1, U, M, lit, coast } from './open-world.js?v=1798638468';
 import { createSea } from './sea-swim.js?v=1798475539';
 import * as FL from './flora.js?v=1798475539';
 const { sin, cos, min, max, abs, hypot, atan2, exp, sqrt, floor, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, sm = (a, b, v) => { const t = min(max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); }, ang = (a, b) => atan2(sin(b - a), cos(b - a)), R = (a = 0, b = 1) => a + (b - a) * Math.random();

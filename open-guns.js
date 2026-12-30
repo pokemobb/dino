@@ -1,10 +1,10 @@
 // ปืนประจำเกราะ: สิบสองแบบ กระสุน จังหวะ และเสียงไม่ซ้ำกัน ยิงได้ไม่หมด แรงตามธาตุที่บอสแพ้ (open-rules.js)
 // ภาพและเสียงทั้งหมดในไฟล์นี้สร้างเอง
 import * as THREE from 'three';
-import { createBoom } from './open-boom.js?v=1798616845';
-import { ARMS } from './open-arms.js?v=1798611674';
+import { createBoom } from './open-boom.js?v=1798638468';
+import { ARMS } from './open-arms.js?v=1798638468';
 import { POWER, match, mult, LEECH, FOE_EL } from './open-rules.js?v=1798616845';
-import { groundY, slope, inCave, SEAS } from './open-world.js?v=1798604091';
+import { groundY, slope, inCave, SEAS } from './open-world.js?v=1798638468';
 const { sin, cos, min, max, abs, hypot, atan2, exp, tanh, floor, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a));
 
 // cad วินาทีต่อชุด, dmg ต่อนัด, use ไม่ใช้แล้ว, v ความเร็ว, shots นัดต่อชุด, sp กระจาย, home เลี้ยวตามเป้า, arc โค้งตก, top ใช้ปากกระบอกบน

@@ -1,6 +1,6 @@
 // แดนล่า: ระหว่างสู้บอสมีเส้นเขตบนพื้น เดินชนแล้วหยุด ต้องดันต่อถึงจะออกได้ ออกแล้วยังมีเวลากลับเข้ามาก่อนบอสเลิกสู้
 import * as THREE from 'three';
-import { groundY } from './open-world.js?v=1798604091';
+import { groundY } from './open-world.js?v=1798638468';
 const { min, max, hypot, sin, cos, exp, PI, ceil } = Math, TAU = PI * 2, PUSH = 1.5, BACK = 10, RL = 84, RX = 36;
 export const EDGE = { on: false, out: false, gone: false, x: 0, z: 0, R: 0 };
 export function createBorder({ scene, P, lead, lands, foes, ARENA, toast, snd, buzz }) {

@@ -1,5 +1,5 @@
 // เกาะไซไฟ: ฐานสำรวจ ป่าคริสตัล ทะเลสาบยักษ์ ผาดวงดาว ป่าเห็ดยักษ์ ทุ่งลาวา อ่าวยานตก
-import { slim } from './open-lite.js?v=1798568456';
+import { slim } from './open-lite.js?v=1798638468';
 import * as THREE from 'three';
 import { waterMaps, CAUSTIC, seabed, SEABED } from './open-water.js?v=1798450704';
 const WM = waterMaps(), SB = seabed();
@@ -98,7 +98,7 @@ export const SUND = new THREE.Vector3(-.60, .56, -.57).normalize(); { const C = 
   // โทนภาพแบบฟิล์ม: เงาลึก แสงจ้าไม่แตก สีเป็นกลาง
   C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\([^}]*\}/, `vec3 CustomToneMapping( vec3 c ) { c*=toneMappingExposure; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); c=clamp(c,0.,1.); /* เกรดสีแบบหนัง: เงาอมฟ้าเขียวจาง กลางภาพสีแน่น ไฮไลต์เป็นกลาง ไม่ติดเหลือง */ c=pow(c,vec3(.90)); c=mix(c,c*c*(3.-2.*c),.20); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,mix(.86,1.10,smoothstep(.03,.30,l))*mix(1.,.90,smoothstep(.6,1.,l))); float dk=1.-smoothstep(0.,.42,l); c*=mix(vec3(1.),vec3(.92,1.02,1.10),dk); c+=vec3(.000,.0035,.0060)*dk; return clamp(c,0.,1.); }`); }
 /* ---------- วัสดุ ---------- */
-export const U = { uT: { value: 0 }, uC: { value: new THREE.Vector2() }, uD: { value: 9 }, uB: { value: 0 }, uRd: { value: 0 }, uH: { value: new THREE.Vector2(1, 1) }, uWet: { value: 0 }, uR: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uP: { value: new THREE.Vector3() }, uFy: { value: 0 }, uG: { value: Array.from({ length: 7 }, () => new THREE.Vector4()) }, uGC: { value: Array.from({ length: 7 }, () => new THREE.Vector3()) } };
+export const U = { uT: { value: 0 }, uC: { value: new THREE.Vector2() }, uD: { value: 9 }, uB: { value: 0 }, uRd: { value: 0 }, uH: { value: new THREE.Vector2(1, 1) }, uWet: { value: 0 }, uGu: { value: new THREE.Vector4() }, uR: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uP: { value: new THREE.Vector3() }, uFy: { value: 0 }, uG: { value: Array.from({ length: 7 }, () => new THREE.Vector4()) }, uGC: { value: Array.from({ length: 7 }, () => new THREE.Vector3()) } };
 // ส่งดวงไฟเล็กให้ทุกวัสดุในฉาก (เรียกครั้งเดียวก่อนเริ่มเล่น)
 export const lit = root => root.traverse(o => { for (const m of [].concat(o.material || [])) { if (m.isShaderMaterial || m.userData.lit) continue; m.userData.lit = 1; const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m); m.customProgramCacheKey = () => key; m.onBeforeCompile = (s, r) => { old.call(m, s, r); s.uniforms.uG = U.uG; s.uniforms.uGC = U.uGC; }; } });
 const NOISE = 'float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}';
@@ -107,10 +107,12 @@ export const hole = s => { Object.assign(s.uniforms, U); s.fragmentShader = s.fr
   { float dz=vViewPosition.z; vec2 q=(gl_FragCoord.xy-uC-vec2(0.,uH.y*.05*uRd))/uH.y*(1.+1.2*uB)*(1.-.40*uRd); float k=(1.-smoothstep(.17,.36,length(q*vec2(1.,.75))))*(1.-smoothstep(uD-2.2,uD-.9,dz)); k=max(k,1.-smoothstep(.9,2.2,dz)); k=max(k,uB*(1.-smoothstep(uD-10.,uD-5.5,dz))); k=smoothstep(.22,.55,k);
     // พื้นที่อยู่ต่ำกว่าเท้าตัวหลักไม่ได้บังตัว จึงไม่ต้องโปร่ง
     float wy=cameraPosition.y-dot(viewMatrix[1].xyz,vViewPosition); k*=1.-(1.-smoothstep(uFy-.45,uFy-.05,wy))*smoothstep(.5,1.,cameraPosition.y-wy)*(1.-uRd); if(k>.01){ float b=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(b<k*1.02) discard; } }`); };
-const wind = (s, amp) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT; uniform vec4 uR[2];').replace('#include <begin_vertex>', `#include <begin_vertex>
+const wind = (s, amp) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT; uniform vec4 uR[2]; uniform vec4 uGu;').replace('#include <begin_vertex>', `#include <begin_vertex>
   { vec3 wo=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz; float g=.5+.5*sin(uT*.7+wo.x*.05+wo.z*.04); transformed.xz+=vec2(sin(uT*1.6+wo.x*.6+wo.y),cos(uT*1.3+wo.z*.7+wo.y))*${amp.toFixed(3)}*(.35+g)*uv.y;
     // คลื่นคำรามวิ่งผ่าน: ใบไม้ใบหญ้าลู่ออกแล้วสะบัดกลับ
-    for(int i=0;i<2;i++) if(uR[i].w>.001){ vec2 q=wo.xz-uR[i].xy; float l=length(q)+.01, b=uR[i].z-l, k=uR[i].w*(b<0.?exp(-b*b*.5):exp(-b*.16)*cos(min(b*.75,40.)))*(1.-smoothstep(26.,44.,l)); vec3 a=transpose(mat3(instanceMatrix))*vec3(q.x/l,-.45*abs(k),q.y/l); transformed+=a/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz)*k*${min(.62, amp * 8).toFixed(3)}*uv.y*(.8+.2*sin(uT*31.+wo.x*3.)); } }`); };
+    for(int i=0;i<2;i++) if(uR[i].w>.001){ vec2 q=wo.xz-uR[i].xy; float l=length(q)+.01, b=uR[i].z-l, k=uR[i].w*(b<0.?exp(-b*b*.5):exp(-b*.16)*cos(min(b*.75,40.)))*(1.-smoothstep(26.,44.,l)); vec3 a=transpose(mat3(instanceMatrix))*vec3(q.x/l,-.45*abs(k),q.y/l); transformed+=a/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz)*k*${min(.62, amp * 8).toFixed(3)}*uv.y*(.8+.2*sin(uT*31.+wo.x*3.)); }
+    // ลมจากบอสตัวมหึมา: ค่าลบ = ถูกดูดเข้าหา ค่าบวก = ถูกเป่าออก
+    if(abs(uGu.z)>.004){ vec2 q=wo.xz-uGu.xy; float l=length(q)+.01, k=uGu.z*(1.-smoothstep(34.,80.,l))*(.72+.28*sin(uT*19.-l*.7+wo.y*1.3)); vec3 a=transpose(mat3(instanceMatrix))*vec3(q.x/l,-.35*abs(k),q.y/l); transformed+=a/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz)*k*${min(.62, amp * 8).toFixed(3)}*uv.y; } }`); };
 export const MS = (o, f) => { const m = new THREE.MeshStandardMaterial({ roughness: .92, envMapIntensity: .35, ...o }); m.onBeforeCompile = f; return m; };
 // ผิวสภาพแวดล้อม: ด้าน หม่น แบบดินหินจริง (ตัวละครกับเกราะใช้ MS ไม่โดนด้วย)
 export const M = (o, f) => { const m = MS(o, f); m.defines = { ...m.defines, MATTE: '' }; return m; };

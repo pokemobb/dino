@@ -1,9 +1,9 @@
 // กิจกรรมบนเกาะ: ของสะสม ดำน้ำ บ้านต้นไม้ สไลเดอร์ เห็ดเด้ง หินแตก พุ่มหนาม กองดิน และของแต่งบ้าน
 import * as THREE from 'three';
-import { fuse } from './open-lite.js?v=1798568456';
-import { groundY, zoneAt, M, hole, HOUSE as H, SLIDE, SHROOMS, ISLES, U, lidY, NF } from './open-world.js?v=1798604091';
-import { createFish } from './open-fish.js?v=1798604091';
-import { core, lat, glow, mats } from './open-gear.js?v=1798616845';
+import { fuse } from './open-lite.js?v=1798638468';
+import { groundY, zoneAt, M, hole, HOUSE as H, SLIDE, SHROOMS, ISLES, U, lidY, NF } from './open-world.js?v=1798638468';
+import { createFish } from './open-fish.js?v=1798638468';
+import { core, lat, glow, mats } from './open-gear.js?v=1798638468';
 const { sin, cos, min, max, abs, hypot, atan2, PI, exp, floor, sqrt } = Math, TAU = PI * 2, V3 = THREE.Vector3, clamp = (v, a, b) => min(max(v, a), b), ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 /* ---------- พื้นยกสูง: ทางเวียนรอบต้นไม้กับลานบนบ้าน ---------- */

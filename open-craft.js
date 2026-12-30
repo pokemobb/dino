@@ -1,6 +1,6 @@
 // กระดานล่า: เลือกสนามล่า ชิ้นส่วนที่เก็บได้จากสัตว์ยักษ์ และอัปเกรดปืน พลังชีวิต เกราะ (เก็บในเซฟเดียวกับเกม)
-import { KINDS } from './open-kinds.js?v=1798469809';
-import { ARMS, PRIZE } from './open-arms.js?v=1798611674';
+import { KINDS } from './open-kinds.js?v=1798638468';
+import { ARMS, PRIZE } from './open-arms.js?v=1798638468';
 import { ELEM, FOE_EL, HEAL } from './open-rules.js?v=1798616845';
 export const MAX = 5, REX = { n: 'ราชาเพลิงทมิฬ', w: 'ราชาประจำเกาะ มงกุฎเขา ปืนใหญ่คู่ รออยู่ที่ลานกว้าง', mat: ['rexM', 'เขี้ยวราชา'] }, SEA = { shark: { n: 'เจ้าสมุทรเกราะเหล็ก', w: 'พุ่งกัดเร็ว ฟาดหาง ยิงกระสุนพลังงาน', mat: ['sharkM', 'แผ่นเกราะสมุทร'] }, abyss: { n: 'ราชาตะเกียงทมิฬ', w: 'ปากมหึมา ยิงลูกพลังเป็นชุด อยู่ในความมืด', mat: ['abyssM', 'แก้วตะเกียงทมิฬ'] }, jelly: { n: 'มังกรทะเลหนามม่วง', w: 'ลำตัวยาวหนามพิษ ฟาดหางกว้างที่สุด', mat: ['jellyM', 'หนามมังกรทะเล'] } }, ALL = { rex: REX, ...KINDS, ...SEA };
 const f1 = v => (Math.round(v * 10) / 10).toString();

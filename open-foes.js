@@ -1,10 +1,10 @@
 // แรปเตอร์ป่าที่เข้ามาโจมตีระหว่างทาง: วิ่งเข้าล้อม ผลัดกันกระโจน โดนยิงจนหมดแรงแล้ววิ่งหนีเข้าป่า (ไม่มีตัวไหนตาย)
 import { ELEM, FOE_EL, icon } from './open-rules.js?v=1798616845';
 import * as THREE from 'three';
-import { groundY, slope, inCave, lit, lidY } from './open-world.js?v=1798604091';
-import { createBoss, ARENA, toss } from './open-boss.js?v=1798616845';
-import { createWrath } from './open-wrath.js?v=1798604091';
-import { createMonsters } from './open-monster.js?v=1798616845';
+import { groundY, slope, inCave, lit, lidY } from './open-world.js?v=1798638468';
+import { createBoss, ARENA, toss } from './open-boss.js?v=1798638468';
+import { createWrath } from './open-wrath.js?v=1798638468';
+import { createMonsters } from './open-monster.js?v=1798638468';
 import { createRaptor } from './raptor.js?v=1798450704';
 import { createRaptorMover } from './raptor-move.js?v=1798450704';
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a));
@@ -16,7 +16,7 @@ const KIND = [{ n: 'แรปเตอร์', c: '#ffffff', s: 1.12, hp: 130, b
 const REACH = 1.55;   // ระยะจากกลางตัวถึงปาก
 
 export function createFoes({ scene, isle, P, lead, DN, gear, guns, play, snd, fx, toast, view, cam, busy, isOn, warm, arms, deep, hunt, lands, loot, power }) {
-  const wrath = createWrath({ scene, guns, fx, snd, P, lead, DN }), rap = [], list = [], bossA = createBoss({ wrath, scene, isle, P, lead, DN, guns, snd, fx, play, toast, view, cam, warm, arms, hunt }), boss = bossA.f, mons = createMonsters({ scene, isle, P, lead, DN, guns, snd, fx, play, toast, view, hunt, loot, power, wrath, arms }); let wl = null, cT = 0, making = 0, gap = 14, wave = 0, turn = 0, told = 0, tgt = null, tgT = 0, calm = 0;
+  const wrath = createWrath({ scene, guns, fx, snd, P, lead, DN }), rap = [], list = [], bossA = createBoss({ wrath, scene, isle, P, lead, DN, guns, snd, fx, play, toast, view, cam, warm, arms, hunt }), boss = bossA.f, mons = createMonsters({ scene, isle, P, lead, DN, guns, snd, fx, play, toast, view, hunt, loot, power, wrath, arms, crush: (...q) => lands.crush(...q), regrow: () => lands.regrow() }); let wl = null, cT = 0, making = 0, gap = 14, wave = 0, turn = 0, told = 0, tgt = null, tgT = 0, calm = 0;
   const outM = () => { const m = new THREE.MeshBasicMaterial({ color: '#f4fbff', side: THREE.BackSide, transparent: true, opacity: .85, fog: false, toneMapped: false }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed+=normalize(objectNormal)*(.004+.0012*length((modelViewMatrix*vec4(transformed,1.)).xyz));'); }; return m; };
   // เล็บหลายสิบชิ้นรวมเป็นผืนเดียวติดกระดูก วาดครั้งเดียว
   const claws = x => { const L = []; for (const k in x.bones) for (const o of [...x.bones[k].children]) if (o.isMesh && o.material?.color?.getHexString() === '24221f') L.push([k, o]); if (!L.length) return; const A = [], N = [], C = [], I = [], S = [], W = [], B = x.body.skeleton.bones; for (const [k, o] of L) { const g = o.geometry, p = g.attributes.position, b = x.rest[k], j = B.indexOf(x.bones[k]), o0 = A.length / 3; for (let i = 0; i < p.count; i++) { A.push(p.getX(i) + b[0], p.getY(i) + b[1], p.getZ(i) + b[2]); N.push(g.attributes.normal.getX(i), g.attributes.normal.getY(i), g.attributes.normal.getZ(i)); C.push(...[0, 1, 2].map(q => g.attributes.color ? g.attributes.color.getComponent(i, q) : 1)); S.push(j, 0, 0, 0); W.push(1, 0, 0, 0); } for (const i of g.index.array) I.push(i + o0); } const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', A, 3], ['normal', N, 3], ['color', C, 3], ['skinWeight', W, 4]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(S, 4)); g.setIndex(I); const m = new THREE.SkinnedMesh(g, L[0][1].material); m.bind(x.body.skeleton, x.body.bindMatrix); m.frustumCulled = false; x.group.add(m); for (const [, o] of L) { o.removeFromParent(); o.geometry.dispose(); } };
@@ -82,7 +82,7 @@ export function createFoes({ scene, isle, P, lead, DN, gear, guns, play, snd, fx
         move(f, dt); pose(f, dt); if (f.ice > 0) f.x.body.material.emissive.lerp(ICE, .7); } dt = DT;
       // เลือกเป้า
       if ((tgT -= dt) < 0 || !tgt?.alive) { tgT = .25; let b = null, bs = 1e9; for (const f of wl || list) if (f.alive) { const d = hypot(f.p.x - p.x, f.p.z - p.z), s = d + 9 * abs(ang(view.yaw + PI, atan2(f.p.x - p.x, f.p.z - p.z))) - (f === tgt ? f.boss && !(view.hand > 0) ? 16 : 3 : 0); /* บอสสองตัว: เกาะตัวเดิม ไม่สลับไปมาจนกล้องสะบัด ผู้เล่นปัดจอหันไปหาอีกตัวได้เสมอ */ if (d < (f.boss ? 62 : 48) && s < bs) { bs = s; b = f; } } tgt = b; }
-      const near = tgt && !safe && !high && hypot(tgt.p.x - p.x, tgt.p.z - p.z) < (tgt.boss ? 36 : 24); me.big = tgt?.boss ? 1 : 0; calm += ((near ? 1 : 0) - calm) * (1 - exp(-dt * (near ? 1.8 : 1.1))); for (const f of list) f.line.visible = f.on && f === tgt; hud(); } };
+      const near = tgt && !safe && !high && hypot(tgt.p.x - p.x, tgt.p.z - p.z) < (tgt.huge ? 52 : tgt.boss ? 36 : 24); me.big = tgt?.huge ? 2 : tgt?.boss ? 1 : 0; calm += ((near ? 1 : 0) - calm) * (1 - exp(-dt * (near ? 1.8 : 1.1))); for (const f of list) f.line.visible = f.on && f === tgt; hud(); } };
   const box = document.querySelector('#foe'), nm = box.querySelector('b'), hp = box.querySelector('i'), hg = box.querySelector('em'), st = box.querySelector('span'), wkB = box.querySelector('s'), red = document.querySelector('#pain'); let last = '';
   const hud = () => { const f = tgt, md = f?.boss ? (deep()?.in ? deep().mood : f.wild ? f.mood : bossA.mood) : '', k = f ? f.K.n + Math.round(f.hp) + md : ''; if (k !== last) { last = k; box.hidden = !f; if (f) { const e = FOE_EL[f.boss && f.K.wk]?.[0]; if (wkB.dataset.e !== (e || '')) { wkB.dataset.e = e || ''; wkB.innerHTML = e ? 'แพ้' + icon(e) : ''; wkB.setAttribute('aria-label', e ? 'แพ้ธาตุ' + ELEM[e].n : ''); } nm.textContent = f.K.n; st.textContent = md; box.className = f.boss ? 'boss' + (md === 'คลั่ง' ? ' fury' : md === 'โกรธ' ? ' mad' : md ? ' weak' : '') : ''; hp.style.width = hg.style.width = max(0, f.hp / f.K.hp * 100) + '%'; } } me.pain = max(0, (me.pain || 0) - .035); red.style.opacity = me.pain.toFixed(2); };
   return me;

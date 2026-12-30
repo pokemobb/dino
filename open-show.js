@@ -1,8 +1,8 @@
 // ห้องแปลงร่าง: ทั้งสามยืนบนแท่น เกราะบินเข้ามาล็อกทีละแผ่น แขนกลช่วยประกอบ กล้องโคจรตามจังหวะ
 import * as THREE from 'three';
-import { STUDIO, TOOL } from './open-gear.js?v=1798616845';
-import { MS as M, U, lit } from './open-world.js?v=1798604091';
-import { createHall } from './open-hall.js?v=1798616845';
+import { STUDIO, TOOL } from './open-gear.js?v=1798638468';
+import { MS as M, U, lit } from './open-world.js?v=1798638468';
+import { createHall } from './open-hall.js?v=1798638468';
 import { createSpace } from './open-space.js?v=1798606081';
 const { sin, cos, min, max, abs, hypot, exp, sqrt, floor, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, cl = (v, a, b) => min(max(v, a), b), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, R = (a = 0, b = 1) => a + (b - a) * Math.random();
 const X0 = 2400, SEC = 9.2, OUT = 1.7;   // ที่ตั้งห้อง (นอกแผนที่) วินาทีที่ใช้ประกอบ และถอด
