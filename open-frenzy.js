@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import { groundY } from './open-world.js?v=1798604091';
 import { comboButton } from './titan-button.js';
-import { createHorn, HORN, MOUTH } from './open-horn.js?v=1798606081';
+import { createHorn, HORN, MOUTH } from './open-horn.js?v=1798611674';
 import { createTitanSnd } from './titan-snd.js';
-import { ARENA } from './open-boss.js?v=1798604091';
+import { ARENA } from './open-boss.js?v=1798611674';
 const { sin, cos, min, max, hypot, exp, atan2, abs, PI } = Math, V3 = THREE.Vector3, V = (...a) => new V3(...a);
 export const FZ = { fill: .33, time: 20, run: 1.3, swim: 1.3, rate: 1.25, pal: 1.5, dash: 23, cd: .42, inv: .42, wait: 7, chg: .42, beam: .62, joint: .05, cap: .30, hurt: .75 };
 export function createFrenzy({ scene, cam, DN, P, lead, stick, gear, guns, foes, hunt, snd, fx, play, arms = null, near, isOn, TS, pen = () => null, busy = () => false }) {

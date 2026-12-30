@@ -1,6 +1,6 @@
 // เกมหาชิ้นส่วน: ครบ 5 ชิ้นในโซนไหนได้ชุดเกราะของโซนนั้น ซ่อนตามโคนไม้ หลังหิน ในถ้ำ และในฉากใต้น้ำลึก
 import * as THREE from 'three';
-import { PARTS as MAKE, SETS } from './open-gear.js?v=1798606081';
+import { PARTS as MAKE, SETS } from './open-gear.js?v=1798611674';
 import { groundY, ZONES as LAND, SEAS, HOUSE as H, CAVE, inCave, lidY } from './open-world.js?v=1798604091';
 const ZONES = [...LAND, ...SEAS];
 const { sin, cos, min, max, abs, hypot, atan2, PI, sqrt } = Math, TAU = PI * 2;
@@ -30,9 +30,9 @@ export function createFind({ scene, isle, play, P, lead, snd, toast, DN }) {
     // ฉากใต้น้ำลึก: กระจายห่างกันทั่วฉาก บนพื้นที่ไม่ชันเกินไป
     if (sp === 'deep') { for (let i = 0; i < 900; i++) { const a = rr(0, TAU), r = 62 * sqrt(rr(.05, 1)), x = Z.x + cos(a) * r, z = Z.z + sin(a) * r, h = groundY(x, z); if (abs(groundY(x + .6, z) - groundY(x - .6, z)) + abs(groundY(x, z + .6) - groundY(x, z - .6)) < .9 && used.every(q => hypot(q[0] - x, q[2] - z) > (i < 600 ? 30 : 14)) && !(me?.solid?.(Z.k, x, z))) return [x, h, z]; } return [Z.x, groundY(Z.x, Z.z), Z.z]; }
     if (sp === 'house') { const a = PI * 1.25 + rr(-.5, .5); return [H.x + cos(a) * 8.4, H.y + H.h, H.z + sin(a) * 8.4]; }
-    if (sp === 'cave') { for (let i = 0; i < 900; i++) { const q = CAVE[12 + rr(0, CAVE.length - 24) | 0], a = rr(0, TAU), r = rr(1.5, 9), x = q[0] + cos(a) * r, z = q[1] + sin(a) * r, h = groundY(x, z); if (inCave(x, z) > .97 && lidY(x, z) > 0 && h > .5 && isle.free(x, z, .3) && ok(x, z, i < 600 ? 7 : 3)) return [x, h, z]; } }
+    if (sp === 'cave') { for (let i = 0; i < 900; i++) { const q = CAVE[12 + rr(0, CAVE.length - 24) | 0], a = rr(0, TAU), r = rr(1.5, 9), x = q[0] + cos(a) * r, z = q[1] + sin(a) * r, h = groundY(x, z); if (inCave(x, z) > .97 && lidY(x, z) > 0 && h > .5 && isle.free(x, z, .8) && ok(x, z, i < 600 ? 7 : 3)) return [x, h, z]; } }
     for (let i = 0; i < 1500; i++) { const gap = i < 700 ? 9 : 5; let x, z; if (sp === 'water') { const a = rr(0, TAU), r = 17 * sqrt(rr()); x = 74 + cos(a) * r; z = -25 + sin(a) * r; const h = groundY(x, z); if (h < -3.5 && isle.free(x, z, .4) && ok(x, z, 4)) return [x, h, z]; continue; }
-      const s = solids[rr(0, solids.length) | 0], a = rr(0, TAU), d = s[3] === 'bush' ? .55 : s[2] + .32; if (hypot(s[0] - Z.x, s[1] - Z.z) > R) continue; x = s[0] + cos(a) * d; z = s[1] + sin(a) * d; const h = groundY(x, z), fl = abs(groundY(x + .6, z) - groundY(x - .6, z)) + abs(groundY(x, z + .6) - groundY(x, z - .6)); if (h < .4 || fl > .7 || sp === 'top' && h < 12.5 || Z.k === 'fall' && !sp && h > 6 || !isle.free(x, z, .02) || !ok(x, z, gap)) continue; return [x, h, z]; }
+      const s = solids[rr(0, solids.length) | 0], a = rr(0, TAU), d = s[3] === 'bush' ? 1.5 : s[2] + 1.15; /* วางห่างพอให้เห็นทั้งชิ้น ไม่จมในหินหรือพุ่มไม้ */ if (hypot(s[0] - Z.x, s[1] - Z.z) > R) continue; x = s[0] + cos(a) * d; z = s[1] + sin(a) * d; const h = groundY(x, z), fl = abs(groundY(x + .6, z) - groundY(x - .6, z)) + abs(groundY(x, z + .6) - groundY(x, z - .6)); if (h < .4 || fl > .7 || sp === 'top' && h < 12.5 || Z.k === 'fall' && !sp && h > 6 || !isle.free(x, z, .8) || !ok(x, z, gap)) continue; return [x, h, z]; }
     // ป่าโล่ง: ไม่มีโคนไม้เหลือพอ ให้วางในทุ่งหญ้าห่างจากชิ้นอื่น
     for (let i = 0; i < 1500; i++) { const a = rr(0, TAU), r = R * sqrt(rr(.08, 1)), x = Z.x + cos(a) * r, z = Z.z + sin(a) * r, h = groundY(x, z), fl = abs(groundY(x + .6, z) - groundY(x - .6, z)) + abs(groundY(x, z + .6) - groundY(x, z - .6)); if (h < .5 || fl > .7 || sp === 'top' && h < 12.5 || Z.k === 'fall' && !sp && h > 6 || inCave(x, z) > .02 || !isle.free(x, z, .5) || !ok(x, z, i < 900 ? 8 : 4)) continue; return [x, h, z]; }
     return [Z.x, groundY(Z.x, Z.z), Z.z]; };

@@ -76,7 +76,7 @@ body:has(#pause:not([hidden])) :is(#vit,#chip,#seekw,#mini,#cog,#gearb,#auto,#jo
 #gbot:is([data-c="0"],[data-c="1"]) #glist img{flex:none;width:44px!important;height:44px!important;aspect-ratio:auto!important;object-fit:cover;transform:none!important;border-radius:0}
 #gbot:is([data-c="0"],[data-c="1"]) #glist b{position:static!important;flex:1;min-width:0;height:auto!important;padding:0 6px 0 0!important;background:none!important;text-align:left;font-size:12px!important;line-height:20px!important;overflow:hidden;text-overflow:ellipsis}
 #gbot:is([data-c="0"],[data-c="1"]) #glist u{left:2px;top:2px;width:15px;height:15px}#gbot:is([data-c="0"],[data-c="1"]) #glist u svg{width:10px;height:10px}
-#gbot[data-c="1"] #glist b{white-space:normal!important;line-height:17px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#gbot:is([data-c="0"],[data-c="1"]) #glist em{display:none}#gbot #glist s{left:auto!important;right:6px!important;top:6px!important;bottom:auto!important;width:6px!important;height:6px!important;padding:0!important;border-radius:50%;background:var(--em)!important;font-size:0!important;line-height:0!important;overflow:hidden}}
+#gbot[data-c="1"] #glist b{white-space:normal!important;line-height:17px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#gbot:is([data-c="0"],[data-c="1"]) #glist em{display:none}#glist li.grp{padding:5px 4px 0;font-size:12px;line-height:18px;font-weight:600;color:#f1ece2;opacity:.8}#gbot #glist s{left:auto!important;right:6px!important;top:6px!important;bottom:auto!important;width:6px!important;height:6px!important;padding:0!important;border-radius:50%;background:var(--em)!important;font-size:0!important;line-height:0!important;overflow:hidden}}
 #seam.ld :is(li:has(.smP),li:has(.smE)){display:none}
 body:has(#load:not(.off)) :is(#combo,.ult,#tlock,#hunt){visibility:hidden!important}
 /* ---------- ม่านเปลี่ยนฉาก ---------- */
@@ -125,7 +125,7 @@ body:has(:is(#set,#howp,#album,#big,#board):not([hidden])) #pause{visibility:hid
 #board .got,#board .card span{line-height:1.45}
 @media (orientation:landscape) and (max-width:820px){#gbot[data-c="0"] #gname b{font-size:17px}}
 `;
-const TIPS = ['บอสแต่ละตัวแพ้ธาตุไม่เหมือนกัน ดูไอคอนข้างชื่อบอสแล้วสลับชุดให้ถูกธาตุ', 'พุ่งหลบตอนกำลังจะโดนพอดี ได้เลือดคืนและยิงแรงขึ้นชั่วครู่', 'หินร้าว กองดิน และพุ่มหนามมีของซ่อนอยู่ ใส่เกราะแล้วยิงให้แตก', 'แคปซูลสีเขียวในแดนล่าช่วยฟื้นพลังชีวิต', 'ชิ้นส่วนจากบอสใช้อัปเกรดได้ในคลังแสง', 'ใต้น้ำต้องใช้ชุดและปืนใต้น้ำ', 'ตามลำแสงไป จะเจอชิ้นส่วนเกราะที่ยังขาด'];
+const TIPS = ['บอสแต่ละตัวแพ้ธาตุไม่เหมือนกัน ดูไอคอนข้างชื่อบอสแล้วสลับชุดให้ถูกธาตุ', 'พุ่งหลบตอนกำลังจะโดนพอดี ได้เลือดคืนและยิงแรงขึ้นชั่วครู่', 'ชิ้นส่วนเกราะวางอยู่ตามทุ่ง เชิงเขา ยอดผา ในถ้ำ และใต้น้ำ เดินหรือว่ายไปแตะก็เก็บได้', 'แคปซูลสีเขียวในแดนล่าช่วยฟื้นพลังชีวิต', 'ชิ้นส่วนจากบอสใช้อัปเกรดได้ในคลังแสง', 'ใต้น้ำต้องใช้ชุดและปืนใต้น้ำ', 'ตามลำแสงไป จะเจอชิ้นส่วนเกราะที่ยังขาด'];
 const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const PAUSE = '<svg class="ps" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 // ม่านเปลี่ยนฉากบอกคำแนะนำหนึ่งข้อ ไม่ซ้ำข้อเดิมติดกัน

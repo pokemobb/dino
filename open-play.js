@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { fuse } from './open-lite.js?v=1798568456';
 import { groundY, zoneAt, M, hole, HOUSE as H, SLIDE, SHROOMS, ISLES, U, lidY, NF } from './open-world.js?v=1798604091';
 import { createFish } from './open-fish.js?v=1798604091';
-import { core, lat, glow, mats } from './open-gear.js?v=1798606081';
+import { core, lat, glow, mats } from './open-gear.js?v=1798611674';
 const { sin, cos, min, max, abs, hypot, atan2, PI, exp, floor, sqrt } = Math, TAU = PI * 2, V3 = THREE.Vector3, clamp = (v, a, b) => min(max(v, a), b), ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 
 /* ---------- พื้นยกสูง: ทางเวียนรอบต้นไม้กับลานบนบ้าน ---------- */
@@ -16,8 +16,8 @@ export const railR = (p, nx, nz) => { const r = hypot(p.x - H.x, p.z - H.z), q =
 
 export const KINDS = [
   { k: 'pearl', n: 'แกนพลังน้ำ', w: 'ใต้ทะเลสาบและน้ำรอบเกาะ', c: '#4fd8ff' }, { k: 'shell', n: 'แกนพลังทราย', w: 'หาดทรายเงียบ', c: '#ff9a5c' }, { k: 'fruit', n: 'แกนพลังลม', w: 'บ้านต้นไม้ เห็ดเด้ง ยอดผา', c: '#ff5f8f' },
-  { k: 'fossil', n: 'แกนพลังหิน', w: 'ในหินร้าว ยิงให้แตก', c: '#ffc247' }, { k: 'gem', n: 'แกนพลังสายฟ้า', w: 'ในกองดิน ยิงให้กระจาย', c: '#8d8bff' }, { k: 'egg', n: 'แกนพลังไฟ', w: 'ในพุ่มหนาม ยิงให้ขาด', c: '#ff4a2e' } ];
-const NEED = { fossil: 1, gem: 1, egg: 1 };
+  { k: 'fossil', n: 'แกนพลังหิน', w: 'ลานหญ้าและเชิงเขา เดินไปเก็บได้', c: '#ffc247' }, { k: 'gem', n: 'แกนพลังสายฟ้า', w: 'ริมทางและชายป่า เดินไปเก็บได้', c: '#8d8bff' }, { k: 'egg', n: 'แกนพลังไฟ', w: 'กลางทุ่งและใต้ร่มไม้ เดินไปเก็บได้', c: '#ff4a2e' } ];
+// ของทุกชิ้นวางเปิดให้เห็น เดินหรือว่ายไปแตะก็ได้ ไม่ต้องใช้อาวุธหรือท่าพิเศษ
 
 export function createPlay({ scene, isle, DN, P, lead, snd, photo, toast, save = true, slot, fx }) {
   let sd = 77123; const rr = (a = 0, b = 1) => (sd = sd * 16807 % 2147483647, a + (b - a) * sd / 2147483647);
@@ -42,7 +42,7 @@ export function createPlay({ scene, isle, DN, P, lead, snd, photo, toast, save =
   for (const q of SLIDE) used.push([q[0], q[2]]); used.push([H.x, H.z]); for (const q of SHROOMS) used.push(q);
   const flat = (x, z) => abs(groundY(x + .7, z) - groundY(x - .7, z)) < .9 && abs(groundY(x, z + .7) - groundY(x, z - .7)) < .9, dry = (h, x, z) => h > .5 && flat(x, z);
   const cover = { fossil: null, gem: null, egg: null };
-  const add = (k, p, o = {}) => { if (!p) return; const id = k + items.filter(i => i.k === k).length, g = model(k), n = new THREE.Group(); n.add(g); n.position.set(...p); root.add(n); const it = { id, k, n, g, p: n.position, hid: NEED[k], got: 0, fly: -1, ...o }; const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotT, color: KINDS.find(q => q.k === k).c, transparent: true, depthWrite: false, opacity: .35 })); h.scale.setScalar(1.5); h.position.y = .3; h.renderOrder = 5; n.add(h); it.halo = h; items.push(it); return it; };
+  const add = (k, p, o = {}) => { if (!p) return; const id = k + items.filter(i => i.k === k).length, g = model(k), n = new THREE.Group(); n.add(g); n.position.set(...p); root.add(n); const it = { id, k, n, g, p: n.position, hid: null, got: 0, fly: -1, ...o }; const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotT, color: KINDS.find(q => q.k === k).c, transparent: true, depthWrite: false, opacity: .35 })); h.scale.setScalar(1.5); h.position.y = .3; h.renderOrder = 5; n.add(h); it.halo = h; items.push(it); return it; };
   for (let i = 0; i < 5; i++) add('pearl', find(74, -25, 20, h => h < -4.2, 6, .4)); for (let i = 0; i < 3; i++) add('pearl', find([-34, 2, 34][i], 146, 13, (h, x, z) => h < -3.6 && hypot(x, z) < 160, 8, .4));
   for (let i = 0; i < 8; i++) add('shell', find([-48, -34, -22, -10, 4, 18, 30, 44][i], 110, 12, (h, x, z) => h > .3 && h < 2.4 && flat(x, z), 6));
   for (const [i, q] of SHROOMS.entries()) if (i < 4) add('fruit', [q[0], groundY(...q) + 4.1, q[1]], { air: 1 }); { const at = (a, r, y) => [H.x + cos(a) * r, y, H.z + sin(a) * r]; add('fruit', at(A0 + TAU * .75, 3.3, H.y + PITCH * .75 + .1)); add('fruit', at(A0 + TAU * .5, 7.6, H.y + H.h)); add('fruit', at(PI * 1.25, 6.8, H.y + H.h)); add('fruit', find(-72, -74, 14, h => h > 13, 5)); }

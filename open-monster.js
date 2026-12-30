@@ -1,12 +1,12 @@
 // สัตว์ยักษ์ในสนามล่า: เดินในถิ่น เห็นเราแล้วสู้ เตือนก่อนตีทุกครั้ง ชนหินแล้วมึน อวัยวะแตกได้ บาดเจ็บหนักจะหนีไปนอนที่รัง
-import { rage as rageK, HP as HPK } from './open-rules.js?v=1798557079';
+import { rage as rageK, HP as HPK } from './open-rules.js?v=1798611674';
 import * as THREE from 'three';
 import { groundY, lit } from './open-world.js?v=1798604091';
 import { KINDS } from './open-kinds.js?v=1798469809';
 import { EDGE } from './open-border.js?v=1798604091';
 import { makeBrute } from './open-brood.js?v=1798603110';
 import { poseAct, LEAP, HOP, spinMove } from './open-stance.js?v=1798469809';
-import { toss } from './open-boss.js?v=1798604091';
+import { toss } from './open-boss.js?v=1798611674';
 // ท่าใหญ่ประจำตัว
 const WRATH = { anky: ['meteor'], horn: ['laser', 'meteor'], carno: ['laser', 'meteor'], spino: ['bolt', 'laser'], stego: ['bolt', 'meteor'] }, WC = { rock: '#ff7a2a', ice: '#7fdcff', spore: '#a6ff5a', mud: '#c8f04a' }, WN = { meteor: 'อุกกาบาตกำลังตก!', bolt: 'สายฟ้ากำลังลง!', laser: 'เลเซอร์! วิ่งเฉียงหนี' };
 const { sin, cos, min, max, abs, hypot, atan2, exp, random, PI } = Math, V3 = THREE.Vector3, R = (a = 0, b = 1) => a + (b - a) * random(), cl = (v, a, b) => min(max(v, a), b), ang = (a, b) => atan2(sin(b - a), cos(b - a)), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

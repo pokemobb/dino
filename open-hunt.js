@@ -1,7 +1,7 @@
 // อารมณ์การล่า: ตัวเลขความแรง ป้ายอวัยวะแตก ชื่อบอสตอนเปิดตัว สรุปผลตอนชนะ และการพุ่งหลบ
 import * as THREE from 'three';
 import { groundY } from './open-world.js?v=1798604091';
-import { ELEM, FOE_EL, DODGE } from './open-rules.js?v=1798557079';
+import { ELEM, FOE_EL, DODGE } from './open-rules.js?v=1798611674';
 const { sin, cos, min, max, hypot, exp, random, PI } = Math, V3 = THREE.Vector3;
 export function createHunt({ P, cam, lead, gear, guns, snd, fx, play, stick }) {
   const root = document.createElement('div'); root.id = 'hunt'; root.innerHTML = '<div id="hbig"><b></b><span></span></div><div id="htag"></div>'; document.body.append(root);

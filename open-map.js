@@ -1,5 +1,5 @@
 // หน้าแผนที่: ลูกโลกหมุนได้ หน้าเกาะกับหน้าแดนล่า มีหมุดรูปบอสทุกตัว แตะเพื่อดูแล้วเดินทางไปหา
-import { ARMS, PRIZE } from './open-arms.js?v=1798604091';
+import { ARMS, PRIZE } from './open-arms.js?v=1798611674';
 import { createGlobe } from './open-globe.js?v=1798469809';
 // ขยับชื่อโซนหลบหมุดบอส (หน่วยเมตร)
 const OFF = { home: [-10, 25], lake: [26, -14], beach: [-18, 4], open: [6, 16], fall: [-4, 8], cave: [0, -10], pine: [0, 0], fern: [0, 0] };

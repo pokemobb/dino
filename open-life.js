@@ -1,5 +1,5 @@
 // พลังชีวิตของทีม: ตัวที่เล่นล้ม สลับไปตัวถัดไปเอง ล้มครบทุกตัว กลับจุดเซฟ
-import { HEAL, CAP } from './open-rules.js?v=1798557079';
+import { HEAL, CAP } from './open-rules.js?v=1798611674';
 const { max, min } = Math, $ = q => document.querySelector(q);
 export function createVita({ DN, P, lead, pick, guns, fx, play, snd, toast, scn, abyss, lands, warp, foes, save, store, isOn }) {
   const el = $('#vit'), bar = el.querySelector('i'), ghost = el.querySelector('em'), num = el.querySelector('b'), pips = [...el.querySelectorAll('u')], veil = document.createElement('div');
