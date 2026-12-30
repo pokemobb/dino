@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { groundY } from './open-world.js?v=1798604091';
 import { comboButton } from './titan-button.js';
-import { createHorn, HORN, MOUTH } from './open-horn.js?v=1798604091';
+import { createHorn, HORN, MOUTH } from './open-horn.js?v=1798606081';
 import { createTitanSnd } from './titan-snd.js';
 import { ARENA } from './open-boss.js?v=1798604091';
 const { sin, cos, min, max, hypot, exp, atan2, abs, PI } = Math, V3 = THREE.Vector3, V = (...a) => new V3(...a);

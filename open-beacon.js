@@ -1,6 +1,6 @@
 // จุดสังเกตชิ้นส่วน: ลำแสงอ่อนพุ่งพ้นยอดไม้ให้เห็นจากไกล วงแสงกะพริบที่ตัวชิ้น เข้าใกล้แล้วสว่างขึ้นพร้อมเสียงติ๊งถี่ขึ้น
 import * as THREE from 'three';
-import { SETS } from './open-gear.js?v=1798604091';
+import { SETS } from './open-gear.js?v=1798606081';
 import { inCave, ZONES as LAND, SEAS } from './open-world.js?v=1798604091';
 const { min, max, sin, hypot, exp, PI } = Math, sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 

@@ -1,8 +1,9 @@
 // ห้องแปลงร่าง: ทั้งสามยืนบนแท่น เกราะบินเข้ามาล็อกทีละแผ่น แขนกลช่วยประกอบ กล้องโคจรตามจังหวะ
 import * as THREE from 'three';
-import { STUDIO, TOOL } from './open-gear.js?v=1798604091';
+import { STUDIO, TOOL } from './open-gear.js?v=1798606081';
 import { MS as M, U, lit } from './open-world.js?v=1798604091';
-import { createHall, statue } from './open-hall.js?v=1798604091';
+import { createHall } from './open-hall.js?v=1798606081';
+import { createSpace } from './open-space.js?v=1798606081';
 const { sin, cos, min, max, abs, hypot, exp, sqrt, floor, PI } = Math, TAU = PI * 2, V3 = THREE.Vector3, cl = (v, a, b) => min(max(v, a), b), sm = (a, b, v) => { const t = cl((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, R = (a = 0, b = 1) => a + (b - a) * Math.random();
 const X0 = 2400, SEC = 9.2, OUT = 1.7;   // ที่ตั้งห้อง (นอกแผนที่) วินาทีที่ใช้ประกอบ และถอด
 const SPOT = [[0, .26, 1.0, 1.35], [-2.2, .48, -1.75, 1.45], [2.2, .48, -1.75, 1.15]];   // x สูง z รัศมีแท่น
@@ -72,8 +73,8 @@ export function sounds(K, SR, V = 0) { const n = d => new Float32Array(d * SR | 
   reg('sv_down', 1.1, b => { if (V === 2) ratchet(b, 0, .7, 60, 14, 0, 0, .8); else if (V === 3) { nz(b, 0, .8, 2600, 160, 1); spark(b, 0, .4, .4); } else { servo(b, 0, .7, [90, 200], .6); air(b, .1, .7, .8); } thud(b, .72, 1.2); }, .3, .5);
 }
 
-export function createShow({ scene, R: GL, cam, sun, hemi, dome, sky, DN, P, lead, gear, snd, fx, animate, fit, SKINS, SETS }) {
-  const root = new THREE.Group(), O = new THREE.Object3D(), W = {}, ST = {}; root.visible = false; let built = 0, on = false, t = 0, mode = 'idle', mt = 0, next = null, skip = 0, ord = [], free = 0, ua = 0, uh = 0, va = 0, moved = 0, hold = 0, zm = 1, foc = null, ui = 0, uiT = 1, sd = 0, fade = null, idleT = 0, played = 0, flash = 0, mix = null, onEnd = null; const veil = document.createElement('div'); veil.style.cssText = 'position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .32s;background:#0f1518'; document.body.append(veil);
+export function createShow({ scene, R: GL, cam, sun, hemi, dome, sky, DN, P, lead, gear, snd, fx, animate, fit, SKINS, SETS, isleMap }) {
+  const root = new THREE.Group(), O = new THREE.Object3D(), W = {}; root.visible = false; let built = 0, on = false, t = 0, mode = 'idle', mt = 0, next = null, skip = 0, ord = [], free = 0, ua = 0, uh = 0, va = 0, moved = 0, hold = 0, zm = 1, foc = null, ui = 0, uiT = 1, sd = 0, fade = null, idleT = 0, played = 0, flash = 0, mix = null, onEnd = null; const veil = document.createElement('div'); veil.style.cssText = 'position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .32s;background:#0f1518'; document.body.append(veil);
   if (snd.MAKE) sounds(snd.MAKE, 24000);
   const v = new V3(), w = new V3(), q0 = new THREE.Quaternion(), arms = []; let A = {}, spark = null, ringM = [], scan = [], envT = null, glowD = null;
 
@@ -82,9 +83,9 @@ export function createShow({ scene, R: GL, cam, sun, hemi, dome, sky, DN, P, lea
     // แสงสตูดิโอ: แผ่นไฟนุ่มด้านบนและสองข้าง ให้โลหะเงาสวย
     envT = STUDIO.t;
     // ฉากหลังไล่สี โล่ง มีวงแสงนุ่มด้านหลัง
-    const bk = new THREE.Mesh(new THREE.SphereGeometry(70, 40, 24), new THREE.ShaderMaterial({ side: 1, depthWrite: false, uniforms: { uG: { value: new THREE.Color('#7fe6ff') }, uK: { value: 0 } }, vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 d; uniform vec3 uG; uniform float uK; void main(){ vec3 e=normalize(d); float y=e.y, a=atan(e.x,-e.z), h=exp(-abs(y-.02)*5.); vec3 c=mix(vec3(.012,.016,.020),vec3(.035,.045,.053),h*.8); float r=length(vec2(a*1.02,y-.13)); c+=uG*.13*uK*exp(-r*r*3.); float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5); gl_FragColor=vec4(c+(n-.5)/255.,1.);\n#include <colorspace_fragment>\n}' })); bk.renderOrder = -12; bk.frustumCulled = false; g.add(bk); glowD = bk.material.uniforms;
+const sp = W.space = createSpace(), bk = sp.mesh; if (isleMap) sp.map(isleMap); g.add(bk); glowD = bk.material.uniforms;
     // โถงโค้ง แท่นวงแสง และเกราะที่ยืนโชว์ (open-hall.js)
-    const hall = W.hall = createHall(g, SPOT, Object.keys(SETS)); ringM = hall.ringM; W.pod = hall.pods; for (const k in ST) hall.put(k, ST[k]);
+    const hall = W.hall = createHall(g, SPOT); ringM = hall.ringM; W.pod = hall.pods;
     SPOT.forEach(([x, h, z, r], i) => { const q = W.pod[i];
       // วงสแกนที่วิ่งขึ้นตามความสูงที่กำลังประกอบ
       const sc = new THREE.Mesh(new THREE.CylinderGeometry(r - .1, r - .1, .34, 72, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, blending: THREE.AdditiveBlending, uniforms: { uC: { value: new THREE.Color() }, uK: { value: 0 } }, vertexShader: 'varying float y; void main(){ y=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float y; uniform vec3 uC; uniform float uK; void main(){ float a=exp(-abs(y-.5)*16.)*.55+exp(-abs(y-.5)*70.)*.9; gl_FragColor=vec4(uC*a*uK,1.); }' })); sc.renderOrder = 8; q.add(sc); scan.push(sc); });
@@ -148,7 +149,7 @@ export function createShow({ scene, R: GL, cam, sun, hemi, dome, sky, DN, P, lea
       a.p.lerp(v, 1 - exp(-dt * 9)); a.d.lerp(dir, 1 - exp(-dt * 8)).normalize(); const y = -2.7 * (1 - a.up * a.up * (3 - 2 * a.up)); S.set(a.b.x, y + .52, a.b.z); v.copy(a.p); v.y += y; v.addScaledVector(a.d, -.23); const L1 = 1.18 * a.l, L2 = 1.12 * a.l; w.copy(v).sub(S); let D = w.length(), st = 1; if (D > L1 + L2 - .02) { st = D / (L1 + L2 - .02); } w.divideScalar(D || 1); const l1 = L1 * st, l2 = L2 * st, c = cl((l1 * l1 + D * D - l2 * l2) / (2 * l1 * D), -1, 1), h = sqrt(1 - c * c) * l1; pole.set(a.s * .8, .9, -.35); pole.addScaledVector(w, -pole.dot(w)).normalize(); E.copy(S).addScaledVector(w, c * l1).addScaledVector(pole, h);
       O.position.set(a.b.x, y, a.b.z); O.rotation.set(0, Math.atan2(v.x - S.x, v.z - S.z), 0); O.scale.setScalar(1); O.updateMatrix(); A.base.setMatrixAt(j, O.matrix); seg(A.up, j, S, E, l1); seg(A.fo, j, E, v, l2); w.copy(v).add(a.d); seg(A.cla, j, v, w, 1); }); for (const k in A) { A[k].instanceMatrix.needsUpdate = true; A[k].visible = arms[0].up > .01; } };
 
-  const me = { statue(k, m) { ST[k] = statue(m); W.hall?.put(k, ST[k]); }, get W() { return W; }, get on() { return on; }, get mode() { return mode; }, get mt() { return mt; }, get played() { return played; }, set onEnd(f) { onEnd = f; }, fade(f) { if (fade) return; fade = 1; veil.style.opacity = 1; setTimeout(() => { f(); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { veil.style.opacity = 0; fade = null; }, 90))); }, 340); }, enter, leave, get busy() { return !!fade; },
+  const me = { get W() { return W; }, get on() { return on; }, get mode() { return mode; }, get mt() { return mt; }, get played() { return played; }, set onEnd(f) { onEnd = f; }, fade(f) { if (fade) return; fade = 1; veil.style.opacity = 1; setTimeout(() => { f(); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { veil.style.opacity = 0; fade = null; }, 90))); }, 340); }, enter, leave, get busy() { return !!fade; },
     // ใส่หรือถอดทันที ไม่มีฉากประกอบ (เปิดห้องเข้ามา หรือกลับจากหน้าสี)
     dress(k) { stop(); if (k) { if (gear.suit !== k || !gear.on) gear.wear(k, false); for (const q in gear.suits) { const s = gear.suits[q]; s.u.uW.value = 0; set(q, 1); } } else gear.off(); idleT = 0; uiT = 1; onEnd?.(); },
     // เปลี่ยนชุด: ของเดิมถอดบินออก แล้วชุดใหม่ประกอบเข้า
@@ -169,6 +170,6 @@ export function createShow({ scene, R: GL, cam, sun, hemi, dome, sky, DN, P, lea
       else if (mode === 'off') { for (const d of ord) set(d.k, 1 - sm(0, 1, mt / OUT)); if (mt > OUT) { const k = next; next = null; if (k) start(k); else { gear.off(); mode = 'idle'; idleT = 0; uiT = 1; onEnd?.(); } } }
       if (mix) { mix.t = min(1, mix.t + dt / .55); const k = mix.t * mix.t * (3 - 2 * mix.t); for (const [z, a, b] of mix.L) z.copy(a).lerp(b, k); if (mix.t >= 1) mix = null; }
       flash = max(0, flash - dt * .7); for (const k in gear.suits) { const s = gear.suits[k], p = mode === 'on' ? sm(.90, 1.0, mt / SEC) * .3 + .25 : 1; s.u.uT2.value = t; s.gl.color.copy(s.gl.userData.c0).multiplyScalar(p * 1.2 + flash * 2.6); for (const f of s.fl) f.set(flash > .25 ? (flash - .25) * .7 : 0); }
-      const u = mode === 'on' ? mt / SEC : 0; scan.forEach((s, i) => { const k = mode === 'on' ? sm(0, .04, u) * (1 - sm(.93, 1, u)) : 0; s.visible = k > .01; s.material.uniforms.uK.value = k * .34; s.position.y = SPOT[i][1] + .1 + (HT[ord[i].k] + .1) * sm(.04, .97, u); }); glowD.uK.value = (mode === 'on' ? .5 : .35) + flash * 2.2; armTick(dt); spark.m.material.uniforms.uS.value = GL.domElement.height * cam.projectionMatrix.elements[5] * .5; spark.tick(dt); camera(dt, touch); W.hall.tick(bot ? { position: v.set(X0 + (cam.position.x - X0) / BK, 0, cam.position.z / BK) } : cam, X0, gear.suit, glowD.uG.value, glowD.uK.value); } };
+      const u = mode === 'on' ? mt / SEC : 0; scan.forEach((s, i) => { const k = mode === 'on' ? sm(0, .04, u) * (1 - sm(.93, 1, u)) : 0; s.visible = k > .01; s.material.uniforms.uK.value = k * .34; s.position.y = SPOT[i][1] + .1 + (HT[ord[i].k] + .1) * sm(.04, .97, u); }); glowD.uT.value = t; glowD.uK.value = (mode === 'on' ? .5 : .35) + flash * 2.2; armTick(dt); spark.m.material.uniforms.uS.value = GL.domElement.height * cam.projectionMatrix.elements[5] * .5; spark.tick(dt); camera(dt, touch); W.hall.tick(bot ? { position: v.set(X0 + (cam.position.x - X0) / BK, 0, cam.position.z / BK) } : cam, X0, gear.suit, glowD.uG.value, glowD.uK.value); } };
   return me;
 }
